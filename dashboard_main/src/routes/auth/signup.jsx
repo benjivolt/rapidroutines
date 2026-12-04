@@ -53,7 +53,7 @@ const SignupPage = () => {
     return (
         <AuthShell
             title="Create your account"
-            subtitle="Free forever. Save your sets, track streaks and unlock skills."
+            subtitle="Free. Your sets, debriefs and coach notes follow you to any device"
             footer={
                 <>
                     Already have an account?{" "}

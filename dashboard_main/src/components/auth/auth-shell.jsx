@@ -1,70 +1,73 @@
+import { lazy, Suspense } from "react";
 import PropTypes from "prop-types";
-import { Activity, ScanLine, ShieldCheck, Timer } from "lucide-react";
-import logoLight from "@/assets/main_logo.png";
+import mark from "@/assets/mark.png";
+
+// The live preview pulls in the motion engine, so it loads after the form, in its own chunk.
+const AuthPreview = lazy(() => import("./auth-preview").then((m) => ({ default: m.AuthPreview })));
 
 const POINTS = [
-    { icon: Activity, text: "RepBot counts and scores 30 exercises" },
-    { icon: Timer, text: "HoldBot times skill holds only while form holds" },
-    { icon: ScanLine, text: "Mobility Scan maps your range of motion" },
-    { icon: ShieldCheck, text: "Pose tracking runs on your device, video is never uploaded" },
+    ["RepBot", "30 exercises, counted and scored rep by rep"],
+    ["HoldBot", "Skill holds timed only while your form holds"],
+    ["Mobility Scan", "Range of motion, left side against right"],
 ];
 
-/** Stick figure that loops through a squat: the visual motif of the product. */
-function SquatFigure() {
+function Brand({ className }) {
     return (
-        <svg viewBox="0 0 120 160" className="h-40 w-32" aria-hidden="true">
-            <style>{`
-                .rr-fig { animation: rr-squat 2.6s ease-in-out infinite; transform-origin: 60px 150px; }
-                @keyframes rr-squat { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.78); } }
-                @media (prefers-reduced-motion: reduce) { .rr-fig { animation: none; } }
-            `}</style>
-            <g className="rr-fig" stroke="#6db3e0" strokeWidth="4" strokeLinecap="round" fill="none">
-                <circle cx="60" cy="22" r="10" fill="#4a9fd4" stroke="none" />
-                <path d="M60 34 L60 82 M60 46 L38 66 M60 46 L82 66 M60 82 L46 116 L50 150 M60 82 L74 116 L70 150" />
-                {[
-                    [60, 34], [60, 82], [38, 66], [82, 66], [46, 116], [74, 116], [50, 150], [70, 150],
-                ].map(([x, y]) => (
-                    <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" fill="#fff" stroke="none" />
-                ))}
-            </g>
-        </svg>
+        <a
+            href="https://rapidroutines.org/"
+            aria-label="RapidRoutines home"
+            className={`flex w-fit items-center gap-2.5 rounded-md ${className ?? ""}`}
+        >
+            <img
+                src={mark}
+                alt=""
+                width={24}
+                height={24}
+                className="h-6 w-6"
+            />
+            <span className="text-base font-medium tracking-[-0.01em] text-fg">RapidRoutines</span>
+        </a>
     );
 }
 
+Brand.propTypes = { className: PropTypes.string };
+
 export function AuthShell({ title, subtitle, children, footer }) {
     return (
-        <main className="grid min-h-screen bg-surface lg:grid-cols-[1fr_1.05fr]">
-            <section className="relative hidden overflow-hidden bg-black p-10 text-white lg:flex lg:flex-col">
-                <div aria-hidden="true" className="absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-accent/30 blur-3xl" />
-                <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,.07)_1px,transparent_0)] [background-size:22px_22px]" />
-                <a href="https://rapidroutines.org/" className="relative w-fit rounded-xl bg-surface px-3 py-2">
-                    <img src={logoLight} alt="RapidRoutines" className="h-7 w-auto" />
-                </a>
-                <div className="relative my-auto max-w-md">
-                    <SquatFigure />
-                    <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight">Train with a coach that watches every rep.</h2>
-                    <ul className="mt-6 space-y-3">
-                        {POINTS.map((p) => (
-                            <li key={p.text} className="flex items-center gap-3 text-[15px] text-fg-2">
-                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10">
-                                    <p.icon className="h-4 w-4 text-accent-strong" />
-                                </span>
-                                {p.text}
-                            </li>
+        <main className="grid min-h-screen bg-canvas lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+            <section className="hidden border-r border-line bg-sunken px-10 py-8 lg:flex lg:flex-col xl:px-14">
+                <Brand />
+                <div className="mx-auto my-auto w-full max-w-[440px] py-8">
+                    <h2 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-fg">A coach that has seen your set</h2>
+                    <p className="mt-2 text-[15px] leading-relaxed text-fg-3">
+                        Your camera counts the reps, finds the one where form broke and sets your next target.
+                    </p>
+                    <div className="mt-6">
+                        <Suspense fallback={<div className="aspect-[16/10] rounded-2xl border border-line bg-surface" />}>
+                            <AuthPreview />
+                        </Suspense>
+                    </div>
+                    <dl className="mt-6 space-y-2.5">
+                        {POINTS.map(([name, text]) => (
+                            <div
+                                key={name}
+                                className="flex gap-4 text-sm"
+                            >
+                                <dt className="w-28 shrink-0 text-fg">{name}</dt>
+                                <dd className="text-fg-3">{text}</dd>
+                            </div>
                         ))}
-                    </ul>
+                    </dl>
                 </div>
-                <p className="relative text-xs text-fg-3">Free and open source.</p>
+                <p className="text-xs text-fg-3">Pose tracking runs on your device. Video is never uploaded.</p>
             </section>
 
-            <section className="flex items-center justify-center p-6 sm:p-10">
+            <section className="flex items-center justify-center bg-canvas p-6 sm:p-10">
                 <div className="w-full max-w-sm animate-rise-in">
-                    <a href="https://rapidroutines.org/" className="mb-8 block lg:hidden">
-                        <img src={logoLight} alt="RapidRoutines" className="h-9 w-auto" />
-                    </a>
-                    <h1 className="text-2xl font-medium tracking-tight text-fg">{title}</h1>
-                    {subtitle && <p className="mt-1.5 text-[15px] text-fg-3">{subtitle}</p>}
-                    <div className="mt-7">{children}</div>
+                    <Brand className="mb-10 lg:hidden" />
+                    <h1 className="text-2xl font-medium tracking-[-0.02em] text-fg">{title}</h1>
+                    {subtitle && <p className="mt-1.5 text-[15px] leading-relaxed text-fg-3">{subtitle}</p>}
+                    <div className="mt-8">{children}</div>
                     {footer && <div className="mt-6 text-center text-sm text-fg-2">{footer}</div>}
                 </div>
             </section>
@@ -82,7 +85,10 @@ AuthShell.propTypes = {
 export function FormError({ children }) {
     if (!children) return null;
     return (
-        <div role="alert" className="mb-4 rounded-xl border border-negative/40 bg-negative-soft px-3.5 py-2.5 text-sm text-negative animate-fade-in">
+        <div
+            role="alert"
+            className="mb-4 animate-fade-in rounded-xl border border-negative/40 bg-negative-soft px-3.5 py-2.5 text-sm text-negative"
+        >
             {children}
         </div>
     );
@@ -94,7 +100,10 @@ export function Field({ id, label, error, hint, right, ...input }) {
     return (
         <div>
             <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor={id} className="text-sm font-medium text-fg-2">
+                <label
+                    htmlFor={id}
+                    className="text-sm font-medium text-fg-2"
+                >
                     {label}
                 </label>
                 {hint}
@@ -110,7 +119,10 @@ export function Field({ id, label, error, hint, right, ...input }) {
                 {right}
             </div>
             {error && (
-                <p id={`${id}-error`} className="mt-1.5 text-xs text-negative">
+                <p
+                    id={`${id}-error`}
+                    className="mt-1.5 text-xs text-negative"
+                >
                     {error}
                 </p>
             )}

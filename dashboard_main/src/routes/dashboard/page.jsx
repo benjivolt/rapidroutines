@@ -25,9 +25,7 @@ const SOURCE_LABEL = { repbot: "RepBot", holdbot: "HoldBot" };
 const TONE_DOT = { good: "bg-positive", watch: "bg-caution" };
 
 const toolLink = (note) =>
-    note.id.startsWith("hold:")
-        ? `/holdbot?hold=${note.exercise}`
-        : `/repbot?exercise=${note.exercise}${note.fault ? `&focus=${note.fault}` : ""}`;
+    note.id.startsWith("hold:") ? `/holdbot?hold=${note.exercise}` : `/repbot?exercise=${note.exercise}${note.fault ? `&focus=${note.fault}` : ""}`;
 
 const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const fmtTime = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : `${Math.round(s)} s`);
@@ -293,12 +291,6 @@ const DashboardPage = () => {
 
             <div className="grid gap-4 xl:grid-cols-3">
                 <Panel
-                    title="Coach notes"
-                    meta="Last 6 weeks"
-                >
-                    <CoachNotes notes={notes} />
-                </Panel>
-                <Panel
                     title="Weekly volume"
                     meta={`${weekTotal.toLocaleString()} pts in 12 weeks`}
                     className="xl:col-span-2"
@@ -312,6 +304,36 @@ const DashboardPage = () => {
                     ) : (
                         <EmptyChart className="h-[300px]">Volume shows here after your first counted set</EmptyChart>
                     )}
+                </Panel>
+                <Panel
+                    title="Training split"
+                    meta="Share of volume"
+                >
+                    {split.length ? (
+                        <HBars
+                            items={split}
+                            lead
+                            format={(v) => `${v}%`}
+                        />
+                    ) : (
+                        <EmptyChart className="h-[300px]">No sessions yet</EmptyChart>
+                    )}
+                </Panel>
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-3">
+                <Panel
+                    title="Coach notes"
+                    meta="Last 6 weeks"
+                    className="xl:col-span-2"
+                >
+                    <CoachNotes notes={notes} />
+                </Panel>
+                <Panel
+                    title="Next up"
+                    meta="From your last debrief"
+                >
+                    <NextUp />
                 </Panel>
             </div>
 
@@ -339,7 +361,7 @@ const DashboardPage = () => {
                 </Panel>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 lg:grid-cols-2">
                 <Panel
                     title="Top exercises"
                     meta="By volume"
@@ -371,83 +393,60 @@ const DashboardPage = () => {
                         <EmptyChart className="h-56">No mobility scan yet</EmptyChart>
                     )}
                 </Panel>
-                <Panel
-                    title="Next up"
-                    meta="From your last debrief"
-                >
-                    <NextUp />
-                </Panel>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-3">
-                <Panel
-                    title="Training split"
-                    meta="Share of volume"
-                >
-                    {split.length ? (
-                        <HBars
-                            items={split}
-                            lead
-                            format={(v) => `${v}%`}
-                        />
-                    ) : (
-                        <EmptyChart className="h-56">No sessions yet</EmptyChart>
-                    )}
-                </Panel>
-                <Panel
-                    title="Recent sessions"
-                    meta={ins.recent.length ? `Last ${ins.recent.length}` : null}
-                    className="lg:col-span-2"
-                >
-                    {ins.recent.length ? (
-                        <div className="-mx-5 -mb-5 overflow-x-auto">
-                            <table className="w-full min-w-[560px] text-sm">
-                                <thead>
-                                    <tr className="border-y border-line text-left text-xs text-fg-3">
-                                        <th className="px-5 py-2 font-normal">Date</th>
-                                        <th className="px-5 py-2 font-normal">Exercise</th>
-                                        <th className="px-5 py-2 font-normal">Source</th>
-                                        <th className="px-5 py-2 text-right font-normal">Result</th>
-                                        <th className="px-5 py-2 text-right font-normal">Form held to</th>
-                                        <th className="px-5 py-2 text-right font-normal">Score</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {ins.recent.map((e, i) => (
-                                        <tr
-                                            key={`${e.t}-${i}`}
-                                            className="border-b border-line transition-colors last:border-0 hover:bg-raised/60"
-                                        >
-                                            <td className="whitespace-nowrap px-5 py-2.5 font-mono text-xs tabular-nums text-fg-3">{fmtDay(e.t)}</td>
-                                            <td className="px-5 py-2.5 text-fg">{e.name}</td>
-                                            <td className="px-5 py-2.5 text-fg-2">{SOURCE_LABEL[e.source]}</td>
-                                            <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
-                                                {e.reps ? `${e.reps} reps` : e.seconds ? fmtTime(e.seconds) : "–"}
-                                            </td>
-                                            <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
-                                                {e.heldTo != null && e.reps ? (
-                                                    e.heldTo >= e.reps ? (
-                                                        "every rep"
-                                                    ) : (
-                                                        `rep ${e.heldTo}`
-                                                    )
+            <Panel
+                title="Recent sessions"
+                meta={ins.recent.length ? `Last ${ins.recent.length}` : null}
+            >
+                {ins.recent.length ? (
+                    <div className="-mx-5 -mb-5 overflow-x-auto">
+                        <table className="w-full min-w-[560px] text-sm">
+                            <thead>
+                                <tr className="border-y border-line text-left text-xs text-fg-3">
+                                    <th className="px-5 py-2 font-normal">Date</th>
+                                    <th className="px-5 py-2 font-normal">Exercise</th>
+                                    <th className="px-5 py-2 font-normal">Source</th>
+                                    <th className="px-5 py-2 text-right font-normal">Result</th>
+                                    <th className="px-5 py-2 text-right font-normal">Form held to</th>
+                                    <th className="px-5 py-2 text-right font-normal">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {ins.recent.map((e, i) => (
+                                    <tr
+                                        key={`${e.t}-${i}`}
+                                        className="border-b border-line transition-colors last:border-0 hover:bg-raised/60"
+                                    >
+                                        <td className="whitespace-nowrap px-5 py-2.5 font-mono text-xs tabular-nums text-fg-3">{fmtDay(e.t)}</td>
+                                        <td className="px-5 py-2.5 text-fg">{e.name}</td>
+                                        <td className="px-5 py-2.5 text-fg-2">{SOURCE_LABEL[e.source]}</td>
+                                        <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
+                                            {e.reps ? `${e.reps} reps` : e.seconds ? fmtTime(e.seconds) : "–"}
+                                        </td>
+                                        <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
+                                            {e.heldTo != null && e.reps ? (
+                                                e.heldTo >= e.reps ? (
+                                                    "every rep"
                                                 ) : (
-                                                    <span className="text-fg-3">–</span>
-                                                )}
-                                            </td>
-                                            <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg">
-                                                {e.score ?? <span className="text-fg-3">–</span>}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <EmptyChart className="h-28">Sets from RepBot and holds from HoldBot show here</EmptyChart>
-                    )}
-                </Panel>
-            </div>
+                                                    `rep ${e.heldTo}`
+                                                )
+                                            ) : (
+                                                <span className="text-fg-3">–</span>
+                                            )}
+                                        </td>
+                                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg">
+                                            {e.score ?? <span className="text-fg-3">–</span>}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <EmptyChart className="h-28">Sets from RepBot and holds from HoldBot show here</EmptyChart>
+                )}
+            </Panel>
         </div>
     );
 };
