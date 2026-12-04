@@ -12,8 +12,8 @@ Live at **[rapidroutines.org](https://rapidroutines.org)** · [Dashboard](https:
 | **Mobility Scan** | Six guided range-of-motion tests (overhead reach, straight-leg raise, forward fold, deep squat, side bend, ankle dorsiflexion). Produces a mobility profile, flags left/right imbalances, compares against your last scan and links the stretches that would help. |
 | **ChatBot** | A training coach (Gemini plus a fitness knowledge base) with Ask, Plan, Form and Nutrition modes, saved chats, and optional answers tailored to your own training log. |
 | **Dashboard** | Streak, weekly volume by source, a consistency heatmap, training split, form-score trend, top exercises, mobility radar and skill progress. |
-| **Exercise Tracker** | Log whole workouts with templates, sets, reps, load, RPE and notes. Detects PRs, charts progress per exercise and weekly volume by area, exports CSV. |
-| **Library** | 25 illustrated guides plus all 45 camera-tracked moves with muscles, setup and cues. Pick moves to build a workout and send it to the tracker. |
+| **Planner** | Builds a weekly program from your goal, level, training days, session length and equipment. Runs in four-week blocks (base, build, peak, deload), times sets and rests, and logs finished sessions to your dashboard. |
+| **Library** | 67 exercises, each with an animated diagram, setup, cues, a starting dose and the muscles it trains. 49 can be checked by camera in RepBot or HoldBot. |
 | **RapidTree** | 90 calisthenics skills in six paths. Each has a goal to hit, and many can be checked with RepBot, HoldBot or Mobility Scan. |
 
 Everything works without an account. Sign in to save sessions, streaks, personal bests, mobility history and skill progress.
@@ -70,7 +70,7 @@ dashboard_main/src/     dashboard (React 18, Vite, Tailwind)
   routes/repbot|holdbot|mobility/   the camera tools
 dashboard_main/backend/ Express API and site server, tests in test/
 *.html css/ js/ images/ marketing pages (static export of the original WordPress site)
-chatbot/ exercise-tracker/  legacy standalone pages (the dashboard has native versions)
+chatbot/ exercise-tracker/  legacy standalone pages (the dashboard has native versions; the tracker is replaced by the planner)
 docs/                   architecture, how to add an exercise, benchmarks, comparison
 ```
 

@@ -10,6 +10,7 @@ const UserDataSchema = new mongoose.Schema({
   rapidTreeProgress: { type: Mixed, default: {} },
   trackerExercises: { type: [Mixed], default: [] },
   mobilityScans: { type: [Mixed], default: [] },
+  workoutPlan: { type: Mixed, default: null },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });

@@ -16,7 +16,7 @@ const Layout = ({ children }) => {
 
     useEffect(() => {
         const link = navbarLinks.flatMap((g) => g.links).find((l) => l.path === pathname);
-        document.title = link && link.path !== "/" ? `${link.label} · RapidRoutines AI` : "RapidRoutines AI Dashboard";
+        document.title = link && link.path !== "/" ? `${link.label} · RapidRoutines` : "Dashboard · RapidRoutines";
     }, [pathname]);
 
     useEffect(() => {
@@ -30,25 +30,25 @@ const Layout = ({ children }) => {
     });
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen bg-canvas">
             <div
                 className={cn(
                     "pointer-events-none fixed inset-0 -z-10 bg-black opacity-0 transition-opacity",
-                    !collapsed && "max-md:pointer-events-auto max-md:z-50 max-md:opacity-30",
+                    !collapsed && "max-md:pointer-events-auto max-md:z-50 max-md:opacity-60",
                 )}
             />
             <Sidebar
                 ref={sidebarRef}
                 collapsed={collapsed}
             />
-            <div className={cn("transition-[margin] duration-300", collapsed ? "md:ml-[72px]" : "md:ml-[248px]")}>
+            <div className={cn("transition-[margin] duration-300", collapsed ? "md:ml-16" : "md:ml-[248px]")}>
                 <Header
                     collapsed={collapsed}
                     setCollapsed={setCollapsed}
                 />
-                <div className="h-[calc(100vh-60px)] overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+                <main className="h-[calc(100vh-56px)] overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:px-8 lg:py-8">
                     {children}
-                </div>
+                </main>
             </div>
         </div>
     );

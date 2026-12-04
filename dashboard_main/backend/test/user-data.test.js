@@ -42,6 +42,7 @@ describe('user data', () => {
       rapidTreeProgress: {},
       trackerExercises: [],
       mobilityScans: [],
+      workoutPlan: null,
     });
   });
 
@@ -53,6 +54,7 @@ describe('user data', () => {
       rapidTreeProgress: { level: 3 },
       trackerExercises: [{ name: 'Lunge' }],
       mobilityScans: [{ overall: 72, tests: { deepSquat: { value: 118, score: 80 } } }],
+      workoutPlan: { goal: 'strength', days: [1, 3, 5], log: [] },
     };
     for (const [dataType, data] of Object.entries(payloads)) {
       const res = await save(a.token, { dataType, data });

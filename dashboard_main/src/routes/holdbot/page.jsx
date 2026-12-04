@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PropTypes from "prop-types";
-import { Award, Check, CircleDashed, Flag, Medal, RotateCcw, TreePine, Volume2, VolumeX, X } from "lucide-react";
+import { Check, CircleDashed, Flag, RotateCcw, TreePine, Volume2, VolumeX, X } from "lucide-react";
 import { HOLDS, HOLD_BY_ID, HoldJudge, LEVEL_LABELS } from "@motion/holds.js";
 import { Pose } from "@motion/pose.js";
 import { animate } from "@motion/synthetic.js";
@@ -15,7 +15,6 @@ import { ProgressRing } from "@/components/ui/progress-ring";
 import { useExercises } from "@/contexts/exercise-context";
 import { useAuth } from "@/contexts/auth-context";
 import { useRapidTree } from "@/contexts/rapidtree-context";
-import { Footer } from "@/layouts/footer";
 import { cn } from "@/utils/cn";
 
 const fmt = (s) => {
@@ -143,50 +142,55 @@ const HoldBotPage = () => {
     const hud = live && (
         <div className="pointer-events-none absolute inset-0 z-10">
             <div className="absolute left-3 top-3 flex flex-col gap-2 sm:left-4 sm:top-4">
-                <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{hold.name}</span>
-                {live.level && <span className="rounded-full bg-violet-500/90 px-3 py-1 text-xs font-semibold text-white">{LEVEL_LABELS[live.level] || live.level}</span>}
+                <span className="rounded-md bg-black/55 px-2.5 py-1 text-xs text-white backdrop-blur">{hold.name}</span>
+                {live.level && <span className="rounded-md bg-black/55 px-2.5 py-1 text-xs text-white/80 backdrop-blur">{LEVEL_LABELS[live.level] || live.level}</span>}
             </div>
             {cue && !live.inForm && (
-                <div key={cue.key} className="absolute left-1/2 top-12 max-w-[85%] -translate-x-1/2 rounded-xl bg-rose-600/90 px-4 py-2 text-center text-sm font-semibold text-white animate-cue-in sm:top-4">
+                <div key={cue.key} className="absolute left-1/2 top-12 max-w-[85%] -translate-x-1/2 rounded-lg bg-negative/90 px-3 py-1.5 text-center text-sm text-white animate-cue-in sm:top-4">
                     {cue.text}
                 </div>
             )}
-            <div className="absolute bottom-3 left-3 rounded-2xl bg-black/60 p-3 backdrop-blur sm:bottom-4 sm:left-4">
-                <ProgressRing value={pct} size={104} stroke={8} color={live.inForm ? "#34d399" : "#fbbf24"} track="rgba(255,255,255,.15)" label={`${fmt(seconds)} seconds held`}>
+            <div className="absolute bottom-3 left-3 rounded-xl bg-black/60 p-3 backdrop-blur sm:bottom-4 sm:left-4">
+                <ProgressRing value={pct} size={104} stroke={5} color={live.inForm ? "#4cc38a" : "#e2a336"} track="rgba(255,255,255,.15)" label={`${fmt(seconds)} seconds held`}>
                     <div className="text-center text-white">
-                        <p className="text-3xl font-semibold tabular-nums leading-none">{fmt(seconds)}</p>
-                        <p className="mt-1 text-[10px] uppercase tracking-wider text-slate-300">{live.inForm ? "holding" : live.counting ? "hold it" : "paused"}</p>
+                        <p className="font-mono text-3xl tabular-nums leading-none">{fmt(seconds)}</p>
+                        <p className="mt-1 text-[11px] text-white/60">{live.inForm ? "holding" : live.counting ? "hold it" : "paused"}</p>
                     </div>
                 </ProgressRing>
             </div>
             <div className="absolute bottom-4 right-4 rounded-xl bg-black/60 px-3 py-2 text-right text-white backdrop-blur">
-                <p className="text-[10px] uppercase tracking-wider text-slate-300">Form</p>
-                <p className="text-2xl font-semibold tabular-nums">{live.quality}</p>
+                <p className="text-[11px] text-white/60">Form</p>
+                <p className="font-mono text-2xl tabular-nums">{live.quality}</p>
             </div>
         </div>
     );
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-5">
             <PageHeader
-                eyebrow="Train · HoldBot"
                 title="HoldBot"
-                description="Times skill holds. The clock runs only while your form holds."
+                description="The clock runs only while your form holds"
                 actions={
                     voiceSupported() && (
-                        <button type="button" onClick={() => setVoiceOn((v) => !v)} className="btn-secondary" aria-pressed={voiceOn}>
-                            {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                            Voice {voiceOn ? "on" : "off"}
+                        <button
+                            type="button"
+                            onClick={() => setVoiceOn((v) => !v)}
+                            className="btn-secondary w-9 px-0"
+                            aria-pressed={voiceOn}
+                            aria-label={voiceOn ? "Turn voice off" : "Turn voice on"}
+                            title={voiceOn ? "Voice on" : "Voice off"}
+                        >
+                            {voiceOn ? <Volume2 className="h-4 w-4" strokeWidth={1.5} /> : <VolumeX className="h-4 w-4" strokeWidth={1.5} />}
                         </button>
                     )
                 }
             />
 
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="flex min-w-0 flex-col gap-4">
                     <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={hold.setup} />
 
-                    <div className="panel flex flex-wrap items-center gap-3 p-3">
+                    <div className="panel flex flex-wrap items-center gap-2 p-2">
                         <button type="button" className="btn-primary" onClick={stopAndScore} disabled={!seconds}>
                             <Flag className="h-4 w-4" /> End hold
                         </button>
@@ -200,19 +204,19 @@ const HoldBotPage = () => {
                         >
                             <RotateCcw className="h-4 w-4" /> Reset
                         </button>
-                        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+                        <span className="ml-auto text-sm text-fg-3">
+                            Best <span className="font-mono tabular-nums text-fg">{best ? `${fmt(best)} s` : "–"}</span>
+                        </span>
+                        <label className="flex items-center gap-2 pl-3 pr-1 text-sm text-fg-3">
                             Target
-                            <select className="field h-9 w-24 py-0" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+                            <select className="field h-9 w-24 py-0 font-mono" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
                                 {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((n) => (
                                     <option key={n} value={n}>
-                                        {n}s
+                                        {n} s
                                     </option>
                                 ))}
                             </select>
                         </label>
-                        <span className="chip bg-slate-100 text-slate-600">
-                            <Medal className="h-3.5 w-3.5" /> Best {best ? `${fmt(best)}s` : "–"}
-                        </span>
                     </div>
 
                     {result && (
@@ -230,7 +234,7 @@ const HoldBotPage = () => {
 
                 <aside className="flex flex-col gap-4">
                     <div className="panel p-2">
-                        <p className="px-3 pb-1 pt-2 font-semibold">Holds</p>
+                        <p className="px-3 pb-2 pt-2 text-sm text-fg">Holds</p>
                         <ul role="listbox" aria-label="Holds">
                             {HOLDS.map((h) => (
                                 <li key={h.id}>
@@ -240,12 +244,12 @@ const HoldBotPage = () => {
                                         aria-selected={h.id === holdId}
                                         onClick={() => setHoldId(h.id)}
                                         className={cn(
-                                            "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition",
-                                            h.id === holdId ? "bg-brand-50 font-semibold text-brand-800 ring-1 ring-brand-200" : "text-slate-700 hover:bg-slate-50",
+                                            "flex h-9 w-full items-center justify-between rounded-lg px-3 text-left text-sm transition-colors",
+                                            h.id === holdId ? "bg-raised text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]" : "text-fg-2 hover:bg-raised/60 hover:text-fg",
                                         )}
                                     >
                                         {h.name}
-                                        <span className="text-xs font-normal text-slate-400">{h.target}s goal</span>
+                                        <span className="font-mono text-xs text-fg-3">{h.target} s</span>
                                     </button>
                                 </li>
                             ))}
@@ -253,8 +257,7 @@ const HoldBotPage = () => {
                     </div>
 
                     <div className="panel p-4">
-                        <p className="font-semibold">Form checklist</p>
-                        <p className="mt-0.5 text-xs text-slate-500">All must pass for the clock to run.</p>
+                        <p className="text-sm text-fg">Form checks</p>
                         <ul className="mt-3 space-y-2">
                             {hold.criteria.map((c) => {
                                 const r = live?.criteria?.find((x) => x.id === c.id);
@@ -263,15 +266,15 @@ const HoldBotPage = () => {
                                     <li key={c.id} className="flex items-center gap-2.5 text-sm">
                                         <span
                                             className={cn(
-                                                "grid h-6 w-6 place-items-center rounded-full transition-colors",
-                                                state === "ok" ? "bg-emerald-100 text-emerald-700" : state === "bad" ? "bg-rose-100 text-rose-600" : "bg-slate-100 text-slate-400",
+                                                "grid h-5 w-5 place-items-center rounded-full transition-colors",
+                                                state === "ok" ? "text-positive" : state === "bad" ? "text-negative" : "text-fg-3",
                                             )}
                                         >
                                             {state === "ok" ? <Check className="h-3.5 w-3.5" /> : state === "bad" ? <X className="h-3.5 w-3.5" /> : <CircleDashed className="h-3.5 w-3.5" />}
                                         </span>
-                                        <span className={cn(state === "bad" ? "text-slate-900" : "text-slate-600")}>{c.label}</span>
+                                        <span className={cn(state === "bad" ? "text-fg" : "text-fg-2")}>{c.label}</span>
                                         {r?.value != null && (
-                                            <span className="ml-auto text-xs tabular-nums text-slate-400">{Math.abs(r.value) < 5 ? r.value.toFixed(2) : `${Math.round(r.value)}°`}</span>
+                                            <span className="ml-auto font-mono text-xs tabular-nums text-fg-3">{Math.abs(r.value) < 5 ? r.value.toFixed(2) : `${Math.round(r.value)}°`}</span>
                                         )}
                                     </li>
                                 );
@@ -280,7 +283,6 @@ const HoldBotPage = () => {
                     </div>
                 </aside>
             </div>
-            <Footer />
         </div>
     );
 };
@@ -289,24 +291,21 @@ function HoldResult({ result, target, hold, treeDone, canMark, onMark, signedIn 
     const pb = result.seconds > (result.best || 0) && result.best > 0;
     return (
         <section className="panel flex flex-wrap items-center gap-5 p-5 animate-rise-in" aria-live="polite">
-            <div className={cn("grid h-14 w-14 place-items-center rounded-2xl", result.seconds >= target ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500")}>
-                <Award className="h-7 w-7" />
-            </div>
             <div className="min-w-0 flex-1">
-                <p className="eyebrow text-brand-600">{pb ? "New personal best" : "Hold complete"}</p>
-                <p className="mt-0.5 text-xl font-semibold">
-                    {hold.name}: <span className="tabular-nums">{fmt(result.seconds)}s</span>
-                    <span className="text-slate-400"> / {target}s</span>
+                <p className={cn("text-xs", pb ? "text-accent" : "text-fg-3")}>{pb ? "New personal best" : "Hold complete"}</p>
+                <p className="mt-1 text-xl text-fg">
+                    {hold.name} <span className="ml-1 font-mono tabular-nums">{fmt(result.seconds)}</span>
+                    <span className="font-mono text-fg-3">/{target} s</span>
                 </p>
-                <p className="text-sm text-slate-600">
-                    Form {result.score ?? "–"} · longest unbroken {fmt(result.bestStreak)}s{result.levelLabel ? ` · ${result.levelLabel}` : ""}
-                    {!signedIn && " · Sign in to save holds"}
+                <p className="mt-1 text-sm text-fg-3">
+                    Form {result.score ?? "–"}, longest unbroken {fmt(result.bestStreak)} s{result.levelLabel ? `, ${result.levelLabel}` : ""}
+                    {!signedIn && ". Sign in to keep holds"}
                 </p>
             </div>
             {canMark &&
                 (treeDone ? (
-                    <span className="chip bg-emerald-50 text-emerald-700">
-                        <Check className="h-3.5 w-3.5" /> Marked in RapidTree
+                    <span className="flex items-center gap-1.5 text-sm text-fg-3">
+                        <Check className="h-4 w-4 text-positive" strokeWidth={1.5} /> Marked in RapidTree
                     </span>
                 ) : (
                     <button type="button" className="btn-primary" onClick={onMark}>

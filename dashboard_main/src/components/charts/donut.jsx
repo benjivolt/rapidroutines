@@ -61,10 +61,10 @@ export function Donut({ items, size = 168, thickness = 20, centerLabel = "total"
                             />
                         ) : null,
                     )}
-                <text x={c} y={c - 4} textAnchor="middle" className="fill-slate-900 text-xl font-semibold tabular-nums">
+                <text x={c} y={c - 4} textAnchor="middle" className="fill-fg text-xl font-medium tabular-nums">
                     {shown ? `${pct(shown.value)}%` : compact(total)}
                 </text>
-                <text x={c} y={c + 14} textAnchor="middle" className="fill-slate-500 text-[11px]">
+                <text x={c} y={c + 14} textAnchor="middle" className="fill-fg-3 text-[11px]">
                     {shown ? shown.label : centerLabel}
                 </text>
             </svg>

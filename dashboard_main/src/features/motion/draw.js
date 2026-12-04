@@ -1,7 +1,7 @@
 import { BONES, LM } from "@motion/landmarks.js";
 
-const BRAND = "#38bdf8";
-const FAULT = "#f43f5e";
+const BRAND = "#5aaee3";
+const FAULT = "#ef5b60";
 
 /** Largest rect with the source aspect ratio that fits inside the canvas (object-fit: contain). */
 export function containRect(cw, ch, aspect) {
@@ -53,25 +53,29 @@ export function drawSkeleton(ctx, landmarks, rect, { faults = [], showFace = fal
         const vis = Math.min(p.visibility ?? 1, q.visibility ?? 1);
         if (vis < 0.3) continue;
         ctx.globalAlpha = (dim ? 0.45 : 1) * Math.min(1, 0.35 + vis);
-        ctx.strokeStyle = bad.has(group) ? FAULT : BRAND;
-        ctx.lineWidth = (bad.has(group) ? 5 : 4) * scale;
-        ctx.shadowColor = bad.has(group) ? "rgba(244,63,94,.6)" : "rgba(56,189,248,.45)";
-        ctx.shadowBlur = 8 * scale;
+        // A thin dark under-stroke keeps the line readable on bright video without a glow.
+        ctx.strokeStyle = "rgba(0,0,0,.45)";
+        ctx.lineWidth = (bad.has(group) ? 6 : 5) * scale;
         ctx.beginPath();
         ctx.moveTo(X(p), Y(p));
         ctx.lineTo(X(q), Y(q));
         ctx.stroke();
+        ctx.strokeStyle = bad.has(group) ? FAULT : BRAND;
+        ctx.lineWidth = (bad.has(group) ? 3.5 : 2.5) * scale;
+        ctx.stroke();
     }
-    ctx.shadowBlur = 0;
     const joints = showFace ? landmarks.map((_, i) => i) : [0, ...Array.from({ length: 22 }, (_, i) => i + 11)];
     for (const i of joints) {
         const p = P(i);
         if (!p || (p.visibility ?? 1) < 0.3) continue;
         ctx.globalAlpha = dim ? 0.5 : 1;
         ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(0,0,0,.5)";
+        ctx.lineWidth = 1.5 * scale;
         ctx.beginPath();
-        ctx.arc(X(p), Y(p), (i === 0 ? 4 : 3.2) * scale, 0, Math.PI * 2);
+        ctx.arc(X(p), Y(p), (i === 0 ? 3.5 : 3) * scale, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
     }
     ctx.globalAlpha = 1;
 }
@@ -79,11 +83,11 @@ export function drawSkeleton(ctx, landmarks, rect, { faults = [], showFace = fal
 /** Background for demo mode: a subtle floor grid so the synthetic athlete is grounded. */
 export function drawDemoBackdrop(ctx, w, h) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#0b1220");
-    g.addColorStop(1, "#111c2e");
+    g.addColorStop(0, "#0c0c0d");
+    g.addColorStop(1, "#151516");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(148,163,184,.08)";
+    ctx.strokeStyle = "rgba(237,237,237,.045)";
     ctx.lineWidth = 1;
     const step = Math.max(24, Math.round(w / 24));
     for (let x = 0; x < w; x += step) {

@@ -3,15 +3,32 @@
 @tailwind utilities;
 
 @layer base {
+    :root {
+        color-scheme: dark;
+    }
     html {
         -webkit-tap-highlight-color: transparent;
     }
     body {
-        @apply bg-slate-100 font-sans text-slate-900 antialiased [scrollbar-color:_#cbd5e1_transparent];
-        font-feature-settings: "cv11", "ss01";
+        @apply bg-canvas font-sans text-[15px] text-fg antialiased;
+        scrollbar-color: #3a3a3d transparent;
+        font-feature-settings: "ss01";
+    }
+    ::selection {
+        background: rgb(74 159 212 / 0.35);
+        color: #fff;
     }
     :focus-visible {
-        @apply outline-none ring-2 ring-brand-400 ring-offset-2 ring-offset-white;
+        @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-canvas;
+    }
+    input,
+    textarea,
+    select {
+        caret-color: #4a9fd4;
+    }
+    select option {
+        background: #19191b;
+        color: #ededed;
     }
     @media (prefers-reduced-motion: reduce) {
         *,
@@ -26,110 +43,87 @@
 
 @layer components {
     .sidebar-group {
-        @apply flex w-full flex-col gap-y-1;
+        @apply flex w-full flex-col gap-y-0.5;
     }
 
     .sidebar-group-title {
-        @apply overflow-hidden text-ellipsis px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400;
+        @apply overflow-hidden text-ellipsis px-2 pb-2 pt-6 text-xs text-fg-3;
     }
 
     .sidebar-item {
-        @apply relative flex h-10 w-full flex-shrink-0 items-center gap-x-3 rounded-lg px-3 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900;
+        @apply relative flex h-9 w-full flex-shrink-0 items-center gap-x-2.5 rounded-lg px-2 text-sm text-fg-2 transition-colors duration-150 hover:bg-raised hover:text-fg;
         &.active {
-            @apply bg-brand-50 text-brand-700;
-        }
-        &.active::before {
-            content: "";
-            @apply absolute -left-3 top-2 h-6 w-1 rounded-r-full bg-brand-600;
+            @apply bg-raised text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)];
         }
     }
 
     .title {
-        @apply text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl;
+        @apply text-2xl font-medium tracking-[-0.01em] text-fg sm:text-[28px] sm:leading-9;
     }
 
     .btn-ghost {
-        @apply flex h-10 flex-shrink-0 items-center justify-center gap-x-2 rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800;
+        @apply flex h-9 flex-shrink-0 items-center justify-center gap-x-2 rounded-lg p-2 text-fg-2 transition-colors hover:bg-raised hover:text-fg;
     }
 
     .btn-primary {
-        @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm shadow-brand-900/20 transition hover:bg-brand-700 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-fg px-4 text-sm font-medium text-canvas shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition-[background-color,transform] duration-150 ease-out hover:bg-white active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40;
+    }
+
+    .btn-accent {
+        @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink transition-[background-color,transform] duration-150 ease-out hover:bg-accent-strong active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40;
     }
 
     .btn-secondary {
-        @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-sm font-medium text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-line-strong hover:bg-raised-2 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40;
     }
 
     .btn-glass {
-        @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20 active:scale-[.98];
+        @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-black/50 px-4 text-sm font-medium text-white ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-black/70 active:scale-[.98];
     }
 
     .stage-btn {
-        @apply grid h-8 w-8 place-items-center rounded-full bg-black/55 text-slate-100 backdrop-blur transition hover:bg-black/75;
+        @apply grid h-8 w-8 place-items-center rounded-lg bg-black/55 text-white/90 backdrop-blur transition-colors hover:bg-black/75;
     }
 
     .link {
-        @apply text-base font-medium text-slate-900 transition-colors hover:underline;
-    }
-
-    .input {
-        @apply hidden h-10 flex-shrink-0 items-center gap-x-2 rounded-lg border border-slate-300 px-2 text-base text-slate-900 transition-colors has-[input:focus]:border-brand-600 md:flex md:w-auto lg:w-80;
+        @apply text-sm text-fg underline-offset-4 transition-colors hover:underline;
     }
 
     .field {
-        @apply block h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[15px] text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
+        @apply block h-10 w-full rounded-lg border border-line bg-raised px-3 text-sm text-fg transition-colors placeholder:text-fg-3 hover:border-line-strong focus:border-accent focus:outline-none;
     }
 
     .panel {
-        @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)];
+        @apply rounded-2xl border border-line bg-surface;
     }
 
     .card {
-        @apply flex flex-col gap-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors;
+        @apply flex flex-col gap-y-4 rounded-2xl border border-line bg-surface p-5;
     }
 
-    .card-header {
-        @apply flex items-center gap-x-2;
+    .label {
+        @apply text-xs text-fg-3;
     }
 
-    .card-title {
-        @apply font-semibold text-slate-900;
-    }
-
-    .card-body {
-        @apply flex flex-col gap-y-2 rounded-lg p-4;
-    }
-
+    /* Kept for older markup: same look as .label, no uppercase. */
     .eyebrow {
-        @apply text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+        @apply text-xs text-fg-3;
     }
 
     .chip {
-        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+        @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs;
     }
 
-    .table {
-        @apply h-full w-full text-slate-900;
+    .num {
+        @apply font-mono tabular-nums;
     }
 
-    .table-header {
-        @apply sticky top-0 bg-slate-100;
-    }
-
-    .table-row {
-        @apply border-b border-slate-200 transition-colors last:border-none;
-    }
-
-    .table-head {
-        @apply h-12 px-4 text-start;
-    }
-
-    .table-cell {
-        @apply w-fit whitespace-nowrap p-4 font-medium;
+    .kbd {
+        @apply inline-grid h-5 min-w-5 place-items-center rounded border border-line-strong bg-raised px-1 font-mono text-[11px] text-fg-2;
     }
 
     .skeleton {
-        @apply animate-shimmer rounded-lg bg-[linear-gradient(90deg,#f1f5f9_25%,#e2e8f0_37%,#f1f5f9_63%)] bg-[length:400%_100%];
+        @apply animate-shimmer rounded-lg bg-[linear-gradient(90deg,#1d1d1f_25%,#262629_37%,#1d1d1f_63%)] bg-[length:400%_100%];
     }
 }
 
@@ -146,11 +140,20 @@
 
 @keyframes slide-in {
     from {
-        transform: translateX(24px);
+        transform: translateX(16px);
         opacity: 0;
     }
     to {
         transform: none;
         opacity: 1;
+    }
+}
+
+@keyframes rr-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
     }
 }

@@ -24,7 +24,7 @@ const ForgotPasswordPage = () => {
     };
 
     const back = (
-        <Link to="/login" className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline">
+        <Link to="/login" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
             <ArrowLeft className="h-4 w-4" /> Back to sign in
         </Link>
     );
@@ -32,12 +32,12 @@ const ForgotPasswordPage = () => {
     if (sent) {
         return (
             <AuthShell title="Check your inbox" footer={back}>
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900 animate-fade-in">
-                    <MailCheck className="h-6 w-6 text-emerald-600" />
+                <div className="rounded-2xl border border-positive/30 bg-positive-soft p-5 text-sm text-positive animate-fade-in">
+                    <MailCheck className="h-6 w-6 text-positive" />
                     <p className="mt-3">
                         If an account exists for <strong>{email}</strong>, a reset link is on its way. It can take a few minutes to arrive and expires after one hour.
                     </p>
-                    <p className="mt-2 text-emerald-800">Nothing yet? Check your spam folder.</p>
+                    <p className="mt-2 text-positive">Nothing yet? Check your spam folder.</p>
                 </div>
                 <button type="button" onClick={() => setSent(false)} className="btn-secondary mt-4 w-full">
                     Use a different email

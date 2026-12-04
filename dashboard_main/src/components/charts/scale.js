@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Categorical colours, assigned in this order and never cycled (validated for CVD separation). */
-export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
-/** One-hue sequential ramp for magnitude (light → dark). */
-export const RAMP = ["#eef2f7", "#cce3fd", "#9dc8f7", "#6aabf1", "#2370cd", "#0e3d7e"];
-export const INK = { strong: "#0f172a", body: "#475569", muted: "#94a3b8", grid: "#e2e8f0", surface: "#ffffff" };
+/**
+ * Dark-surface chart colours. One accent leads; other series sit in neutral steps,
+ * told apart by lightness and always named by a legend or direct label.
+ */
+export const SERIES = ["#4a9fd4", "#a1a1a6", "#5c5c62", "#e2a336", "#3a3a3e"];
+/** One-hue sequential ramp for magnitude on dark (empty → most). */
+export const RAMP = ["#222225", "#15324a", "#1b4c6e", "#256996", "#3a88bd", "#6db3e0"];
+export const INK = { strong: "#ededed", body: "#a1a1a6", muted: "#5c5c62", grid: "rgba(237,237,237,0.07)", surface: "#19191b" };
 
 /** Width of an element, kept current with ResizeObserver. */
 export function useWidth(initial = 600) {
@@ -34,3 +37,24 @@ export function niceTicks(max, count = 4) {
 
 export const compact = (n) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.round(n)}`);
 
+
+/** Monotone cubic path (Fritsch–Carlson): smooth, never overshoots below zero. */
+export function smoothPath(pts) {
+    const n = pts.length;
+    if (n < 2) return n ? `M${pts[0][0]},${pts[0][1]}` : "";
+    const dx = [];
+    const m = [];
+    for (let i = 0; i < n - 1; i += 1) {
+        dx.push(pts[i + 1][0] - pts[i][0]);
+        m.push((pts[i + 1][1] - pts[i][1]) / (dx[i] || 1));
+    }
+    const t = [m[0]];
+    for (let i = 1; i < n - 1; i += 1) t.push(m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]));
+    t.push(m[n - 2]);
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i += 1) {
+        const h = dx[i] / 3;
+        d += `C${(pts[i][0] + h).toFixed(1)},${(pts[i][1] + h * t[i]).toFixed(1)} ${(pts[i + 1][0] - h).toFixed(1)},${(pts[i + 1][1] - h * t[i + 1]).toFixed(1)} ${pts[i + 1][0].toFixed(1)},${pts[i + 1][1].toFixed(1)}`;
+    }
+    return d;
+}

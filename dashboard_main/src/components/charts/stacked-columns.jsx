@@ -27,7 +27,7 @@ export function StackedColumns({ columns, series, height = 200, unit = "points" 
                 {ticks.map((t) => (
                     <g key={t}>
                         <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke={INK.grid} strokeDasharray={t ? "2 4" : ""} />
-                        <text x={PAD.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-slate-500 text-[10px] tabular-nums">
+                        <text x={PAD.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-fg-3 text-[10px] tabular-nums">
                             {compact(t)}
                         </text>
                     </g>
@@ -50,7 +50,7 @@ export function StackedColumns({ columns, series, height = 200, unit = "points" 
                                 const d = `M${x0},${y0}V${y0 - h + r}${r ? `Q${x0},${y0 - h} ${x0 + r},${y0 - h}` : ""}H${x0 + bw - r}${r ? `Q${x0 + bw},${y0 - h} ${x0 + bw},${y0 - h + r}` : ""}V${y0}Z`;
                                 return <path key={s.key} d={d} fill={colors[s.key]} />;
                             })}
-                            <text x={cx} y={height - 6} textAnchor="middle" className={`text-[10px] ${c.current ? "fill-slate-900 font-semibold" : "fill-slate-500"}`}>
+                            <text x={cx} y={height - 6} textAnchor="middle" className={`text-[10px] ${c.current ? "fill-fg font-medium" : "fill-fg-3"}`}>
                                 {(columns.length - 1 - i) % 3 === 0 ? c.label : ""}
                             </text>
                             <rect x={cx - slot / 2} y={PAD.top} width={slot} height={ih} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />
@@ -60,11 +60,11 @@ export function StackedColumns({ columns, series, height = 200, unit = "points" 
             </svg>
             {hover != null && (
                 <Tip x={PAD.left + slot * hover + slot / 2} y={y(totals[hover])} align={hover < 2 ? "left" : hover > columns.length - 3 ? "right" : "center"}>
-                    <p className="font-semibold">
+                    <p className="font-medium">
                         Week of {columns[hover].label} · {totals[hover]} {unit}
                     </p>
                     {series.map((s) => (
-                        <p key={s.key} className="flex items-center gap-1.5 text-slate-300">
+                        <p key={s.key} className="flex items-center gap-1.5 text-fg-2">
                             <span className="h-2 w-2 rounded-sm" style={{ background: colors[s.key] }} />
                             {s.label}
                             <span className="ml-auto pl-3 tabular-nums text-white">{columns[hover].values[s.key] || 0}</span>

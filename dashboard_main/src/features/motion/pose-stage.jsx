@@ -13,7 +13,7 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
     const running = status === "running";
 
     return (
-        <div className={cn("relative overflow-hidden rounded-2xl bg-slate-950 ring-1 ring-slate-900/10", className)}>
+        <div className={cn("relative overflow-hidden rounded-2xl bg-black ring-1 ring-line-strong", className)}>
             <div className="relative aspect-[4/3] w-full sm:aspect-video">
                 <video
                     ref={videoRef}
@@ -34,26 +34,21 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
                 {running && hud}
 
                 {status === "idle" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-[radial-gradient(ellipse_at_top,_#16324a,_#0b1220_70%)] p-6 text-center animate-fade-in">
-                        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-sky-300 ring-1 ring-white/15">
-                            <Camera className="h-7 w-7" />
-                        </div>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-[#0c0c0d] p-6 text-center animate-fade-in">
+                        <StageFigure />
                         <div className="max-w-md">
-                            <p className="text-lg font-semibold text-white">Your camera, your coach</p>
-                            <p className="mt-1 text-sm text-slate-300">
-                                {setupHint || "Step back until your whole body is in frame."} Video stays on your device.
-                            </p>
+                            <p className="text-base text-fg">{setupHint || "Step back until your whole body is in frame"}</p>
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-2">
                             <button type="button" onClick={() => session.startCamera()} className="btn-primary">
                                 <Camera className="h-4 w-4" /> Start camera
                             </button>
                             <button type="button" onClick={() => fileRef.current?.click()} className="btn-glass">
-                                <Upload className="h-4 w-4" /> Analyze a video
+                                <Upload className="h-4 w-4" /> Upload video
                             </button>
                             {onDemo && (
                                 <button type="button" onClick={onDemo} className="btn-glass">
-                                    <PlayCircle className="h-4 w-4" /> Watch demo
+                                    <PlayCircle className="h-4 w-4" /> Demo
                                 </button>
                             )}
                         </div>
@@ -72,16 +67,16 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
                 )}
 
                 {status === "loading" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 text-slate-200">
-                        <Loader2 className="h-8 w-8 animate-spin text-sky-300" />
-                        <p className="text-sm">Loading the pose model. The first load takes a few seconds.</p>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 text-fg-2">
+                        <Loader2 className="h-6 w-6 animate-spin text-fg-3" />
+                        <p className="text-sm">Loading pose model</p>
                     </div>
                 )}
 
                 {status === "error" && (
-                    <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-950/90 p-6 text-center">
-                        <CameraOff className="h-8 w-8 text-rose-300" />
-                        <p className="max-w-md text-sm text-slate-200">{error}</p>
+                    <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/90 p-6 text-center">
+                        <CameraOff className="h-8 w-8 text-negative" />
+                        <p className="max-w-md text-sm text-fg-2">{error}</p>
                         <div className="flex gap-2">
                             <button type="button" onClick={() => session.startCamera()} className="btn-primary">
                                 <RefreshCw className="h-4 w-4" /> Try again
@@ -98,7 +93,7 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
 
             {running && (
                 <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
-                    <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium tabular-nums text-slate-200 backdrop-blur">
+                    <span className="rounded-md bg-black/55 px-2 py-1 font-mono text-[11px] tabular-nums text-white/80 backdrop-blur">
                         {source === "demo" ? "Demo" : `${fps} fps${delegate ? ` · ${delegate}` : ""}`}
                     </span>
                     {source !== "demo" && (
@@ -117,6 +112,22 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
                 </div>
             )}
         </div>
+    );
+}
+
+/** Idle-state figure: the hairline skeleton the camera will draw over you. */
+function StageFigure() {
+    const J = { h: [60, 14], n: [60, 30], ls: [44, 34], rs: [76, 34], le: [36, 56], re: [84, 56], lw: [34, 76], rw: [86, 76], lh: [50, 76], rh: [70, 76], lk: [48, 104], rk: [72, 104], la: [46, 130], ra: [74, 130] };
+    const B = [["ls", "rs"], ["ls", "le"], ["le", "lw"], ["rs", "re"], ["re", "rw"], ["ls", "lh"], ["rs", "rh"], ["lh", "rh"], ["lh", "lk"], ["lk", "la"], ["rh", "rk"], ["rk", "ra"], ["n", "h"]];
+    return (
+        <svg viewBox="0 0 120 140" className="h-28 w-24" aria-hidden="true">
+            {B.map(([a, b]) => (
+                <line key={a + b} x1={J[a][0]} y1={J[a][1]} x2={J[b][0]} y2={J[b][1]} stroke="#4a9fd4" strokeWidth="1.5" strokeLinecap="round" opacity=".8" />
+            ))}
+            {Object.entries(J).map(([k, [x, y]]) => (
+                <circle key={k} cx={x} cy={y} r={k === "h" ? 5 : 2.2} fill={k === "h" ? "none" : "#ededed"} stroke={k === "h" ? "#4a9fd4" : "none"} strokeWidth="1.5" />
+            ))}
+        </svg>
     );
 }
 

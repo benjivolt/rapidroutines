@@ -4,7 +4,7 @@ import { cn } from "@/utils/cn";
 /** Pill-style single choice control. */
 export function Segmented({ options, value, onChange, size = "md", className, label }) {
     return (
-        <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-xl bg-slate-100 p-1", className)}>
+        <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-xl bg-raised p-1", className)}>
             {options.map((o) => (
                 <button
                     key={o.value}
@@ -15,7 +15,7 @@ export function Segmented({ options, value, onChange, size = "md", className, la
                     className={cn(
                         "rounded-lg font-medium transition",
                         size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
-                        value === o.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800",
+                        value === o.value ? "bg-surface text-fg shadow-sm" : "text-fg-3 hover:text-fg",
                     )}
                 >
                     {o.label}

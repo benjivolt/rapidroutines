@@ -57,7 +57,7 @@ const SignupPage = () => {
             footer={
                 <>
                     Already have an account?{" "}
-                    <Link to="/login" className="font-semibold text-brand-700 hover:underline">
+                    <Link to="/login" className="font-medium text-accent hover:underline">
                         Sign in
                     </Link>
                 </>
@@ -91,7 +91,7 @@ const SignupPage = () => {
                         right={
                             <button
                                 type="button"
-                                className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 hover:text-slate-700"
+                                className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-fg-3 hover:text-fg-2"
                                 onClick={() => setShowPassword(!showPassword)}
                                 aria-label={showPassword ? "Hide password" : "Show password"}
                             >
@@ -102,28 +102,28 @@ const SignupPage = () => {
                     <PasswordChecklist password={password} />
                 </div>
 
-                <label className="flex items-start gap-2.5 text-sm text-slate-600">
+                <label className="flex items-start gap-2.5 text-sm text-fg-2">
                     <input
                         type="checkbox"
                         checked={termsAccepted}
                         onChange={(e) => setTermsAccepted(e.target.checked)}
                         disabled={busy}
-                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                        className="mt-0.5 h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
                         aria-invalid={errors.terms ? "true" : undefined}
                     />
                     <span>
                         I agree to the{" "}
-                        <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 hover:underline">
+                        <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
                             Terms of Service
                         </a>{" "}
                         and{" "}
-                        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 hover:underline">
+                        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
                             Privacy Policy
                         </a>
                         .
                     </span>
                 </label>
-                {errors.terms && <p className="-mt-2 text-xs text-rose-600">{errors.terms}</p>}
+                {errors.terms && <p className="-mt-2 text-xs text-negative">{errors.terms}</p>}
 
                 <button type="submit" disabled={busy} className="btn-primary h-11 w-full">
                     {busy ? (
