@@ -18,8 +18,8 @@ function SquatFigure() {
                 @keyframes rr-squat { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.78); } }
                 @media (prefers-reduced-motion: reduce) { .rr-fig { animation: none; } }
             `}</style>
-            <g className="rr-fig" stroke="#7dd3fc" strokeWidth="4" strokeLinecap="round" fill="none">
-                <circle cx="60" cy="22" r="10" fill="#0ea5e9" stroke="none" />
+            <g className="rr-fig" stroke="#6db3e0" strokeWidth="4" strokeLinecap="round" fill="none">
+                <circle cx="60" cy="22" r="10" fill="#4a9fd4" stroke="none" />
                 <path d="M60 34 L60 82 M60 46 L38 66 M60 46 L82 66 M60 82 L46 116 L50 150 M60 82 L74 116 L70 150" />
                 {[
                     [60, 34], [60, 82], [38, 66], [82, 66], [46, 116], [74, 116], [50, 150], [70, 150],
@@ -33,28 +33,28 @@ function SquatFigure() {
 
 export function AuthShell({ title, subtitle, children, footer }) {
     return (
-        <main className="grid min-h-screen bg-white lg:grid-cols-[1fr_1.05fr]">
-            <section className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col">
-                <div aria-hidden="true" className="absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-brand-600/30 blur-3xl" />
+        <main className="grid min-h-screen bg-surface lg:grid-cols-[1fr_1.05fr]">
+            <section className="relative hidden overflow-hidden bg-black p-10 text-white lg:flex lg:flex-col">
+                <div aria-hidden="true" className="absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-accent/30 blur-3xl" />
                 <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,.07)_1px,transparent_0)] [background-size:22px_22px]" />
-                <a href="https://rapidroutines.org/" className="relative w-fit rounded-xl bg-white px-3 py-2">
+                <a href="https://rapidroutines.org/" className="relative w-fit rounded-xl bg-surface px-3 py-2">
                     <img src={logoLight} alt="RapidRoutines" className="h-7 w-auto" />
                 </a>
                 <div className="relative my-auto max-w-md">
                     <SquatFigure />
-                    <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-tight">Train with a coach that watches every rep.</h2>
+                    <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight">Train with a coach that watches every rep.</h2>
                     <ul className="mt-6 space-y-3">
                         {POINTS.map((p) => (
-                            <li key={p.text} className="flex items-center gap-3 text-[15px] text-slate-300">
+                            <li key={p.text} className="flex items-center gap-3 text-[15px] text-fg-2">
                                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10">
-                                    <p.icon className="h-4 w-4 text-sky-300" />
+                                    <p.icon className="h-4 w-4 text-accent-strong" />
                                 </span>
                                 {p.text}
                             </li>
                         ))}
                     </ul>
                 </div>
-                <p className="relative text-xs text-slate-500">Free and open source.</p>
+                <p className="relative text-xs text-fg-3">Free and open source.</p>
             </section>
 
             <section className="flex items-center justify-center p-6 sm:p-10">
@@ -62,10 +62,10 @@ export function AuthShell({ title, subtitle, children, footer }) {
                     <a href="https://rapidroutines.org/" className="mb-8 block lg:hidden">
                         <img src={logoLight} alt="RapidRoutines" className="h-9 w-auto" />
                     </a>
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-                    {subtitle && <p className="mt-1.5 text-[15px] text-slate-500">{subtitle}</p>}
+                    <h1 className="text-2xl font-medium tracking-tight text-fg">{title}</h1>
+                    {subtitle && <p className="mt-1.5 text-[15px] text-fg-3">{subtitle}</p>}
                     <div className="mt-7">{children}</div>
-                    {footer && <div className="mt-6 text-center text-sm text-slate-600">{footer}</div>}
+                    {footer && <div className="mt-6 text-center text-sm text-fg-2">{footer}</div>}
                 </div>
             </section>
         </main>
@@ -82,7 +82,7 @@ AuthShell.propTypes = {
 export function FormError({ children }) {
     if (!children) return null;
     return (
-        <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800 animate-fade-in">
+        <div role="alert" className="mb-4 rounded-xl border border-negative/40 bg-negative-soft px-3.5 py-2.5 text-sm text-negative animate-fade-in">
             {children}
         </div>
     );
@@ -94,7 +94,7 @@ export function Field({ id, label, error, hint, right, ...input }) {
     return (
         <div>
             <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor={id} className="text-sm font-medium text-slate-700">
+                <label htmlFor={id} className="text-sm font-medium text-fg-2">
                     {label}
                 </label>
                 {hint}
@@ -104,13 +104,13 @@ export function Field({ id, label, error, hint, right, ...input }) {
                     id={id}
                     aria-invalid={error ? "true" : undefined}
                     aria-describedby={error ? `${id}-error` : undefined}
-                    className={`field ${right ? "pr-11" : ""} ${error ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100" : ""}`}
+                    className={`field ${right ? "pr-11" : ""} ${error ? "border-negative/40 focus:border-negative/40 focus:ring-negative/30" : ""}`}
                     {...input}
                 />
                 {right}
             </div>
             {error && (
-                <p id={`${id}-error`} className="mt-1.5 text-xs text-rose-600">
+                <p id={`${id}-error`} className="mt-1.5 text-xs text-negative">
                     {error}
                 </p>
             )}

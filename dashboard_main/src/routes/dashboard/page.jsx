@@ -1,19 +1,13 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
-import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Dumbbell, Flame, MessageSquare, ScanLine, Target, Timer, TreePine, Zap } from "lucide-react";
 import { MOBILITY_TESTS } from "@motion/mobility.js";
-import { ExerciseLog } from "@/components/exercise-log";
-import { SavedExercises } from "@/components/saved-exercises";
-import { RecentChatbotChats } from "@/components/recent-chatbot-chats";
+import { AreaChart } from "@/components/charts/area-chart";
 import { Heatmap } from "@/components/charts/heatmap";
 import { LineChart } from "@/components/charts/line-chart";
-import { Donut } from "@/components/charts/donut";
-import { StackedColumns } from "@/components/charts/stacked-columns";
 import { HBars } from "@/components/charts/hbars";
 import { Radar } from "@/components/charts/radar";
 import { EmptyChart } from "@/components/charts/kit";
-import { SERIES } from "@/components/charts/scale";
 import { useAuth } from "@/contexts/auth-context";
 import { useExercises } from "@/contexts/exercise-context";
 import { useTracker } from "@/contexts/tracker-context";
@@ -21,84 +15,66 @@ import { useRapidTree } from "@/contexts/rapidtree-context";
 import { useMobilityScans } from "@/features/workouts/use-mobility-scans";
 import { buildInsights } from "@/features/workouts/insights";
 import { treeSummary } from "@/features/rapidtree/skills";
-import { Footer } from "@/layouts/footer";
 import { cn } from "@/utils/cn";
-
-const TOOLS = [
-    { to: "/repbot", icon: Activity, name: "RepBot", text: "Count reps, score form", tone: "bg-brand-50 text-brand-700" },
-    { to: "/holdbot", icon: Timer, name: "HoldBot", text: "Time skill holds", tone: "bg-violet-50 text-violet-700" },
-    { to: "/mobility", icon: ScanLine, name: "Mobility Scan", text: "Measure range of motion", tone: "bg-emerald-50 text-emerald-700" },
-    { to: "/exercise-tracker", icon: Dumbbell, name: "Log a workout", text: "Sets, reps, weight", tone: "bg-amber-50 text-amber-700" },
-];
 
 const SOURCES = [
     { key: "repbot", label: "RepBot" },
     { key: "holdbot", label: "HoldBot" },
-    { key: "tracker", label: "Tracker" },
+    { key: "tracker", label: "Planned sessions" },
 ];
+const SOURCE_LABEL = { repbot: "RepBot", holdbot: "HoldBot", tracker: "Planner" };
 
-function greeting() {
-    const h = new Date().getHours();
-    return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
+const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const fmtTime = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : `${Math.round(s)} s`);
 
-function Card({ title, aside, children, className }) {
+function Panel({ title, meta, children, className }) {
     return (
-        <section className={cn("panel flex flex-col p-5 animate-rise-in", className)}>
-            <div className="mb-4 flex items-baseline justify-between gap-3">
-                <h2 className="font-semibold text-slate-900">{title}</h2>
-                {aside && <div className="text-xs text-slate-500">{aside}</div>}
-            </div>
+        <section className={cn("panel flex min-w-0 flex-col p-5", className)}>
+            <header className="mb-5 flex items-baseline justify-between gap-3">
+                <h2 className="text-sm text-fg">{title}</h2>
+                {meta && <p className="text-xs text-fg-3">{meta}</p>}
+            </header>
             <div className="flex-1">{children}</div>
         </section>
     );
 }
 
-Card.propTypes = { title: PropTypes.node.isRequired, aside: PropTypes.node, children: PropTypes.node, className: PropTypes.string };
+Panel.propTypes = { title: PropTypes.node.isRequired, meta: PropTypes.node, children: PropTypes.node, className: PropTypes.string };
 
-function Kpi({ icon: Icon, label, value, unit, delta, deltaUnit = "", hint, tone }) {
-    const up = delta > 0;
+function Stat({ label, value, unit, change }) {
     return (
-        <div className="panel p-4 animate-rise-in">
-            <div className="flex items-center gap-2 text-slate-500">
-                <span className={cn("grid h-7 w-7 place-items-center rounded-lg", tone)}>
-                    <Icon className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-medium">{label}</span>
-            </div>
-            <p className="mt-3 text-[28px] font-semibold leading-none tracking-tight tabular-nums text-slate-900">
+        <div className="min-w-0 bg-surface px-5 py-4">
+            <p className="text-xs text-fg-3">{label}</p>
+            <p className="mt-2 font-mono text-[28px] leading-none tabular-nums text-fg">
                 {value ?? "–"}
-                {unit && value != null && <span className="ml-1 text-sm font-medium text-slate-500">{unit}</span>}
+                {unit && value != null && <span className="ml-1.5 font-sans text-sm text-fg-3">{unit}</span>}
             </p>
-            <div className="mt-2 flex items-center gap-2 text-xs">
-                {delta != null && delta !== 0 && (
-                    <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold", up ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>
-                        {up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                        {Math.abs(delta)}
-                        {deltaUnit}
-                    </span>
-                )}
-                {hint && <span className="truncate text-slate-500">{hint}</span>}
-            </div>
+            <p className="mt-2 truncate text-xs text-fg-3">{change}</p>
         </div>
     );
 }
 
-Kpi.propTypes = {
-    icon: PropTypes.elementType.isRequired,
-    label: PropTypes.string.isRequired,
-    value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    unit: PropTypes.string,
-    delta: PropTypes.number,
-    deltaUnit: PropTypes.string,
-    hint: PropTypes.string,
-    tone: PropTypes.string,
-};
+Stat.propTypes = { label: PropTypes.string.isRequired, value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]), unit: PropTypes.string, change: PropTypes.node };
 
-const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function Change({ value, unit = "", against }) {
+    if (value == null) return <span>{against}</span>;
+    if (value === 0) return <span>Same as {against}</span>;
+    return (
+        <span>
+            <span className={value > 0 ? "text-positive" : "text-negative"}>
+                {value > 0 ? "+" : "−"}
+                {Math.abs(value)}
+                {unit}
+            </span>{" "}
+            vs {against}
+        </span>
+    );
+}
+
+Change.propTypes = { value: PropTypes.number, unit: PropTypes.string, against: PropTypes.string.isRequired };
 
 const DashboardPage = () => {
-    const { isAuthenticated, user } = useAuth();
+    const { isAuthenticated } = useAuth();
     const { exercises } = useExercises();
     const { entries } = useTracker();
     const { treeProgress } = useRapidTree();
@@ -107,123 +83,93 @@ const DashboardPage = () => {
     const ins = useMemo(() => buildInsights(exercises, entries), [exercises, entries]);
     const tree = useMemo(() => treeSummary(treeProgress), [treeProgress]);
     const k = ins.kpis;
-    const firstName = user?.name?.split(" ")[0];
     const volumeDelta = k.volumePrev ? Math.round(((k.volumeWeek - k.volumePrev) / k.volumePrev) * 100) : null;
     const latestScan = scans.at(-1);
     const prevScan = scans.at(-2);
-    const weekHasData = ins.weekly.some((w) => Object.values(w.values).some(Boolean));
-    const nextSkills = tree.cats.filter((c) => c.next).slice(0, 3);
+
+    const weeks = useMemo(
+        () =>
+            ins.weekly.map((w) => ({
+                label: w.label,
+                current: w.current,
+                value: SOURCES.reduce((n, s) => n + w.values[s.key], 0),
+                parts: SOURCES.map((s) => ({ label: s.label, value: w.values[s.key] })),
+            })),
+        [ins.weekly],
+    );
+    const weekTotal = weeks.reduce((n, w) => n + w.value, 0);
+    const split = useMemo(() => {
+        const total = ins.split.reduce((n, s) => n + s.value, 0);
+        return ins.split
+            .filter((s) => s.value)
+            .sort((a, b) => b.value - a.value)
+            .map((s) => ({ id: s.key, name: s.label, value: Math.round((s.value / total) * 100), sub: `${s.value.toLocaleString()} pts` }));
+    }, [ins.split]);
 
     return (
-        <div className="flex flex-col gap-5">
-            <header className="flex flex-wrap items-end justify-between gap-3 animate-rise-in">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4">
+            <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-2">
                 <div>
-                    <p className="eyebrow text-brand-600">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
-                    <h1 className="title mt-1">{isAuthenticated ? `${greeting()}${firstName ? `, ${firstName}` : ""}` : "Dashboard"}</h1>
+                    <h1 className="title">Dashboard</h1>
+                    <p className="mt-1 text-sm text-fg-3">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
                 </div>
-                <div className="flex gap-2">
-                    {!isAuthenticated && (
-                        <Link to="/login" className="btn-secondary">
+                {!isAuthenticated && (
+                    <p className="text-sm text-fg-3">
+                        Saved in this browser.{" "}
+                        <Link to="/login" className="text-fg underline-offset-4 hover:underline">
                             Sign in to sync
                         </Link>
-                    )}
-                    <Link to="/repbot" className="btn-primary">
-                        <Zap className="h-4 w-4" /> Quick set
-                    </Link>
-                </div>
+                    </p>
+                )}
             </header>
 
-            <section aria-label="Tools" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-                {TOOLS.map((t, i) => (
-                    <Link
-                        key={t.to}
-                        to={t.to}
-                        className="panel group flex items-center gap-3 p-3.5 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
-                        style={{ animation: `rise-in .45s ${i * 0.04}s both` }}
-                    >
-                        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", t.tone)}>
-                            <t.icon className="h-5 w-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-slate-900">{t.name}</span>
-                            <span className="block truncate text-xs text-slate-500">{t.text}</span>
-                        </span>
-                        <ArrowRight className="hidden h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500 sm:block" />
-                    </Link>
-                ))}
-            </section>
-
-            <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Kpi icon={Flame} tone="bg-rose-50 text-rose-600" label="Streak" value={k.streak} unit={k.streak === 1 ? "day" : "days"} hint={`Best ${k.longest}`} />
-                <Kpi icon={Activity} tone="bg-brand-50 text-brand-700" label="Volume, 7 days" value={k.volumeWeek.toLocaleString()} unit="pts" delta={volumeDelta} deltaUnit="%" hint="vs prior week" />
-                <Kpi icon={Target} tone="bg-emerald-50 text-emerald-700" label="Form score" value={k.avgScore} delta={k.scoreDelta} hint="last 5 vs 5 before" />
-                <Kpi
-                    icon={Timer}
-                    tone="bg-violet-50 text-violet-700"
+            <section aria-label="Key numbers" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+                <Stat label="Streak" value={k.streak} unit={k.streak === 1 ? "day" : "days"} change={`Longest ${k.longest} days`} />
+                <Stat label="Volume, last 7 days" value={k.volumeWeek.toLocaleString()} unit="pts" change={<Change value={volumeDelta} unit="%" against="prior 7 days" />} />
+                <Stat label="Form score" value={k.avgScore} unit={k.avgScore != null ? "/100" : undefined} change={<Change value={k.scoreDelta} against="previous 5 sets" />} />
+                <Stat
                     label="Time under hold"
                     value={k.holdSeconds >= 120 ? Math.round(k.holdSeconds / 60) : k.holdSeconds}
                     unit={k.holdSeconds >= 120 ? "min" : "s"}
-                    hint={`${k.totalReps.toLocaleString()} reps total`}
+                    change={`${k.totalReps.toLocaleString()} reps in total`}
                 />
             </section>
 
-            <div className="grid gap-5 lg:grid-cols-5">
-                <Card title="Consistency" aside={`${k.activeDays} active days`} className="lg:col-span-3">
+            <div className="grid gap-4 xl:grid-cols-3">
+                <Panel title="Weekly volume" meta={`${weekTotal.toLocaleString()} pts in 12 weeks`} className="xl:col-span-2">
+                    {weekTotal ? (
+                        <AreaChart points={weeks} unit="pts" ariaLabel={`Weekly training volume for 12 weeks, ${weekTotal} points in total`} />
+                    ) : (
+                        <EmptyChart className="h-[300px]">Volume shows here after your first counted set</EmptyChart>
+                    )}
+                </Panel>
+                <Panel title="Training split" meta="Share of volume">
+                    {split.length ? <HBars items={split} lead format={(v) => `${v}%`} /> : <EmptyChart className="h-[300px]">No sessions yet</EmptyChart>}
+                </Panel>
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-3">
+                <Panel title="Consistency" meta={`${ins.rhythm.days30} active days in the last 30`} className="xl:col-span-2">
                     <Heatmap weeks={ins.heat} />
-                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-4">
-                        {[
-                            ["Last 30 days", `${ins.rhythm.days30} days`],
-                            ["Per active day", `${ins.rhythm.perActiveDay} pts`],
-                            ["Best day", ins.rhythm.bestDay ? `${ins.rhythm.bestDay.value} pts` : "–"],
-                            ["Favourite day", ins.rhythm.topWeekday || "–"],
-                        ].map(([label, value]) => (
-                            <div key={label}>
-                                <dt className="text-xs text-slate-500">{label}</dt>
-                                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </Card>
-                <Card title="Training split" aside="by volume" className="lg:col-span-2">
-                    {ins.empty ? <EmptyChart>Log a session to see your split</EmptyChart> : <Donut items={ins.split} centerLabel="points" />}
-                </Card>
-            </div>
-
-            <div className="grid gap-5 lg:grid-cols-2">
-                <Card title="Weekly volume" aside="last 10 weeks">
-                    {weekHasData ? <StackedColumns columns={ins.weekly} series={SOURCES} /> : <EmptyChart className="h-52">No training in the last 10 weeks</EmptyChart>}
-                </Card>
-                <Card title="Form score" aside={ins.scoreTrend.length ? `last ${ins.scoreTrend.length} sets` : null}>
+                </Panel>
+                <Panel title="Form score" meta={ins.scoreTrend.length ? `Last ${ins.scoreTrend.length} scored sets` : null}>
                     {ins.scoreTrend.length > 1 ? (
-                        <LineChart
-                            points={ins.scoreTrend.map((s) => ({ value: s.value, label: fmtDay(s.t), sub: s.name }))}
-                            domain={[0, 100]}
-                            color={SERIES[2]}
-                        />
+                        <LineChart points={ins.scoreTrend.map((s) => ({ value: s.value, label: fmtDay(s.t), sub: s.name }))} domain={[0, 100]} height={164} />
                     ) : (
-                        <EmptyChart className="h-52">Score two RepBot or HoldBot sets to see a trend</EmptyChart>
+                        <EmptyChart className="h-[164px]">Score two sets to see a trend</EmptyChart>
                     )}
-                </Card>
+                </Panel>
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-3">
-                <Card title="Top exercises" aside="volume">
+            <div className="grid gap-4 lg:grid-cols-3">
+                <Panel title="Top exercises" meta="By volume">
                     {ins.top.length ? (
-                        <HBars items={ins.top.map((t) => ({ ...t, sub: `${t.sessions} ${t.sessions === 1 ? "session" : "sessions"}` }))} unit="pts" />
+                        <HBars items={ins.top.map((t) => ({ ...t, sub: `${t.sessions} ${t.sessions === 1 ? "session" : "sessions"}` }))} unit="pts" lead />
                     ) : (
-                        <EmptyChart>Nothing logged yet</EmptyChart>
+                        <EmptyChart>No sessions yet</EmptyChart>
                     )}
-                </Card>
-                <Card
-                    title="Mobility"
-                    aside={
-                        latestScan ? (
-                            <span>
-                                <span className="font-semibold text-slate-900">{latestScan.overall}</span>/100 · {fmtDay(latestScan.timestamp)}
-                            </span>
-                        ) : null
-                    }
-                >
+                </Panel>
+                <Panel title="Mobility" meta={latestScan ? `${latestScan.overall}/100 on ${fmdDayOr(latestScan.timestamp)}` : null}>
                     {latestScan ? (
                         <>
                             <Radar
@@ -231,97 +177,70 @@ const DashboardPage = () => {
                                 items={MOBILITY_TESTS.map((t) => ({ label: t.area, value: latestScan.tests?.[t.id]?.score ?? 0 }))}
                                 previous={prevScan ? MOBILITY_TESTS.map((t) => prevScan.tests?.[t.id]?.score ?? 0) : undefined}
                             />
-                            {prevScan && <p className="mt-1 text-center text-xs text-slate-500">Dashed: previous scan ({prevScan.overall})</p>}
+                            {prevScan && <p className="mt-1 text-center text-xs text-fg-3">Dashed line: previous scan, {prevScan.overall}/100</p>}
                         </>
                     ) : (
-                        <EmptyChart className="h-56">
-                            <Link to="/mobility" className="btn-secondary">
-                                <ScanLine className="h-4 w-4" /> Run a scan
-                            </Link>
-                        </EmptyChart>
+                        <EmptyChart className="h-56">No mobility scan yet</EmptyChart>
                     )}
-                </Card>
-                <Card
-                    title="RapidTree"
-                    aside={
-                        <span>
-                            <span className="font-semibold text-slate-900">{tree.done}</span>/{tree.total} skills
-                        </span>
-                    }
-                >
-                    <ul className="space-y-2.5">
+                </Panel>
+                <Panel title="RapidTree" meta={`${tree.done} of ${tree.total} skills`}>
+                    <ul className="space-y-3">
                         {tree.cats.map((c, i) => (
                             <li key={c.id}>
                                 <div className="mb-1 flex justify-between text-xs">
-                                    <span className="font-medium text-slate-700">{c.label}</span>
-                                    <span className="tabular-nums text-slate-500">
+                                    <span className="text-fg-2">{c.label}</span>
+                                    <span className="font-mono tabular-nums text-fg-3">
                                         {c.done}/{c.total}
                                     </span>
                                 </div>
-                                <div className="h-2 rounded-full bg-slate-100">
+                                <div className="h-1.5 rounded-full bg-raised">
                                     <div
-                                        className="h-full rounded-full"
-                                        style={{ width: `${Math.max(c.done ? 4 : 0, (c.done / c.total) * 100)}%`, background: SERIES[i], animation: `grow-x .6s ${i * 0.05}s both` }}
+                                        className="h-full rounded-full bg-accent"
+                                        style={{ width: `${(c.done / c.total) * 100}%`, animation: `grow-x .6s ${i * 0.05}s cubic-bezier(0.22,1,0.36,1) both` }}
                                     />
                                 </div>
                             </li>
                         ))}
                     </ul>
-                    {nextSkills.length > 0 && (
-                        <div className="mt-4 border-t border-slate-100 pt-3">
-                            <p className="eyebrow mb-2">Up next</p>
-                            <div className="flex flex-wrap gap-1.5">
-                                {nextSkills.map((c) => (
-                                    <Link key={c.id} to={`/rapidtree?skill=${c.next.id}&path=${c.id}`} className="chip bg-slate-100 text-slate-700 hover:bg-slate-200">
-                                        <TreePine className="h-3 w-3" /> {c.next.title}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </Card>
+                </Panel>
             </div>
 
-            {isAuthenticated ? (
-                <>
-                    <div className="grid gap-5 lg:grid-cols-2">
-                        <ExerciseLog maxItems={6} />
-                        <div className="panel overflow-hidden">
-                            <SavedExercises maxItems={4} />
-                        </div>
+            <Panel title="Recent sessions" meta={ins.recent.length ? `Last ${ins.recent.length}` : null}>
+                {ins.recent.length ? (
+                    <div className="-mx-5 -mb-5 overflow-x-auto">
+                        <table className="w-full min-w-[560px] text-sm">
+                            <thead>
+                                <tr className="border-y border-line text-left text-xs text-fg-3">
+                                    <th className="px-5 py-2 font-normal">Date</th>
+                                    <th className="px-5 py-2 font-normal">Exercise</th>
+                                    <th className="px-5 py-2 font-normal">Source</th>
+                                    <th className="px-5 py-2 text-right font-normal">Result</th>
+                                    <th className="px-5 py-2 text-right font-normal">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {ins.recent.map((e, i) => (
+                                    <tr key={`${e.t}-${i}`} className="border-b border-line transition-colors last:border-0 hover:bg-raised/60">
+                                        <td className="whitespace-nowrap px-5 py-2.5 font-mono text-xs tabular-nums text-fg-3">{fmtDay(e.t)}</td>
+                                        <td className="px-5 py-2.5 text-fg">{e.name}</td>
+                                        <td className="px-5 py-2.5 text-fg-2">{SOURCE_LABEL[e.source]}</td>
+                                        <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
+                                            {e.reps ? `${e.reps} reps` : e.seconds ? fmtTime(e.seconds) : "–"}
+                                        </td>
+                                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg">{e.score ?? <span className="text-fg-3">–</span>}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
-                    <div className="panel overflow-hidden">
-                        <RecentChatbotChats maxItems={2} />
-                    </div>
-                </>
-            ) : (
-                <section className="panel flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center">
-                    <p className="flex-1 text-sm text-slate-600">
-                        <span className="font-semibold text-slate-900">Save camera sessions and skills.</span> Sign in to keep RepBot and HoldBot history, streaks and
-                        RapidTree progress.
-                    </p>
-                    <div className="flex gap-2">
-                        <Link to="/login" className="btn-secondary">
-                            Sign in
-                        </Link>
-                        <Link to="/signup" className="btn-primary">
-                            Create account
-                        </Link>
-                    </div>
-                </section>
-            )}
-
-            <Link to="/chatbot" className="panel group flex items-center gap-3 p-4 transition hover:border-slate-300">
-                <MessageSquare className="h-5 w-5 text-slate-400" />
-                <span className="flex-1 text-sm">
-                    <span className="font-semibold">Ask the coach</span> <span className="text-slate-500">· routines, progressions, form fixes</span>
-                </span>
-                <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5" />
-            </Link>
-
-            <Footer />
+                ) : (
+                    <EmptyChart className="h-28">Sessions from RepBot, HoldBot and the planner show here</EmptyChart>
+                )}
+            </Panel>
         </div>
     );
 };
+
+const fmdDayOr = (t) => (t ? fmtDay(t) : "");
 
 export default DashboardPage;

@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 
 /** Circular progress (0..1) with optional centre content. */
-export function ProgressRing({ value, size = 120, stroke = 10, color = "#1e628c", track = "#e2e8f0", children, label }) {
+export function ProgressRing({ value, size = 120, stroke = 10, color = "#4a9fd4", track = "rgba(237,237,237,0.08)", children, label }) {
     const r = (size - stroke) / 2;
     const c = 2 * Math.PI * r;
     const v = Math.max(0, Math.min(1, value || 0));

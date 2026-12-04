@@ -129,10 +129,11 @@ export function buildInsights(log = [], tracker = [], now = new Date()) {
         heat.push(col);
     }
 
-    // Weekly volume by source, last 10 weeks (one pass over the events).
+    // Weekly volume by source, last 12 weeks (one pass over the events).
+    const WK = 12;
     const weekly = [];
     const starts = [];
-    for (let w = 9; w >= 0; w -= 1) {
+    for (let w = WK - 1; w >= 0; w -= 1) {
         const from = new Date(monday);
         from.setDate(from.getDate() - w * 7);
         starts.push(from.getTime());
@@ -143,10 +144,10 @@ export function buildInsights(log = [], tracker = [], now = new Date()) {
             current: w === 0,
         });
     }
-    const weekEnd = starts[9] + 7 * 864e5 + 36e5; // +1 h covers a DST shift
+    const weekEnd = starts[WK - 1] + 7 * 864e5 + 36e5; // +1 h covers a DST shift
     for (const e of events) {
         if (e.t < starts[0] || e.t >= weekEnd) continue;
-        let i = 9;
+        let i = WK - 1;
         while (i > 0 && e.t < starts[i]) i -= 1;
         weekly[i].values[e.source] += e.volume;
     }

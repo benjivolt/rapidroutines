@@ -14,21 +14,21 @@ export function Radar({ items, previous, size = 300 }) {
     return (
         <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={items.map((i) => `${i.label} ${i.value}`).join(", ")}>
             {[25, 50, 75, 100].map((ring) => (
-                <polygon key={ring} points={poly(items.map(() => ring))} fill="none" stroke="#e2e8f0" strokeWidth="1" />
+                <polygon key={ring} points={poly(items.map(() => ring))} fill="none" stroke="rgba(237,237,237,0.08)" strokeWidth="1" />
             ))}
             {items.map((_, i) => {
                 const [x, y] = pt(i, 100);
-                return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#e2e8f0" />;
+                return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(237,237,237,0.08)" />;
             })}
-            {previous && <polygon points={poly(previous)} fill="#94a3b8" fillOpacity=".12" stroke="#94a3b8" strokeDasharray="3 3" />}
-            <polygon points={poly(items.map((i) => i.value))} fill="#1e7bb0" fillOpacity=".22" stroke="#1e628c" strokeWidth="2" style={{ transition: "all .4s" }} />
+            {previous && <polygon points={poly(previous)} fill="none" stroke="#85858b" strokeDasharray="3 3" />}
+            <polygon points={poly(items.map((i) => i.value))} fill="#4a9fd4" fillOpacity=".16" stroke="#4a9fd4" strokeWidth="1.5" strokeLinejoin="round" />
             {items.map((it, i) => {
                 const [x, y] = pt(i, it.value);
                 const [lx, ly] = pt(i, 128);
                 return (
                     <g key={it.label}>
-                        <circle cx={x} cy={y} r="3.5" fill="#1e628c" />
-                        <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className="fill-slate-600 text-[11px] font-medium">
+                        <circle cx={x} cy={y} r="3" fill="#4a9fd4" stroke="#19191b" strokeWidth="1.5" />
+                        <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className="fill-fg-3 text-[11px]">
                             {it.label}
                         </text>
                     </g>

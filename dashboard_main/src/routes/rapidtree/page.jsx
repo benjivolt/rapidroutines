@@ -8,16 +8,15 @@ import { SERIES } from "@/components/charts/scale";
 import { useAuth } from "@/contexts/auth-context";
 import { useRapidTree } from "@/contexts/rapidtree-context";
 import { CATEGORIES, buildTree, toProgress } from "@/features/rapidtree/skills";
-import { Footer } from "@/layouts/footer";
 import { cn } from "@/utils/cn";
 
 const LEVEL_TONE = {
-    Beginner: "bg-emerald-50 text-emerald-700",
-    "Beginner-Int": "bg-teal-50 text-teal-700",
-    Intermediate: "bg-brand-50 text-brand-700",
-    Advanced: "bg-violet-50 text-violet-700",
-    Elite: "bg-rose-50 text-rose-700",
-    "All Levels": "bg-slate-100 text-slate-600",
+    Beginner: "bg-positive-soft text-positive",
+    "Beginner-Int": "bg-raised text-fg-2",
+    Intermediate: "bg-accent-soft text-accent",
+    Advanced: "bg-raised text-fg-2",
+    Elite: "bg-negative-soft text-negative",
+    "All Levels": "bg-raised text-fg-2",
 };
 
 function Node({ skill, current, color }) {
@@ -29,12 +28,12 @@ function Node({ skill, current, color }) {
         );
     if (skill.isLocked)
         return (
-            <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-slate-200 bg-white text-slate-300">
+            <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-line bg-surface text-fg-2">
                 <Lock className="h-3.5 w-3.5" />
             </span>
         );
     return (
-        <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 bg-white" style={{ borderColor: color }}>
+        <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 bg-surface" style={{ borderColor: color }}>
             {current && <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: color }} />}
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
         </span>
@@ -51,29 +50,29 @@ function Drawer({ skill, color, onClose, onComplete, onUndo, canUndo }) {
     }, [onClose]);
     return (
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="skill-title">
-            <button type="button" className="absolute inset-0 bg-slate-900/30 backdrop-blur-[1px] animate-fade-in" onClick={onClose} aria-label="Close" />
-            <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-white p-6 shadow-2xl" style={{ animation: "slide-in .28s cubic-bezier(.2,.7,.2,1) both" }}>
+            <button type="button" className="absolute inset-0 bg-black/40 backdrop-blur-[1px] animate-fade-in" onClick={onClose} aria-label="Close" />
+            <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface p-6 shadow-2xl" style={{ animation: "slide-in .28s cubic-bezier(.2,.7,.2,1) both" }}>
                 <button type="button" onClick={onClose} className="btn-ghost absolute right-3 top-3" aria-label="Close">
                     <X className="h-5 w-5" />
                 </button>
                 <span className={cn("chip self-start", LEVEL_TONE[skill.level])}>{skill.level}</span>
-                <h2 id="skill-title" className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
+                <h2 id="skill-title" className="mt-3 text-2xl font-medium tracking-tight text-fg">
                     {skill.title}
                 </h2>
-                <p className="mt-2 text-[15px] text-slate-600">{skill.desc}</p>
+                <p className="mt-2 text-[15px] text-fg-2">{skill.desc}</p>
 
-                <div className="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 p-4">
+                <div className="mt-5 flex items-center gap-3 rounded-xl border border-line p-4">
                     <Target className="h-5 w-5 shrink-0" style={{ color }} />
                     <div>
-                        <p className="text-xs font-medium text-slate-500">Goal to pass</p>
-                        <p className="font-semibold text-slate-900">{skill.goal}</p>
+                        <p className="text-xs font-medium text-fg-3">Goal to pass</p>
+                        <p className="font-medium text-fg">{skill.goal}</p>
                     </div>
                 </div>
 
-                <h3 className="mt-6 text-sm font-semibold text-slate-900">Key points</h3>
+                <h3 className="mt-6 text-sm font-medium text-fg">Key points</h3>
                 <ul className="mt-2 space-y-2">
                     {skill.tips.map((t) => (
-                        <li key={t} className="flex gap-2 text-sm text-slate-600">
+                        <li key={t} className="flex gap-2 text-sm text-fg-2">
                             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
                             {t}
                         </li>
@@ -87,7 +86,7 @@ function Drawer({ skill, color, onClose, onComplete, onUndo, canUndo }) {
                         </Link>
                     )}
                     {skill.isCompleted ? (
-                        <button type="button" onClick={onUndo} disabled={!canUndo} className="btn-secondary text-slate-600 disabled:opacity-50" title={canUndo ? "" : "Undo the next skill first"}>
+                        <button type="button" onClick={onUndo} disabled={!canUndo} className="btn-secondary text-fg-2 disabled:opacity-50" title={canUndo ? "" : "Undo the next skill first"}>
                             <RotateCcw className="h-4 w-4" /> Mark as not done
                         </button>
                     ) : (
@@ -179,14 +178,14 @@ const RapidTreePage = () => {
                     <>
                         <div className="flex items-center gap-2.5">
                             <ProgressRing value={total ? done / total : 0} size={44} stroke={5} label={`${done} of ${total} skills done`}>
-                                <span className="text-[11px] font-semibold tabular-nums">{Math.round((done / total) * 100)}%</span>
+                                <span className="text-[11px] font-medium tabular-nums">{Math.round((done / total) * 100)}%</span>
                             </ProgressRing>
-                            <span className="text-sm text-slate-600">
-                                <span className="font-semibold text-slate-900">{done}</span>/{total} done
+                            <span className="text-sm text-fg-2">
+                                <span className="font-medium text-fg">{done}</span>/{total} done
                             </span>
                         </div>
                         {done > 0 && (
-                            <button type="button" onClick={resetAll} className="btn-secondary text-slate-600">
+                            <button type="button" onClick={resetAll} className="btn-secondary text-fg-2">
                                 <RotateCcw className="h-4 w-4" /> Reset
                             </button>
                         )}
@@ -195,7 +194,7 @@ const RapidTreePage = () => {
             />
 
             {notice && (
-                <div role="status" className="fixed bottom-4 right-4 z-50 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg animate-cue-in">
+                <div role="status" className="fixed bottom-4 right-4 z-50 rounded-xl bg-black px-4 py-3 text-sm font-medium text-white shadow-lg animate-cue-in">
                     {notice}
                 </div>
             )}
@@ -211,17 +210,17 @@ const RapidTreePage = () => {
                                 type="button"
                                 onClick={() => go({ path: c.id, skill: null })}
                                 aria-pressed={path === c.id}
-                                className={cn("panel p-4 text-left transition hover:border-slate-300", path === c.id && "ring-2 ring-offset-1")}
+                                className={cn("panel p-4 text-left transition hover:border-line-strong", path === c.id && "ring-2 ring-offset-1")}
                                 style={path === c.id ? { "--tw-ring-color": SERIES[i] } : undefined}
                             >
                                 <div className="flex items-baseline justify-between">
-                                    <span className="font-semibold text-slate-900">{c.label}</span>
-                                    <span className="text-xs tabular-nums text-slate-500">
+                                    <span className="font-medium text-fg">{c.label}</span>
+                                    <span className="text-xs tabular-nums text-fg-3">
                                         {c.done}/{c.total}
                                     </span>
                                 </div>
-                                <p className="mt-0.5 truncate text-xs text-slate-500">{c.focus}</p>
-                                <div className="mt-3 h-1.5 rounded-full bg-slate-100">
+                                <p className="mt-0.5 truncate text-xs text-fg-3">{c.focus}</p>
+                                <div className="mt-3 h-1.5 rounded-full bg-raised">
                                     <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(c.done / c.total) * 100}%`, background: SERIES[i] }} />
                                 </div>
                             </button>
@@ -230,7 +229,7 @@ const RapidTreePage = () => {
 
                     <div className="grid gap-5 lg:grid-cols-3">
                         <section className="panel p-5 lg:col-span-2" aria-labelledby="path-title">
-                            <h2 id="path-title" className="mb-4 font-semibold">
+                            <h2 id="path-title" className="mb-4 font-medium">
                                 {CATEGORIES[catIndex].label} path
                             </h2>
                             {sections.map((sec) => (
@@ -245,7 +244,7 @@ const RapidTreePage = () => {
                                                         <span
                                                             aria-hidden="true"
                                                             className="absolute left-[17px] top-9 h-[calc(100%-1.25rem)] w-0.5"
-                                                            style={{ background: s.isCompleted ? color : "#e2e8f0" }}
+                                                            style={{ background: s.isCompleted ? color : "#2a2a2d" }}
                                                         />
                                                     )}
                                                     <button
@@ -254,16 +253,16 @@ const RapidTreePage = () => {
                                                         onClick={() => go({ skill: s.id })}
                                                         className={cn(
                                                             "group flex w-full items-center gap-3 rounded-xl py-1.5 pr-2 text-left transition",
-                                                            s.isLocked ? "cursor-not-allowed" : "hover:bg-slate-50",
+                                                            s.isLocked ? "cursor-not-allowed" : "hover:bg-raised",
                                                         )}
                                                     >
                                                         <Node skill={s} current={s.id === currentId} color={color} />
                                                         <span className="min-w-0 flex-1">
-                                                            <span className={cn("block truncate text-sm font-medium", s.isLocked ? "text-slate-400" : "text-slate-900")}>{s.title}</span>
-                                                            <span className="block text-xs text-slate-500">{s.isLocked ? "Locked" : `Goal: ${s.goal}`}</span>
+                                                            <span className={cn("block truncate text-sm font-medium", s.isLocked ? "text-fg-3" : "text-fg")}>{s.title}</span>
+                                                            <span className="block text-xs text-fg-3">{s.isLocked ? "Locked" : `Goal: ${s.goal}`}</span>
                                                         </span>
-                                                        {s.verify && !s.isLocked && <Camera className="h-4 w-4 shrink-0 text-slate-300" aria-label="Camera check available" />}
-                                                        {!s.isLocked && <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5" />}
+                                                        {s.verify && !s.isLocked && <Camera className="h-4 w-4 shrink-0 text-fg-2" aria-label="Camera check available" />}
+                                                        {!s.isLocked && <ChevronRight className="h-4 w-4 shrink-0 text-fg-2 transition group-hover:translate-x-0.5" />}
                                                     </button>
                                                 </li>
                                             );
@@ -275,16 +274,16 @@ const RapidTreePage = () => {
 
                         <aside className="flex flex-col gap-5">
                             <section className="panel p-5">
-                                <h2 className="mb-3 font-semibold">Up next</h2>
+                                <h2 className="mb-3 font-medium">Up next</h2>
                                 {nextUp.length ? (
                                     <ul className="space-y-1">
                                         {nextUp.map(({ cat, color: c, skill }) => (
                                             <li key={cat.id}>
-                                                <button type="button" onClick={() => go({ path: cat.id, skill: skill.id })} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-50">
+                                                <button type="button" onClick={() => go({ path: cat.id, skill: skill.id })} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-raised">
                                                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c }} />
                                                     <span className="min-w-0 flex-1">
-                                                        <span className="block truncate text-sm font-medium text-slate-900">{skill.title}</span>
-                                                        <span className="block text-xs text-slate-500">
+                                                        <span className="block truncate text-sm font-medium text-fg">{skill.title}</span>
+                                                        <span className="block text-xs text-fg-3">
                                                             {cat.label} · {skill.goal}
                                                         </span>
                                                     </span>
@@ -293,15 +292,15 @@ const RapidTreePage = () => {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p className="text-sm text-slate-500">Every path is complete.</p>
+                                    <p className="text-sm text-fg-3">Every path is complete.</p>
                                 )}
                             </section>
-                            <section className="panel p-5 text-sm text-slate-600">
-                                <h2 className="mb-2 font-semibold text-slate-900">How it works</h2>
+                            <section className="panel p-5 text-sm text-fg-2">
+                                <h2 className="mb-2 font-medium text-fg">How it works</h2>
                                 <ul className="space-y-1.5">
                                     <li>Each step has a goal. Hit it with clean form before moving on.</li>
                                     <li>
-                                        <Camera className="mr-1 inline h-3.5 w-3.5 text-slate-400" />
+                                        <Camera className="mr-1 inline h-3.5 w-3.5 text-fg-3" />
                                         means RepBot, HoldBot or Mobility Scan can check it.
                                     </li>
                                     <li>HoldBot unlocks hold skills automatically when you pass.</li>
@@ -323,7 +322,6 @@ const RapidTreePage = () => {
                 />
             )}
 
-            <Footer />
         </div>
     );
 };

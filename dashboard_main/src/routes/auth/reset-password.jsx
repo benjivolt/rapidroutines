@@ -40,8 +40,8 @@ const ResetPasswordPage = () => {
     if (done) {
         return (
             <AuthShell title="Password updated">
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900 animate-fade-in">
-                    <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                <div className="rounded-2xl border border-positive/30 bg-positive-soft p-5 text-sm text-positive animate-fade-in">
+                    <CheckCircle2 className="h-6 w-6 text-positive" />
                     <p className="mt-3">You can now sign in with your new password. Taking you there now…</p>
                 </div>
                 <Link to="/login" className="btn-primary mt-4 w-full">
@@ -54,7 +54,7 @@ const ResetPasswordPage = () => {
     const toggle = (
         <button
             type="button"
-            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 hover:text-slate-700"
+            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-fg-3 hover:text-fg-2"
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Hide password" : "Show password"}
         >
@@ -66,7 +66,7 @@ const ResetPasswordPage = () => {
         <AuthShell
             title="Choose a new password"
             footer={
-                <Link to="/login" className="font-medium text-brand-700 hover:underline">
+                <Link to="/login" className="font-medium text-accent hover:underline">
                     Back to sign in
                 </Link>
             }

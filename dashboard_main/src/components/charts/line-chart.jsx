@@ -45,7 +45,7 @@ export function LineChart({ points, height = 200, domain, color = SERIES[0], for
                 {ticks.map((t) => (
                     <g key={t}>
                         <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke={INK.grid} strokeDasharray={t === min ? "" : "2 4"} />
-                        <text x={PAD.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-slate-500 text-[10px] tabular-nums">
+                        <text x={PAD.left - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-fg-3 text-[10px] tabular-nums">
                             {format(Math.round(t))}
                         </text>
                     </g>
@@ -53,7 +53,7 @@ export function LineChart({ points, height = 200, domain, color = SERIES[0], for
                 {average && n > 1 && (
                     <g>
                         <line x1={PAD.left} x2={width - PAD.right} y1={y(mean)} y2={y(mean)} stroke={INK.muted} strokeDasharray="4 3" />
-                        <text x={PAD.left + 4} y={y(mean) + (y(mean) - PAD.top < 14 ? 12 : -4)} stroke={INK.surface} strokeWidth="3" paintOrder="stroke" className="fill-slate-500 text-[10px]">
+                        <text x={PAD.left + 4} y={y(mean) + (y(mean) - PAD.top < 14 ? 12 : -4)} stroke={INK.surface} strokeWidth="3" paintOrder="stroke" className="fill-fg-3 text-[10px]">
                             avg {format(Math.round(mean))}
                         </text>
                     </g>
@@ -69,10 +69,10 @@ export function LineChart({ points, height = 200, domain, color = SERIES[0], for
                 )}
                 {points.length > 1 && (
                     <>
-                        <text x={PAD.left} y={height - 6} className="fill-slate-500 text-[10px]">
+                        <text x={PAD.left} y={height - 6} className="fill-fg-3 text-[10px]">
                             {points[0].label}
                         </text>
-                        <text x={width - PAD.right} y={height - 6} textAnchor="end" className="fill-slate-500 text-[10px]">
+                        <text x={width - PAD.right} y={height - 6} textAnchor="end" className="fill-fg-3 text-[10px]">
                             {points[n - 1].label}
                         </text>
                     </>
@@ -81,9 +81,9 @@ export function LineChart({ points, height = 200, domain, color = SERIES[0], for
             </svg>
             {h && (
                 <Tip x={x(hover)} y={y(h.value)} align={hover < n / 4 ? "left" : hover > (3 * n) / 4 ? "right" : "center"}>
-                    <p className="font-semibold tabular-nums">{format(h.value)}</p>
-                    {h.sub && <p className="text-slate-300">{h.sub}</p>}
-                    <p className="text-slate-400">{h.label}</p>
+                    <p className="font-medium tabular-nums">{format(h.value)}</p>
+                    {h.sub && <p className="text-fg-2">{h.sub}</p>}
+                    <p className="text-fg-3">{h.label}</p>
                 </Tip>
             )}
         </div>

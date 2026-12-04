@@ -54,11 +54,11 @@ const LoginPage = () => {
             footer={
                 <>
                     New to RapidRoutines?{" "}
-                    <Link to="/signup" className="font-semibold text-brand-700 hover:underline">
+                    <Link to="/signup" className="font-medium text-accent hover:underline">
                         Create an account
                     </Link>
-                    <span className="mx-2 text-slate-300">·</span>
-                    <Link to="/" className="font-medium text-slate-500 hover:text-slate-800">
+                    <span className="mx-2 text-fg-2">·</span>
+                    <Link to="/" className="font-medium text-fg-3 hover:text-fg">
                         Continue as guest
                     </Link>
                 </>
@@ -88,14 +88,14 @@ const LoginPage = () => {
                     disabled={busy}
                     error={fieldErrors.password}
                     hint={
-                        <Link to="/forgot-password" className="text-xs font-medium text-brand-700 hover:underline">
+                        <Link to="/forgot-password" className="text-xs font-medium text-accent hover:underline">
                             Forgot password?
                         </Link>
                     }
                     right={
                         <button
                             type="button"
-                            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 hover:text-slate-700"
+                            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-fg-3 hover:text-fg-2"
                             onClick={() => setShowPassword(!showPassword)}
                             aria-label={showPassword ? "Hide password" : "Show password"}
                         >
@@ -103,12 +103,12 @@ const LoginPage = () => {
                         </button>
                     }
                 />
-                <label className="flex items-center gap-2 text-sm text-slate-600">
+                <label className="flex items-center gap-2 text-sm text-fg-2">
                     <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                        className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
                     />
                     Remember my email
                 </label>

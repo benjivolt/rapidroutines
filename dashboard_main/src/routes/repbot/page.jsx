@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Check, Flag, Info, RotateCcw, Search, Target, Volume2, VolumeX } from "lucide-react";
+import { Check, Flag, RotateCcw, Search, Volume2, VolumeX } from "lucide-react";
 import PropTypes from "prop-types";
 import { CATEGORIES, EXERCISES, getExercise } from "@motion/exercises.js";
 import { Pose } from "@motion/pose.js";
@@ -16,7 +16,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Segmented } from "@/components/ui/segmented";
 import { useExercises } from "@/contexts/exercise-context";
 import { useAuth } from "@/contexts/auth-context";
-import { Footer } from "@/layouts/footer";
 import { cn } from "@/utils/cn";
 
 const VIEW_LABEL = { side: "Side view", front: "Facing camera", diagonal: "45° angle" };
@@ -135,17 +134,21 @@ const RepBotPage = () => {
     );
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-5">
             <PageHeader
-                eyebrow="Train · RepBot"
                 title="RepBot"
-                description="Counts reps and scores form on 30 exercises, all on your device."
                 actions={
                     <>
                         {voiceSupported() && (
-                            <button type="button" onClick={() => setVoiceOn((v) => !v)} className="btn-secondary" aria-pressed={voiceOn}>
-                                {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                                Voice {voiceOn ? "on" : "off"}
+                            <button
+                                type="button"
+                                onClick={() => setVoiceOn((v) => !v)}
+                                className="btn-secondary w-9 px-0"
+                                aria-pressed={voiceOn}
+                                aria-label={voiceOn ? "Turn voice off" : "Turn voice on"}
+                                title={voiceOn ? "Voice on" : "Voice off"}
+                            >
+                                {voiceOn ? <Volume2 className="h-4 w-4" strokeWidth={1.5} /> : <VolumeX className="h-4 w-4" strokeWidth={1.5} />}
                             </button>
                         )}
                         <Segmented
@@ -162,11 +165,11 @@ const RepBotPage = () => {
                 }
             />
 
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="flex min-w-0 flex-col gap-4">
                     <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={exercise.setup} />
 
-                    <div className="panel flex flex-wrap items-center gap-3 p-3">
+                    <div className="panel flex flex-wrap items-center gap-2 p-2">
                         <button type="button" onClick={() => finishSet("manual")} className="btn-primary" disabled={!live.reps && !live.partials}>
                             <Flag className="h-4 w-4" /> Finish set
                         </button>
@@ -180,10 +183,9 @@ const RepBotPage = () => {
                         >
                             <RotateCcw className="h-4 w-4" /> Reset
                         </button>
-                        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
-                            <Target className="h-4 w-4 text-slate-400" />
+                        <label className="ml-auto flex items-center gap-2 text-sm text-fg-3">
                             Target
-                            <select className="field h-9 w-20 py-0" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+                            <select className="field h-9 w-20 py-0 font-mono" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
                                 <option value={0}>None</option>
                                 {[5, 8, 10, 12, 15, 20, 25, 30].map((n) => (
                                     <option key={n} value={n}>
@@ -192,12 +194,12 @@ const RepBotPage = () => {
                                 ))}
                             </select>
                         </label>
-                        <label className="flex items-center gap-2 text-sm text-slate-600">
+                        <label className="flex items-center gap-2 pr-1 text-sm text-fg-3">
                             Rest
-                            <select className="field h-9 w-20 py-0" value={restSec} onChange={(e) => setRestSec(Number(e.target.value))}>
+                            <select className="field h-9 w-20 py-0 font-mono" value={restSec} onChange={(e) => setRestSec(Number(e.target.value))}>
                                 {REST_OPTIONS.map((n) => (
                                     <option key={n} value={n}>
-                                        {n ? `${n}s` : "Off"}
+                                        {n ? `${n} s` : "Off"}
                                     </option>
                                 ))}
                             </select>
@@ -205,11 +207,11 @@ const RepBotPage = () => {
                     </div>
 
                     {restLeft > 0 && (
-                        <div className="panel flex items-center gap-4 border-brand-100 bg-brand-50/60 p-4 animate-rise-in" role="status">
-                            <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-lg font-semibold tabular-nums text-white">{restLeft}</div>
+                        <div className="panel flex items-center gap-4 p-4 animate-rise-in" role="status">
+                            <p className="w-14 font-mono text-3xl tabular-nums text-accent">{restLeft}</p>
                             <div className="flex-1">
-                                <p className="font-semibold text-slate-900">Rest</p>
-                                <p className="text-sm text-slate-600">Breathe. Your next set starts when you move.</p>
+                                <p className="text-fg">Rest</p>
+                                <p className="text-sm text-fg-3">Next set starts when you move</p>
                             </div>
                             <button type="button" className="btn-secondary" onClick={() => setRestLeft(0)}>
                                 Skip
@@ -218,28 +220,29 @@ const RepBotPage = () => {
                     )}
 
                     {sets.length > 0 && (
-                        <div className="flex flex-wrap gap-2" aria-label="Sets this session">
+                        <ol className="flex flex-wrap gap-x-6 gap-y-1 px-1 text-sm text-fg-3" aria-label="Sets this session">
                             {sets.map((s, i) => (
-                                <span key={i} className="chip bg-white text-slate-700 ring-1 ring-slate-200">
-                                    Set {i + 1}: <b className="tabular-nums">{s.reps}</b> reps · {s.score ?? "–"}
-                                </span>
+                                <li key={i}>
+                                    Set {i + 1} <span className="ml-1 font-mono tabular-nums text-fg">{s.reps}</span> reps
+                                    {s.score != null && <span className="ml-1 font-mono tabular-nums text-fg-2">· {s.score}</span>}
+                                </li>
                             ))}
-                        </div>
+                        </ol>
                     )}
 
                     <FormReplay
                         summary={summary}
                         actions={
                             saved === "saved" ? (
-                                <span className="chip bg-emerald-50 text-emerald-700">
-                                    <Check className="h-3.5 w-3.5" /> Saved to your log
+                                <span className="flex items-center gap-1.5 text-sm text-fg-3">
+                                    <Check className="h-4 w-4 text-positive" strokeWidth={1.5} /> Saved
                                 </span>
                             ) : saved === "guest" ? (
                                 <Link to="/signup" className="btn-secondary">
-                                    Sign up to save sets
+                                    Sign up to keep sets
                                 </Link>
                             ) : saved === "error" ? (
-                                <span className="chip bg-rose-50 text-rose-700">Could not save. Check your connection.</span>
+                                <span className="text-sm text-negative">Not saved. Check your connection</span>
                             ) : null
                         }
                     />
@@ -247,7 +250,6 @@ const RepBotPage = () => {
 
                 <ExercisePicker value={exerciseId} onChange={setExerciseId} />
             </div>
-            <Footer />
         </div>
     );
 };
@@ -257,17 +259,17 @@ function RepHud({ exercise, live, cue, target }) {
     return (
         <div className="pointer-events-none absolute inset-0 z-10">
             <div className="absolute left-3 top-3 flex flex-col items-start gap-2 sm:left-4 sm:top-4">
-                <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{exercise.name}</span>
-                {!live.visible && <span className="rounded-full bg-amber-500/90 px-3 py-1 text-xs font-semibold text-white">Step into frame</span>}
-                {live.visible && !live.inPosition && <span className="rounded-full bg-amber-500/90 px-3 py-1 text-xs font-semibold text-white">Get into the start position</span>}
+                <span className="rounded-md bg-black/55 px-2.5 py-1 text-xs text-white backdrop-blur">{exercise.name}</span>
+                {!live.visible && <span className="rounded-md bg-caution px-2.5 py-1 text-xs text-black">Step into frame</span>}
+                {live.visible && !live.inPosition && <span className="rounded-md bg-caution px-2.5 py-1 text-xs text-black">Get into the start position</span>}
             </div>
 
             {cue && (
                 <div
                     key={cue.key}
                     className={cn(
-                        "absolute left-1/2 top-12 max-w-[85%] -translate-x-1/2 rounded-xl px-4 py-2 text-center text-sm font-semibold text-white shadow-lg backdrop-blur animate-cue-in sm:top-4",
-                        cue.kind === "form" ? "bg-rose-600/90" : cue.kind === "partial" ? "bg-amber-500/90" : "bg-slate-900/80",
+                        "absolute left-1/2 top-12 max-w-[85%] -translate-x-1/2 rounded-lg px-3 py-1.5 text-center text-sm text-white backdrop-blur animate-cue-in sm:top-4",
+                        cue.kind === "form" ? "bg-negative/90" : cue.kind === "partial" ? "bg-[#7a5a1e]/90" : "bg-black/70",
                     )}
                     role="status"
                 >
@@ -276,23 +278,26 @@ function RepHud({ exercise, live, cue, target }) {
             )}
 
             <div className="absolute bottom-3 left-3 flex items-end gap-3 sm:bottom-4 sm:left-4">
-                <div className="rounded-2xl bg-black/60 px-4 py-2.5 text-white backdrop-blur">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Reps{target ? ` / ${target}` : ""}</p>
-                    <p key={live.reps} className="text-5xl font-semibold tabular-nums leading-none animate-pop">
-                        {live.reps}
+                <div className="rounded-xl bg-black/60 px-4 py-3 text-white backdrop-blur">
+                    <p className="text-[11px] text-white/60">Reps</p>
+                    <p className="mt-1 font-mono text-5xl leading-none tabular-nums">
+                        <span key={live.reps} className="inline-block animate-pop">
+                            {live.reps}
+                        </span>
+                        {target ? <span className="text-2xl text-white/45">/{target}</span> : null}
                     </p>
                     {live.sides && (
-                        <p className="mt-1 text-xs tabular-nums text-slate-300">
+                        <p className="mt-1.5 font-mono text-xs tabular-nums text-white/60">
                             L {live.sides.left} · R {live.sides.right}
                         </p>
                     )}
                 </div>
             </div>
 
-            <div className="absolute bottom-4 right-4 top-14 flex w-3 flex-col justify-end overflow-hidden rounded-full bg-white/15" aria-hidden="true">
-                <div className="absolute left-0 right-0 border-t-2 border-dashed border-emerald-300/80" style={{ bottom: `${(1 / 1.2) * 100}%` }} />
+            <div className="absolute bottom-4 right-4 top-14 flex w-1.5 flex-col justify-end overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div className="absolute left-0 right-0 border-t border-white/50" style={{ bottom: `${(1 / 1.2) * 100}%` }} />
                 <div
-                    className={cn("w-full rounded-full transition-[height] duration-100", pct >= 1 ? "bg-emerald-400" : "bg-sky-400")}
+                    className={cn("w-full rounded-full transition-[height] duration-100", pct >= 1 ? "bg-positive" : "bg-accent")}
                     style={{ height: `${(Math.min(1.2, live.progress || 0) / 1.2) * 100}%` }}
                 />
             </div>
@@ -321,16 +326,16 @@ function ExercisePicker({ value, onChange }) {
     }, [query, category]);
 
     return (
-        <aside className="panel flex max-h-[calc(100vh-140px)] flex-col overflow-hidden xl:sticky xl:top-0">
-            <div className="border-b border-slate-100 p-4">
-                <div className="flex items-center justify-between">
-                    <p className="font-semibold">Exercises</p>
-                    <span className="text-xs text-slate-500">{EXERCISES.length} tracked</span>
+        <aside className="panel flex max-h-[calc(100vh-128px)] flex-col overflow-hidden xl:sticky xl:top-0">
+            <div className="border-b border-line p-4">
+                <div className="flex items-baseline justify-between">
+                    <p className="text-sm text-fg">Exercises</p>
+                    <span className="font-mono text-xs text-fg-3">{list.length}</span>
                 </div>
                 <label className="relative mt-3 block">
                     <span className="sr-only">Search exercises</span>
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input className="field h-10 pl-9" placeholder="Search by name or muscle" value={query} onChange={(e) => setQuery(e.target.value)} />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" />
+                    <input className="field h-9 pl-9" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
                 </label>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                     {[{ id: "all", label: "All" }, ...CATEGORIES].map((c) => (
@@ -339,8 +344,8 @@ function ExercisePicker({ value, onChange }) {
                             type="button"
                             onClick={() => setCategory(c.id)}
                             className={cn(
-                                "rounded-full px-3 py-1 text-xs font-medium transition",
-                                category === c.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                                "h-7 rounded-md px-2.5 text-xs transition-colors",
+                                category === c.id ? "bg-fg text-canvas" : "text-fg-3 hover:bg-raised hover:text-fg",
                             )}
                         >
                             {c.label}
@@ -358,41 +363,35 @@ function ExercisePicker({ value, onChange }) {
                             aria-selected={e.id === value}
                             onClick={() => onChange(e.id)}
                             className={cn(
-                                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition",
-                                e.id === value ? "bg-brand-50 ring-1 ring-brand-200" : "hover:bg-slate-50",
+                                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors",
+                                e.id === value ? "bg-raised shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]" : "hover:bg-raised/60",
                             )}
                         >
                             <span className="flex gap-0.5" aria-label={LEVELS[e.level]}>
                                 {[1, 2, 3].map((l) => (
-                                    <span key={l} className={cn("h-3.5 w-1 rounded-full", l <= e.level ? "bg-brand-500" : "bg-slate-200")} />
+                                    <span key={l} className={cn("h-3 w-[3px] rounded-full", l <= e.level ? "bg-fg-2" : "bg-raised-2")} />
                                 ))}
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium text-slate-900">{e.name}</span>
-                                <span className="block truncate text-xs text-slate-500">{e.muscles.slice(0, 3).join(", ")}</span>
+                                <span className="block truncate text-sm text-fg">{e.name}</span>
+                                <span className="block truncate text-xs text-fg-3">{e.muscles.slice(0, 3).join(", ")}</span>
                             </span>
-                            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{e.category}</span>
                         </button>
                     </li>
                 ))}
-                {!list.length && <li className="p-4 text-sm text-slate-500">No exercises match.</li>}
+                {!list.length && <li className="p-4 text-sm text-fg-3">No matches</li>}
             </ul>
 
             {selected && (
-                <div className="border-t border-slate-100 bg-slate-50/70 p-4 text-sm">
-                    <p className="flex items-center gap-1.5 font-semibold text-slate-900">
-                        <Info className="h-4 w-4 text-brand-600" /> {selected.name}
-                    </p>
-                    <p className="mt-1 text-slate-600">{selected.setup}</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                        <span className="chip bg-white text-slate-600 ring-1 ring-slate-200">{VIEW_LABEL[selected.view] || selected.view}</span>
-                        <span className="chip bg-white text-slate-600 ring-1 ring-slate-200">{selected.equipment}</span>
-                        <span className="chip bg-white text-slate-600 ring-1 ring-slate-200">Tracks: {selected.signalLabel}</span>
+                <div className="border-t border-line p-4 text-sm">
+                    <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-fg">{selected.name}</p>
+                        <p className="text-xs text-fg-3">{VIEW_LABEL[selected.view] || selected.view}</p>
                     </div>
-                    <ul className="mt-3 space-y-1 text-slate-700">
+                    <ul className="mt-2 space-y-1.5 text-fg-2">
                         {selected.cues.map((c) => (
                             <li key={c} className="flex gap-2">
-                                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-fg-3" aria-hidden="true" />
                                 {c}
                             </li>
                         ))}

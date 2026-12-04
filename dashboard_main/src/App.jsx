@@ -34,7 +34,7 @@ const ChatbotPage = lazy(() => import("@/routes/chatbot/page"));
 const RepBotPage = lazy(() => import("@/routes/repbot/page"));
 const HoldBotPage = lazy(() => import("@/routes/holdbot/page"));
 const MobilityPage = lazy(() => import("@/routes/mobility/page"));
-const ExerciseTrackerPage = lazy(() => import("@/routes/exercise-tracker/page"));
+const PlannerPage = lazy(() => import("@/routes/planner/page"));
 const LibraryPage = lazy(() => import("@/routes/library/page"));
 const RapidTreePage = lazy(() => import("@/routes/rapidtree/page"));
 const ProfilePage = lazy(() => import("@/routes/profile/page"));
@@ -64,8 +64,8 @@ function App() {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen w-full items-center justify-center bg-slate-50">
-                <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-brand-600 border-t-transparent" role="status" aria-label="Loading" />
+            <div className="flex h-screen w-full items-center justify-center bg-canvas">
+                <div className="h-9 w-9 animate-spin rounded-full border-2 border-fg-3 border-t-transparent" role="status" aria-label="Loading" />
             </div>
         );
     }
@@ -84,7 +84,8 @@ function App() {
                 <Route path="/mobility" element={<Page><MobilityPage /></Page>} />
                 <Route path="/chatbot" element={<Page><ChatbotPage limited={!isAuthenticated} /></Page>} />
                 <Route path="/library" element={<Page><LibraryPage limited={!isAuthenticated} /></Page>} />
-                <Route path="/exercise-tracker" element={<Page><ExerciseTrackerPage /></Page>} />
+                <Route path="/planner" element={<Page><PlannerPage /></Page>} />
+                <Route path="/exercise-tracker" element={<Navigate to="/planner" replace />} />
                 <Route path="/rapidtree" element={<Page><RapidTreePage /></Page>} />
                 <Route path="/profile" element={<ProtectedRoute><Page><ProfilePage /></Page></ProtectedRoute>} />
 

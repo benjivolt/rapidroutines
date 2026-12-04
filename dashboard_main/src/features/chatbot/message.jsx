@@ -11,7 +11,7 @@ function inline(text, key) {
     while ((m = re.exec(text))) {
         if (m.index > last) out.push(text.slice(last, m.index));
         out.push(
-            <strong key={`${key}-${i++}`} className="font-semibold text-slate-900">
+            <strong key={`${key}-${i++}`} className="font-medium text-fg">
                 {m[1]}
             </strong>,
         );
@@ -47,7 +47,7 @@ export function Markdown({ text }) {
         }
     }
     return (
-        <div className="space-y-2 text-[15px] leading-relaxed text-slate-700">
+        <div className="space-y-2 text-[15px] leading-relaxed text-fg-2">
             {blocks.map((b, i) => {
                 if (b.type === "gap") return null;
                 if (b.type === "p")
@@ -63,10 +63,10 @@ export function Markdown({ text }) {
                     );
                 const List = b.type === "ul" ? "ul" : "ol";
                 return (
-                    <List key={i} className={b.type === "ul" ? "space-y-1 pl-1" : "list-decimal space-y-1 pl-5 marker:text-slate-400"}>
+                    <List key={i} className={b.type === "ul" ? "space-y-1 pl-1" : "list-decimal space-y-1 pl-5 marker:text-fg-3"}>
                         {b.items.map((it, j) => (
                             <li key={j} className={b.type === "ul" ? "flex gap-2" : ""}>
-                                {b.type === "ul" && <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" aria-hidden="true" />}
+                                {b.type === "ul" && <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />}
                                 <span>{inline(it, `${i}-${j}`)}</span>
                             </li>
                         ))}

@@ -6,7 +6,7 @@ export function Tip({ x, y, children, align = "center" }) {
     return (
         <div
             role="status"
-            className="pointer-events-none absolute z-10 min-w-[8rem] rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs text-white shadow-lg animate-fade-in"
+            className="pointer-events-none absolute z-10 min-w-[9rem] rounded-lg border border-line-strong bg-raised px-3 py-2 text-xs text-fg shadow-[0_8px_24px_rgba(0,0,0,0.45)] animate-fade-in"
             style={{ left: x, top: y, transform: `translate(${shift}, calc(-100% - 10px))` }}
         >
             {children}
@@ -25,8 +25,8 @@ export function LegendItem({ color, label, value, active, onEnter, onLeave }) {
             onMouseLeave={onLeave}
         >
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color }} aria-hidden="true" />
-            <span className="flex-1 truncate text-slate-600">{label}</span>
-            {value != null && <span className="font-semibold tabular-nums text-slate-900">{value}</span>}
+            <span className="flex-1 truncate text-fg-2">{label}</span>
+            {value != null && <span className="font-mono tabular-nums text-fg">{value}</span>}
         </li>
     );
 }
@@ -41,7 +41,7 @@ LegendItem.propTypes = {
 };
 
 export function EmptyChart({ children, className = "h-40" }) {
-    return <div className={`grid place-items-center rounded-xl border border-dashed border-slate-200 text-sm text-slate-500 ${className}`}>{children}</div>;
+    return <div className={`grid place-items-center rounded-xl border border-dashed border-line px-4 text-center text-sm text-fg-3 ${className}`}>{children}</div>;
 }
 
 EmptyChart.propTypes = { children: PropTypes.node, className: PropTypes.string };

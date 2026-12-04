@@ -1,107 +1,84 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ChevronsLeft, User, LogIn, UserPlus } from "lucide-react";
+import { LogOut, PanelLeft, User } from "lucide-react";
 import PropTypes from "prop-types";
 import { useAuth } from "@/contexts/auth-context";
-import userImg from "@/assets/user.png";
 import { useClickOutside } from "@/hooks/use-click-outside";
+
+const initials = (name = "") =>
+    name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join("") || "U";
 
 export const Header = ({ collapsed, setCollapsed }) => {
     const { isAuthenticated, user, logout } = useAuth();
-    const [userMenuOpen, setUserMenuOpen] = useState(false);
-    const userMenuRef = useRef(null);
-    const userImgRef = useRef(null);
+    const [open, setOpen] = useState(false);
+    const menuRef = useRef(null);
+    const buttonRef = useRef(null);
 
-    useClickOutside([userMenuRef, userImgRef], () => {
-        setUserMenuOpen(false);
-    });
+    useClickOutside([menuRef, buttonRef], () => setOpen(false));
 
     return (
-        <header className="relative z-10 flex h-[60px] items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
-            <div className="flex items-center gap-x-3">
-                <button
-                    type="button"
-                    className="btn-ghost size-10"
-                    onClick={() => setCollapsed(!collapsed)}
-                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                    <ChevronsLeft className={collapsed ? "rotate-180 transition-transform" : "transition-transform"} />
-                </button>
-            </div>
-            
-            <div className="flex items-center">
-                {isAuthenticated ? (
-                    <div className="relative">
-                        <button
-                            type="button"
-                            ref={userImgRef}
-                            onClick={() => setUserMenuOpen(!userMenuOpen)}
-                            aria-haspopup="menu"
-                            aria-expanded={userMenuOpen}
-                            aria-label="Account menu"
-                            className="block h-9 w-9 overflow-hidden rounded-full border border-slate-200 transition hover:ring-4 hover:ring-slate-100"
-                        >
-                            <img 
-                                src={userImg} 
-                                alt={user?.name || "User"} 
-                                className="h-full w-full object-cover"
-                            />
-                        </button>
+        <header className="relative z-10 flex h-14 items-center justify-between border-b border-line bg-canvas/90 px-3 backdrop-blur sm:px-4">
+            <button type="button" className="btn-ghost size-9" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+                <PanelLeft size={18} strokeWidth={1.5} />
+            </button>
 
-                        {userMenuOpen && (
-                            <div 
-                                ref={userMenuRef}
-                                role="menu"
-                                className="absolute right-0 top-full mt-2 w-56 origin-top-right animate-fade-in overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
-                            >
-                                <div className="px-4 py-2 border-b border-slate-200">
-                                    <p className="text-sm font-medium text-slate-900 truncate">
-                                        {user?.name || "User"}
-                                    </p>
-                                    <p className="text-xs text-slate-500 truncate">
-                                        {user?.email}
-                                    </p>
-                                </div>
-                                <Link 
-                                    to="/profile" 
-                                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
-                                    onClick={() => setUserMenuOpen(false)}
-                                >
-                                    <User className="h-4 w-4" />
-                                    Profile
-                                </Link>
-                                <button 
-                                    onClick={() => {
-                                        logout();
-                                        setUserMenuOpen(false);
-                                    }}
-                                    className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                >
-                                    <LogIn className="h-4 w-4" />
-                                    Sign out
-                                </button>
+            {isAuthenticated ? (
+                <div className="relative">
+                    <button
+                        type="button"
+                        ref={buttonRef}
+                        onClick={() => setOpen(!open)}
+                        aria-haspopup="menu"
+                        aria-expanded={open}
+                        aria-label="Account menu"
+                        className="grid size-8 place-items-center rounded-full border border-line-strong bg-raised text-xs text-fg transition-colors hover:bg-raised-2"
+                    >
+                        {initials(user?.name)}
+                    </button>
+
+                    {open && (
+                        <div
+                            ref={menuRef}
+                            role="menu"
+                            className="absolute right-0 top-full mt-2 w-60 origin-top-right animate-cue-in overflow-hidden rounded-xl border border-line-strong bg-surface p-1 shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+                        >
+                            <div className="px-3 py-2">
+                                <p className="truncate text-sm text-fg">{user?.name || "Account"}</p>
+                                <p className="truncate text-xs text-fg-3">{user?.email}</p>
                             </div>
-                        )}
-                    </div>
-                ) : (
-                    <div className="flex items-center gap-2">
-                        <Link 
-                            to="/login" 
-                            className="btn-ghost h-9 px-3 text-sm font-semibold text-slate-700"
-                        >
-                            <LogIn className="h-4 w-4" />
-                            Sign in
-                        </Link>
-                        <Link 
-                            to="/signup" 
-                            className="btn-primary h-9 px-3"
-                        >
-                            <UserPlus className="h-4 w-4" />
-                            Create account
-                        </Link>
-                    </div>
-                )}
-            </div>
+                            <div className="my-1 h-px bg-line" />
+                            <Link to="/profile" role="menuitem" className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm text-fg-2 hover:bg-raised hover:text-fg" onClick={() => setOpen(false)}>
+                                <User size={16} strokeWidth={1.5} /> Profile
+                            </Link>
+                            <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                    logout();
+                                    setOpen(false);
+                                }}
+                                className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-fg-2 hover:bg-raised hover:text-fg"
+                            >
+                                <LogOut size={16} strokeWidth={1.5} /> Sign out
+                            </button>
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <div className="flex items-center gap-1">
+                    <Link to="/login" className="btn-ghost h-8 px-3 text-sm">
+                        Sign in
+                    </Link>
+                    <Link to="/signup" className="btn-primary h-8 px-3">
+                        Create account
+                    </Link>
+                </div>
+            )}
         </header>
     );
 };

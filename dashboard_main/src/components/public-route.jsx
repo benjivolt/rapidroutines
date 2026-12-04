@@ -8,8 +8,8 @@ export const PublicRoute = ({ children }) => {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen w-full items-center justify-center bg-slate-100">
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1e628c] border-t-transparent"></div>
+            <div className="flex h-screen w-full items-center justify-center bg-raised">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-fg-3 border-t-transparent"></div>
             </div>
         );
     }
