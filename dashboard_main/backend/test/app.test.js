@@ -45,7 +45,7 @@ describe('private paths', () => {
     '/css/%2e%2e/dashboard_main/backend/app.js',
     '/css/..%2f..%2fdashboard_main/backend/app.js',
     '/dashboard/x%5c..%5c..%5cfoo/%2e%2e/%2e%2e/backend/app.js',
-    '/chatbot/%00/app.js',
+    '/media/%00/app.js',
     '/js/%2e%2e%5cdashboard_main/backend/app.js',
   ]) {
     it(`encoded or non-normalized ${path} returns 404 without source`, async () => {
@@ -69,7 +69,7 @@ describe('public path guard', () => {
   });
 
   it('only allows the public top-level entries and pages', () => {
-    for (const raw of ['/', '/about', '/about.html', '/faq', '/css/main.css', '/dashboard/', '/chatbot/app.js']) {
+    for (const raw of ['/', '/about', '/about.html', '/faq', '/css/main.css', '/dashboard/', '/media/clip.mp4']) {
       assert.equal(isPublicPath(raw), true, raw);
     }
     for (const raw of ['/render.yaml', '/README.md', '/SECURITY.md', '/package.json', '/dashboard_main/x', '/about/x', '//x']) {
@@ -115,8 +115,21 @@ describe('public site', () => {
     }
   });
 
-  it('serves the standalone apps and the dashboard SPA fallback', async () => {
-    for (const url of ['/chatbot/', '/exercise-tracker/', '/dashboard/', '/dashboard/profile', '/dashboard/holdbot', '/dashboard/mobility']) {
+  it('redirects the retired chat and tracker pages into the dashboard', async () => {
+    for (const [url, to] of [
+      ['/chatbot', '/dashboard/repbot'],
+      ['/chatbot/', '/dashboard/repbot'],
+      ['/chatbot/index.html', '/dashboard/repbot'],
+      ['/exercise-tracker/', '/dashboard/'],
+    ]) {
+      const res = await request(app).get(url);
+      assert.equal(res.status, 301, url);
+      assert.equal(res.headers.location, to, url);
+    }
+  });
+
+  it('serves the dashboard SPA fallback', async () => {
+    for (const url of ['/dashboard/', '/dashboard/profile', '/dashboard/holdbot', '/dashboard/mobility']) {
       const res = await request(app).get(url);
       assert.equal(res.status, 200, url);
       assert.match(res.headers['content-type'], /text\/html/, url);

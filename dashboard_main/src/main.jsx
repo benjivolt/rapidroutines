@@ -7,10 +7,7 @@ import './index.css'
 import { ThemeProvider } from '@/contexts/theme-context'
 import { AuthProvider } from '@/contexts/auth-context'
 import { ExerciseProvider } from '@/contexts/exercise-context'
-import { ChatbotProvider } from '@/contexts/chatbot-context'
 import { SavedExercisesProvider } from '@/contexts/saved-exercises-context'
-import { RapidTreeProvider } from '@/contexts/rapidtree-context'
-import { TrackerProvider } from '@/contexts/tracker-context'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -18,13 +15,7 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <SavedExercisesProvider>
           <ExerciseProvider>
-            <ChatbotProvider>
-              <RapidTreeProvider>
-                <TrackerProvider>
-                  <App />
-                </TrackerProvider>
-              </RapidTreeProvider>
-            </ChatbotProvider>
+            <App />
           </ExerciseProvider>
         </SavedExercisesProvider>
       </AuthProvider>

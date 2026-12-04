@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Check, Flag, RotateCcw, Search, Volume2, VolumeX } from "lucide-react";
+import { Check, Flag, RotateCcw, Search, Target, Volume2, VolumeX, X } from "lucide-react";
 import PropTypes from "prop-types";
 import { CATEGORIES, EXERCISES, getExercise } from "@motion/exercises.js";
 import { Pose } from "@motion/pose.js";
 import { RepCounter } from "@motion/rep-counter.js";
 import { animate } from "@motion/synthetic.js";
 import { repKeyframes } from "@motion/demos.js";
+import { LiveCoach } from "@motion/coach/live.js";
+import { repDebrief, setRecord } from "@motion/coach/debrief.js";
+import { repContext } from "@motion/coach/context.js";
+import { cueFor } from "@motion/coach/ladders.js";
 import { usePoseSession } from "@/features/motion/use-pose-session";
 import { PoseStage } from "@/features/motion/pose-stage";
 import { say, setVoice, voiceSupported } from "@/features/motion/voice";
 import { repEntry, saveLastSession, loadLastSession } from "@/features/workouts/log";
 import { FormReplay } from "@/components/form-replay";
 import { PageHeader } from "@/components/ui/page-header";
-import { Segmented } from "@/components/ui/segmented";
+import { CoachPanel } from "@/features/coach/coach-panel";
+import { focusFault, repHistory } from "@/features/coach/history";
 import { useExercises } from "@/contexts/exercise-context";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/utils/cn";
@@ -21,6 +26,19 @@ import { cn } from "@/utils/cn";
 const VIEW_LABEL = { side: "Side view", front: "Facing camera", diagonal: "45° angle" };
 const LEVELS = ["", "Beginner", "Intermediate", "Advanced"];
 const REST_OPTIONS = [0, 30, 60, 90, 120];
+const TARGETS = [5, 8, 10, 12, 15, 20, 25, 30];
+
+function restore() {
+    const last = loadLastSession("repbot");
+    if (!last?.summary) return { summary: null, debrief: null, context: null };
+    const debrief = last.debrief ?? repDebrief(last.summary);
+    return { summary: last.summary, debrief, context: last.context ?? repContext(last.summary, debrief) };
+}
+
+const actionLabel = (next) => {
+    if (next.exercise) return `Switch to ${getExercise(next.exercise)?.name ?? "the easier version"}`;
+    return next.reps ? `Set target to ${next.reps}` : null;
+};
 
 const initialLive = { reps: 0, sides: null, partials: 0, phase: "rest", progress: 0, visible: true, inPosition: true, faults: [] };
 
@@ -30,19 +48,34 @@ const RepBotPage = () => {
     const exercise = getExercise(exerciseId);
     const [live, setLive] = useState(initialLive);
     const [cue, setCue] = useState(null);
-    const [summary, setSummary] = useState(() => loadLastSession("repbot")?.summary ?? null);
+    const [last, setLast] = useState(restore);
+    const { summary, debrief, context } = last;
+    const [highlight, setHighlight] = useState({ id: null, reps: null });
+    // A focus comes from a dashboard note (?focus=fault) or from the last debrief of this exercise.
+    const [linked] = useState(() => {
+        const id = params.get("focus");
+        return id && exercise.checks?.some((c) => c.id === id) ? id : null;
+    });
+    const [focus, setFocus] = useState(() =>
+        linked ? cueFor(exercise, linked) : last.summary?.exerciseType === exerciseId ? last.debrief?.focus?.text ?? null : null,
+    );
     const [sets, setSets] = useState([]);
     const [target, setTarget] = useState(0);
     const [restSec, setRestSec] = useState(60);
     const [restLeft, setRestLeft] = useState(0);
-    const [quality, setQuality] = useState("fast");
     const [voiceOn, setVoiceOn] = useState(false);
     const [saved, setSaved] = useState(null);
     const counterRef = useRef(new RepCounter(exercise));
+    const coachRef = useRef(new LiveCoach().prime(linked ?? (last.summary?.exerciseType === exerciseId ? focusFault(last.debrief) : null)));
+    const shownExercise = useRef(exerciseId);
+    const keepFocus = useRef(false);
+    const stageRef = useRef(null);
     const cueTimer = useRef(null);
     const lastPush = useRef(0);
-    const { addExercise } = useExercises();
+    const { exercises, addExercise } = useExercises();
     const { isAuthenticated } = useAuth();
+    const logRef = useRef(exercises);
+    logRef.current = exercises;
 
     useEffect(() => setVoice(voiceOn), [voiceOn]);
     useEffect(() => () => setVoice(false), []);
@@ -60,15 +93,25 @@ const RepBotPage = () => {
             counter.reset();
             setLive(initialLive);
             if (!s.reps && !s.partials) return;
-            setSummary(s);
-            saveLastSession("repbot", { summary: s });
-            setSets((prev) => [...prev, { reps: s.reps, score: s.score, name: s.name }]);
-            if (reason === "target") say("Set complete. Nice work.", { interrupt: true });
+            // The debrief compares against earlier sets of this exercise, read before this one is saved.
+            const history = repHistory(logRef.current, s.exerciseType);
+            const d = repDebrief(s, history);
+            const ctx = repContext(s, d, history);
+            setLast({ summary: s, debrief: d, context: ctx });
+            setHighlight({ id: null, reps: null });
+            saveLastSession("repbot", { summary: s, debrief: d, context: ctx });
+            setSets((prev) => [...prev, { reps: s.reps, score: s.score, name: s.name, heldTo: d.stats.find((x) => x.id === "held")?.value }]);
+            // Carry the focus into the next set: shown on screen and cued first by the live coach.
+            setFocus(d.focus?.text ?? null);
+            coachRef.current.reset();
+            coachRef.current.prime(focusFault(d));
+            if (reason === "target") say(d.focus?.text ? `Set complete. Next set, ${d.focus.text}` : "Set complete. Nice work.", { interrupt: true });
             if (restSec) setRestLeft(restSec);
-            if (s.reps > 0 && isAuthenticated) {
-                const ok = await addExercise(repEntry(s));
-                setSaved(ok ? "saved" : "error");
-            } else setSaved(s.reps > 0 ? "guest" : null);
+            if (s.reps > 0) {
+                const rec = setRecord(s);
+                const ok = await addExercise(repEntry(s, { depth: rec.depth, heldTo: rec.heldTo, speedLoss: rec.speedLoss }));
+                setSaved(!ok ? "error" : isAuthenticated ? "saved" : "local");
+            } else setSaved(null);
         },
         [addExercise, isAuthenticated, restSec],
     );
@@ -77,15 +120,13 @@ const RepBotPage = () => {
         ({ image, world, aspect, t }) => {
             if (!image) return null;
             const r = counterRef.current.update(new Pose(image, world, { aspect }), t);
-            for (const e of r.events) {
-                if (e.type === "rep") say(String(e.total), { interrupt: true });
-                else if (e.type === "cue") {
-                    showCue(e.text, e.kind);
-                    say(e.text);
-                } else if (e.type === "partial") {
-                    showCue(e.cue, "partial");
-                    say(e.cue);
-                }
+            for (const e of r.events) if (e.type === "rep") say(String(e.total), { interrupt: true });
+            // The live coach decides which cue, if any, is worth saying: one focus at a time,
+            // only once a fault repeats, fading as you fix it.
+            const msg = r.events.length ? coachRef.current.update(r.events, t) : null;
+            if (msg) {
+                showCue(msg.text, msg.kind);
+                say(msg.text);
             }
             const now = performance.now();
             if (r.events.length || now - lastPush.current > 66) {
@@ -98,16 +139,26 @@ const RepBotPage = () => {
         [finishSet, showCue, target],
     );
 
-    const session = usePoseSession({ onFrame, quality });
+    const session = usePoseSession({ onFrame });
 
     // Switching exercise starts a fresh counter.
     useEffect(() => {
         counterRef.current = new RepCounter(exercise);
+        // Only a real switch resets the coach; the first run keeps the focus the page opened with.
+        if (shownExercise.current !== exercise.id) {
+            shownExercise.current = exercise.id;
+            coachRef.current = new LiveCoach();
+            if (keepFocus.current) {
+                keepFocus.current = false;
+                coachRef.current.prime(focusFault(debrief));
+            } else setFocus(null);
+        }
         setLive(initialLive);
         setSets([]);
         setParams((p) => {
             const next = new URLSearchParams(p);
             next.set("exercise", exercise.id);
+            next.delete("focus");
             return next;
         }, { replace: true });
         if (session.source === "demo") startDemo(exercise.id);
@@ -124,13 +175,23 @@ const RepBotPage = () => {
         return () => clearTimeout(id);
     }, [restLeft]);
 
+    const applyNext = (next) => {
+        if (next.exercise && next.exercise !== exerciseId) {
+            keepFocus.current = true;
+            setExerciseId(next.exercise);
+        }
+        if (next.reps) setTarget(next.reps);
+        stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        showCue(next.exercise ? `${getExercise(next.exercise)?.name}: ${next.reps} reps` : `Target: ${next.reps} reps`, "info");
+    };
+
     const startDemo = (id = exerciseId) => {
         counterRef.current.reset();
         session.startDemo(animate(repKeyframes(id, { reps: 8, down: 0.9, up: 0.8 }), { noise: 0.0015, seed: 4 }));
     };
 
     const hud = (
-        <RepHud exercise={exercise} live={live} cue={cue} target={target} />
+        <RepHud exercise={exercise} live={live} cue={cue} target={target} focus={focus} />
     );
 
     return (
@@ -151,22 +212,12 @@ const RepBotPage = () => {
                                 {voiceOn ? <Volume2 className="h-4 w-4" strokeWidth={1.5} /> : <VolumeX className="h-4 w-4" strokeWidth={1.5} />}
                             </button>
                         )}
-                        <Segmented
-                            label="Model quality"
-                            size="sm"
-                            value={quality}
-                            onChange={setQuality}
-                            options={[
-                                { value: "fast", label: "Fast" },
-                                { value: "accurate", label: "Accurate" },
-                            ]}
-                        />
                     </>
                 }
             />
 
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="flex min-w-0 flex-col gap-4">
+                <div ref={stageRef} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
                     <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={exercise.setup} />
 
                     <div className="panel flex flex-wrap items-center gap-2 p-2">
@@ -177,6 +228,8 @@ const RepBotPage = () => {
                             type="button"
                             onClick={() => {
                                 counterRef.current.reset();
+                                coachRef.current.reset();
+                                coachRef.current.prime(summary?.exerciseType === exerciseId ? focusFault(debrief) : null);
                                 setLive(initialLive);
                             }}
                             className="btn-secondary"
@@ -187,7 +240,7 @@ const RepBotPage = () => {
                             Target
                             <select className="field h-9 w-20 py-0 font-mono" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
                                 <option value={0}>None</option>
-                                {[5, 8, 10, 12, 15, 20, 25, 30].map((n) => (
+                                {(TARGETS.includes(target) || !target ? TARGETS : [...TARGETS, target].sort((a, b) => a - b)).map((n) => (
                                     <option key={n} value={n}>
                                         {n}
                                     </option>
@@ -205,6 +258,27 @@ const RepBotPage = () => {
                             </select>
                         </label>
                     </div>
+
+                    {focus && (
+                        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm">
+                            <Target className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.5} aria-hidden="true" />
+                            <p className="min-w-0 flex-1 text-fg-2">
+                                <span className="text-fg-3">Focus for this set · </span>
+                                {focus}
+                            </p>
+                            <button
+                                type="button"
+                                className="btn-ghost h-7 w-7 p-0"
+                                aria-label="Clear focus"
+                                onClick={() => {
+                                    setFocus(null);
+                                    coachRef.current.prime(null);
+                                }}
+                            >
+                                <X className="h-4 w-4" strokeWidth={1.5} />
+                            </button>
+                        </div>
+                    )}
 
                     {restLeft > 0 && (
                         <div className="panel flex items-center gap-4 p-4 animate-rise-in" role="status">
@@ -225,27 +299,24 @@ const RepBotPage = () => {
                                 <li key={i}>
                                     Set {i + 1} <span className="ml-1 font-mono tabular-nums text-fg">{s.reps}</span> reps
                                     {s.score != null && <span className="ml-1 font-mono tabular-nums text-fg-2">· {s.score}</span>}
+                                    {s.heldTo && <span className="ml-1 text-fg-3">· form to {s.heldTo}</span>}
                                 </li>
                             ))}
                         </ol>
                     )}
 
-                    <FormReplay
-                        summary={summary}
-                        actions={
-                            saved === "saved" ? (
-                                <span className="flex items-center gap-1.5 text-sm text-fg-3">
-                                    <Check className="h-4 w-4 text-positive" strokeWidth={1.5} /> Saved
-                                </span>
-                            ) : saved === "guest" ? (
-                                <Link to="/signup" className="btn-secondary">
-                                    Sign up to keep sets
-                                </Link>
-                            ) : saved === "error" ? (
-                                <span className="text-sm text-negative">Not saved. Check your connection</span>
-                            ) : null
-                        }
+                    <CoachPanel
+                        debrief={debrief}
+                        tool="rep"
+                        subject={summary ? `${summary.name} set` : undefined}
+                        context={summary?.reps ? context : null}
+                        onApply={applyNext}
+                        actionLabel={actionLabel}
+                        highlight={highlight.id}
+                        onHighlight={(id, reps) => setHighlight({ id, reps })}
+                        status={<SaveStatus saved={saved} />}
                     />
+                    <FormReplay summary={summary} highlight={highlight.reps} />
                 </div>
 
                 <ExercisePicker value={exerciseId} onChange={setExerciseId} />
@@ -254,7 +325,31 @@ const RepBotPage = () => {
     );
 };
 
-function RepHud({ exercise, live, cue, target }) {
+function SaveStatus({ saved }) {
+    if (saved === "saved")
+        return (
+            <span className="flex items-center gap-1.5 text-sm text-fg-3">
+                <Check className="h-4 w-4 text-positive" strokeWidth={1.5} /> Saved
+            </span>
+        );
+    if (saved === "local")
+        return (
+            <span className="flex items-center gap-3 text-sm text-fg-3">
+                <span className="flex items-center gap-1.5">
+                    <Check className="h-4 w-4 text-positive" strokeWidth={1.5} /> Saved on this device
+                </span>
+                <Link to="/signup" className="text-fg-2 underline-offset-4 hover:text-fg hover:underline">
+                    Sign up to sync
+                </Link>
+            </span>
+        );
+    if (saved === "error") return <span className="text-sm text-negative">Not saved. Check your connection</span>;
+    return null;
+}
+
+SaveStatus.propTypes = { saved: PropTypes.string };
+
+function RepHud({ exercise, live, cue, target, focus }) {
     const pct = Math.min(1, live.progress || 0);
     return (
         <div className="pointer-events-none absolute inset-0 z-10">
@@ -264,12 +359,22 @@ function RepHud({ exercise, live, cue, target }) {
                 {live.visible && !live.inPosition && <span className="rounded-md bg-caution px-2.5 py-1 text-xs text-black">Get into the start position</span>}
             </div>
 
+            {focus && (
+                <div className="absolute right-8 top-3 hidden max-w-[40%] items-start gap-2 rounded-md bg-black/55 px-2.5 py-1.5 text-xs text-white backdrop-blur sm:right-10 sm:top-4 md:flex">
+                    <Target className="mt-px h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.5} aria-hidden="true" />
+                    <span>
+                        <span className="text-white/55">Focus </span>
+                        {focus}
+                    </span>
+                </div>
+            )}
+
             {cue && (
                 <div
                     key={cue.key}
                     className={cn(
                         "absolute left-1/2 top-12 max-w-[85%] -translate-x-1/2 rounded-lg px-3 py-1.5 text-center text-sm text-white backdrop-blur animate-cue-in sm:top-4",
-                        cue.kind === "form" ? "bg-negative/90" : cue.kind === "partial" ? "bg-[#7a5a1e]/90" : "bg-black/70",
+                        cue.kind === "form" ? "bg-negative/90" : cue.kind === "partial" ? "bg-[#7a5a1e]/90" : cue.kind === "praise" ? "bg-[#1f5a3f]/90" : "bg-black/70",
                     )}
                     role="status"
                 >
@@ -310,6 +415,7 @@ RepHud.propTypes = {
     live: PropTypes.object.isRequired,
     cue: PropTypes.object,
     target: PropTypes.number,
+    focus: PropTypes.string,
 };
 
 function ExercisePicker({ value, onChange }) {

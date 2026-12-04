@@ -9,7 +9,7 @@ const { rateLimit } = require('express-rate-limit');
 const authRoutes = require('./routes/auth');
 const userDataRoutes = require('./routes/user-data');
 const contactRoutes = require('./routes/contact');
-const chatbotRoutes = require('./routes/chatbot');
+const coachRoutes = require('./routes/coach');
 const { PUBLIC_DIRS, PUBLIC_FILES, PUBLIC_PAGES, isPublicPath } = require('./lib/public-paths');
 
 const siteRoot = path.resolve(__dirname, '../..');
@@ -78,7 +78,7 @@ app.use(express.json({ limit: '300kb' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/user-data', userDataRoutes);
 app.use('/api/contact', contactRoutes);
-app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/coach', coachRoutes);
 app.get('/api', (req, res) => res.json({ status: 'ok' }));
 app.all('/api/*', (req, res) => res.status(404).json({ message: 'Not found' }));
 
@@ -96,6 +96,9 @@ const notFound = sendHtml(path.join(siteRoot, 'index.html'), 404);
 
 // The standalone RepBot page moved into the dashboard; keep old links and bookmarks working.
 app.get(['/repbot', '/repbot/', '/repbot/index.html'], (req, res) => res.redirect(301, '/dashboard/repbot'));
+// The stand-alone chat and tracker pages were retired: the coach lives inside the camera tools.
+app.get(['/chatbot', '/chatbot/*'], (req, res) => res.redirect(301, '/dashboard/repbot'));
+app.get(['/exercise-tracker', '/exercise-tracker/*'], (req, res) => res.redirect(301, '/dashboard/'));
 
 app.use((req, res, next) => (isPublicPath(req.path) ? next() : notFound(req, res)));
 

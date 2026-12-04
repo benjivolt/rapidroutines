@@ -30,13 +30,10 @@ import { PublicRoute } from "@/components/public-route";
 import { useAuth } from "@/contexts/auth-context";
 
 // Camera tools and heavier pages load on demand so the dashboard opens fast.
-const ChatbotPage = lazy(() => import("@/routes/chatbot/page"));
 const RepBotPage = lazy(() => import("@/routes/repbot/page"));
 const HoldBotPage = lazy(() => import("@/routes/holdbot/page"));
 const MobilityPage = lazy(() => import("@/routes/mobility/page"));
-const PlannerPage = lazy(() => import("@/routes/planner/page"));
 const LibraryPage = lazy(() => import("@/routes/library/page"));
-const RapidTreePage = lazy(() => import("@/routes/rapidtree/page"));
 const ProfilePage = lazy(() => import("@/routes/profile/page"));
 
 function PageFallback() {
@@ -82,11 +79,12 @@ function App() {
                 <Route path="/repbot" element={<Page><RepBotPage /></Page>} />
                 <Route path="/holdbot" element={<Page><HoldBotPage /></Page>} />
                 <Route path="/mobility" element={<Page><MobilityPage /></Page>} />
-                <Route path="/chatbot" element={<Page><ChatbotPage limited={!isAuthenticated} /></Page>} />
                 <Route path="/library" element={<Page><LibraryPage limited={!isAuthenticated} /></Page>} />
-                <Route path="/planner" element={<Page><PlannerPage /></Page>} />
-                <Route path="/exercise-tracker" element={<Navigate to="/planner" replace />} />
-                <Route path="/rapidtree" element={<Page><RapidTreePage /></Page>} />
+                {/* Retired pages: the coach now lives inside the camera tools. */}
+                <Route path="/chatbot" element={<Navigate to="/repbot" replace />} />
+                <Route path="/planner" element={<Navigate to="/" replace />} />
+                <Route path="/exercise-tracker" element={<Navigate to="/" replace />} />
+                <Route path="/rapidtree" element={<Navigate to="/" replace />} />
                 <Route path="/profile" element={<ProtectedRoute><Page><ProfilePage /></Page></ProtectedRoute>} />
 
                 <Route path="*" element={<Navigate to="/" />} />

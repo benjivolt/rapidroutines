@@ -8,16 +8,17 @@
 │  camera / video / demo ──► MediaPipe Pose Landmarker     │    │  /dashboard   SPA build   │
 │                            (WASM, GPU or CPU)            │    │  /api/auth    JWT auth    │
 │                                │ 33 landmarks + world 3D │    │  /api/user-data  saves    │
-│                                ▼                         │    │  /api/chatbot  Gemini     │
-│                     packages/motion                      │    │  /api/contact  SMTP       │
+│                                ▼                         │    │  /api/coach   Gemini      │
+│               packages/motion  PoseStabilizer            │    │  /api/contact  SMTP       │
 │          Pose ─► RepCounter / HoldJudge / MobilityTracker│    └────────────┬──────────────┘
-│                                │ counts, cues, summary   │                 │
+│                                │ events, summary         │                 │
 │                                ▼                         │            MongoDB Atlas
-│       HUD + voice cues + Form Replay ──► save summary ───┼──► /api/user-data
+│   coach: LiveCoach (cues) ─► debrief ─► next set ────────┼──► /api/user-data
+│          "ask about this set" (numbers only) ────────────┼──► /api/coach
 └──────────────────────────────────────────────────────────┘
 ```
 
-No video or landmarks leave the browser. Only the small summary of a finished set, hold or scan is saved, and only when you are signed in.
+No video or landmarks leave the browser. A finished set, hold or scan is saved as a small summary, to the account when signed in or to the browser otherwise. A question about a set sends that set's numbers, never video, to `/api/coach`.
 
 ## The motion engine (`packages/motion`)
 
@@ -27,12 +28,14 @@ A dependency-free ES module package, used by the dashboard through the `@motion`
 | --- | --- |
 | `landmarks.js` | MediaPipe's 33 landmark indices, left/right pairs, skeleton bones grouped into body regions. |
 | `geometry.js` | Angles, inclinations, distances, point-to-line tests. |
-| `filters.js` | One Euro filter and rolling median for smoothing noisy signals. |
+| `stabilizer.js` | `PoseStabilizer` cleans each frame before anything measures it: velocity-predicted spike rejection with a per-joint noise estimate, visibility hysteresis, a short hold for joints that drop out, learned bone lengths that re-solve depth, and confidence-scaled One Euro smoothing (depth smoothed harder). |
+| `filters.js` | One Euro filter and an O(1)-read rolling median for smoothing noisy signals. |
 | `pose.js` | `Pose` wraps one frame. It corrects for frame aspect ratio, prefers metric world landmarks for 3D angles, gates on landmark visibility, and exposes body-level measures (`elbow`, `knee`, `hip`, `bodyLine`, `trunkIncline`, `sag()`, `above()`, `spread()`…) in scale-free units. |
 | `exercises.js` | The 30 RepBot exercises as data (see below). |
 | `rep-counter.js` | Generic state machine that turns any exercise definition into counted, scored reps. |
 | `holds.js` | HoldBot holds and `HoldJudge`. |
 | `mobility.js` | Mobility tests and `MobilityTracker`. |
+| `coach/` | `LiveCoach` (which cue to say: bandwidth, one focus, fading), `repDebrief` / `holdDebrief` / `scanDebrief` (findings tied to reps, the next target, one focus, comparison with last time), `coachNotes` (trends across sessions), and the numeric context sent with a question. |
 | `synthetic.js`, `demos.js` | A forward-kinematics skeleton that renders landmarks from joint angles, plus demo poses for every exercise, hold and test. Used by tests, the benchmark and the in-app demo mode. |
 
 ### How a rep is counted
@@ -48,7 +51,7 @@ Each exercise reduces the pose to **one signal per frame**: usually a joint angl
 
 Exercises with `sides: 'each'` run one state machine per limb. Bilateral moves that happen together (both arms curling) merge within `pairWindowMs`.
 
-At the end of a set `summary()` produces the Form Replay data: per-rep scores, tempo, range of motion and its consistency, symmetry, fatigue (score drop from the first to the last third), fault counts and a downsampled timeline of the signal.
+At the end of a set `summary()` produces the Form Replay data: per-rep scores, depth, lift speed and camera confidence, tempo, range of motion, symmetry, speed loss (best of the first three reps against the last two), shape consistency (each rep's path resampled and compared with the median rep), fault counts and a downsampled timeline of the signal.
 
 ### Holds and mobility
 
@@ -61,11 +64,12 @@ At the end of a set `summary()` produces the Form Replay data: per-rep scores, t
 - `features/motion/` handles the camera, video upload and demo session (`usePoseSession`), MediaPipe loading with GPU→CPU fallback (`pose-landmarker.js`), skeleton drawing with fault highlighting, and speech cues.
 - `routes/repbot`, `routes/holdbot` and `routes/mobility` are the three camera tools, lazy-loaded so the rest of the dashboard stays light.
 - `features/workouts/log.js` shapes saved entries and computes dashboard stats (streak, weekly volume, personal bests).
-- `contexts/` holds auth, exercise log, saved exercises, RapidTree and theme.
+- `features/coach/` renders the debrief inside each camera tool (`CoachPanel`), asks `/api/coach/ask` about a set and reads earlier sessions from the log.
+- `contexts/` holds auth, the exercise log (account or browser) and saved exercises.
 
 ## Server (`dashboard_main/backend`)
 
-An Express app that serves the marketing pages, the dashboard build and the JSON API. Saved user data is stored per type (`exerciseLog`, `mobilityScans`, `rapidTreeProgress`, …) with a 256 KB cap each. The old `/repbot` page now redirects to `/dashboard/repbot`.
+An Express app that serves the marketing pages, the dashboard build and the JSON API. Saved user data is stored per type (`savedExercises`, `exerciseLog`, `mobilityScans`) with a 256 KB cap each. `/api/coach/ask` answers a question about one session from the numbers the browser sends. The old `/repbot` page now redirects to `/dashboard/repbot`.
 
 ## Testing
 

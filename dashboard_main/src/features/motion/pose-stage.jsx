@@ -9,7 +9,7 @@ import { cn } from "@/utils/cn";
  */
 export function PoseStage({ session, onDemo, hud, setupHint, className }) {
     const fileRef = useRef(null);
-    const { videoRef, canvasRef, status, error, source, fps, delegate, mirrored, setMirrored } = session;
+    const { videoRef, canvasRef, status, error, source, fps, delegate, model, mirrored, setMirrored } = session;
     const running = status === "running";
 
     return (
@@ -94,7 +94,7 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
             {running && (
                 <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
                     <span className="rounded-md bg-black/55 px-2 py-1 font-mono text-[11px] tabular-nums text-white/80 backdrop-blur">
-                        {source === "demo" ? "Demo" : `${fps} fps${delegate ? ` · ${delegate}` : ""}`}
+                        {source === "demo" ? "Demo" : `${fps} fps${model ? ` · ${model === "accurate" ? "full model" : "lite model"}` : ""}${delegate ? ` · ${delegate}` : ""}`}
                     </span>
                     {source !== "demo" && (
                         <button type="button" onClick={() => setMirrored((m) => !m)} className="stage-btn" aria-label="Mirror video" title="Mirror">

@@ -45,6 +45,22 @@ const plankLine = (region = 'hips') => [
   },
 ];
 
+const LIFT_OUT = new Set([
+  'shoulderPress',
+  'tricepExtension',
+  'pullUp',
+  'invertedRow',
+  'bicepCurl',
+  'lateralRaise',
+  'gluteBridge',
+  'calfRaise',
+  'sitUp',
+  'legRaise',
+  'hangingLegRaise',
+  'vUp',
+]);
+const CYCLIC = new Set(['russianTwist', 'mountainClimber', 'jumpingJack', 'burpee', 'highKnees']);
+
 export const EXERCISES = [
   // ── Push ────────────────────────────────────────────────────────────────────────────────
   {
@@ -678,7 +694,7 @@ export const EXERCISES = [
     signal: (p) => p.both('hip'),
     signalLabel: 'Hip extension angle',
     rest: 140,
-    peak: 162,
+    peak: 158, // jitter pulls near-straight angles down; the 172° ideal still sets the depth score
     ideal: 172,
     position: {
       test: (p) => {
@@ -918,10 +934,12 @@ export const EXERCISES = [
     cues: ['Lean back about 45°', 'Rotate from the ribs', 'Touch the floor beside each hip'],
     joints: ['shoulder', 'wrist', 'hip'],
     // Horizontal offset of the hands from the hips in shoulder widths, positive toward `side`.
+    // In 2D the shoulders look narrower as the trunk turns, so the hips (which stay square)
+    // set a floor on the width used for scale.
     signal: (p, side) => {
       const w = p.midWrist;
       const h = p.midHip;
-      const sw = p.shoulderWidth;
+      const sw = Math.max(p.shoulderWidth ?? 0, 1.5 * (p.hipWidth ?? 0)) || null;
       const ls = p.pt('shoulder', 'left');
       const rs = p.pt('shoulder', 'right');
       if (!w || !h || !sw || !ls || !rs) return null;
@@ -1044,7 +1062,19 @@ export const EXERCISES = [
       },
     ],
   },
-].map((ex) => ({ sides: 'both', checks: [], require: [], ...ex }));
+].map((ex) => ({ sides: 'both', checks: [], require: [], concentric: phaseOrder(ex.id), ...ex }));
+
+/**
+ * Which half of a rep is the lifting (concentric) half, used to time rep speed:
+ *   'out'   rest → peak is the lift (curl, pull-up, bridge, raise)
+ *   'back'  the body lowers first and lifts on the way back to rest (squat, push-up)
+ *   'cycle' rhythmic movements, timed over the whole rep
+ */
+function phaseOrder(id) {
+  if (LIFT_OUT.has(id)) return 'out';
+  if (CYCLIC.has(id)) return 'cycle';
+  return 'back';
+}
 
 export const EXERCISE_BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
