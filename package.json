@@ -4,10 +4,17 @@
   "scripts": {
     "build": "npm --prefix dashboard_main ci && npm --prefix dashboard_main run build && npm --prefix dashboard_main/backend ci --omit=dev",
     "start": "node dashboard_main/backend/server.js",
-    "test": "npm --prefix dashboard_main/backend test",
+    "dev": "npm --prefix dashboard_main/backend run dev:local",
+    "dev:ui": "npm --prefix dashboard_main run dev",
+    "test": "npm --prefix packages/motion test && npm --prefix dashboard_main/backend test",
+    "test:motion": "npm --prefix packages/motion test",
+    "bench": "npm --prefix packages/motion run bench -- --md ../../docs/benchmarks/motion-engine.md",
+    "lint": "npm --prefix dashboard_main run lint",
     "build:dashboard": "npm --prefix dashboard_main run build && rm -rf dashboard && cp -R dashboard_main/dist dashboard"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
-  }
+  },
+  "license": "MIT",
+  "description": "RapidRoutines AI: free, open-source AI fitness coach with on-device rep counting, form scoring, skill-hold judging and mobility assessment."
 }

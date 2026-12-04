@@ -5,7 +5,7 @@ const { dataLimiter } = require('../lib/rate-limit');
 
 const router = express.Router();
 const MAX_DATA_BYTES = 256 * 1024;
-const DATA_TYPES = ['savedExercises', 'exerciseLog', 'chatHistory', 'rapidTreeProgress', 'trackerExercises'];
+const DATA_TYPES = ['savedExercises', 'exerciseLog', 'chatHistory', 'rapidTreeProgress', 'trackerExercises', 'mobilityScans'];
 
 router.post('/save-data', dataLimiter, auth, async (req, res) => {
   const { dataType, data } = req.body || {};
@@ -42,6 +42,7 @@ router.get('/get-data', dataLimiter, auth, async (req, res) => {
       chatHistory: userData?.chatHistory || [],
       rapidTreeProgress: userData?.rapidTreeProgress || {},
       trackerExercises: userData?.trackerExercises || [],
+      mobilityScans: userData?.mobilityScans || [],
     });
   } catch (err) {
     console.error('Loading user data failed:', err.message);

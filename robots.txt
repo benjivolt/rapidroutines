@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard/profile
+Disallow: /dashboard/reset-password/
+
+Sitemap: https://rapidroutines.org/sitemap.xml

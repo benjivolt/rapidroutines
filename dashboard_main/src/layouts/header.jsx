@@ -17,35 +17,42 @@ export const Header = ({ collapsed, setCollapsed }) => {
     });
 
     return (
-        <header className="relative z-10 flex h-[60px] items-center justify-between bg-white px-4 shadow-md">
+        <header className="relative z-10 flex h-[60px] items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
             <div className="flex items-center gap-x-3">
                 <button
+                    type="button"
                     className="btn-ghost size-10"
                     onClick={() => setCollapsed(!collapsed)}
+                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 >
-                    <ChevronsLeft className={collapsed ? "rotate-180" : ""} />
+                    <ChevronsLeft className={collapsed ? "rotate-180 transition-transform" : "transition-transform"} />
                 </button>
             </div>
             
             <div className="flex items-center">
                 {isAuthenticated ? (
                     <div className="relative">
-                        <div 
+                        <button
+                            type="button"
                             ref={userImgRef}
                             onClick={() => setUserMenuOpen(!userMenuOpen)}
-                            className="h-9 w-9 cursor-pointer overflow-hidden rounded-full border border-slate-200 hover:shadow-md transition-all"
+                            aria-haspopup="menu"
+                            aria-expanded={userMenuOpen}
+                            aria-label="Account menu"
+                            className="block h-9 w-9 overflow-hidden rounded-full border border-slate-200 transition hover:ring-4 hover:ring-slate-100"
                         >
                             <img 
                                 src={userImg} 
                                 alt={user?.name || "User"} 
                                 className="h-full w-full object-cover"
                             />
-                        </div>
+                        </button>
 
                         {userMenuOpen && (
                             <div 
                                 ref={userMenuRef}
-                                className="absolute right-0 top-full mt-2 w-48 rounded-lg bg-white shadow-lg border border-slate-200"
+                                role="menu"
+                                className="absolute right-0 top-full mt-2 w-56 origin-top-right animate-fade-in overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
                             >
                                 <div className="px-4 py-2 border-b border-slate-200">
                                     <p className="text-sm font-medium text-slate-900 truncate">
@@ -71,7 +78,7 @@ export const Header = ({ collapsed, setCollapsed }) => {
                                     className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                                 >
                                     <LogIn className="h-4 w-4" />
-                                    Sign Out
+                                    Sign out
                                 </button>
                             </div>
                         )}
@@ -80,17 +87,17 @@ export const Header = ({ collapsed, setCollapsed }) => {
                     <div className="flex items-center gap-2">
                         <Link 
                             to="/login" 
-                            className="flex items-center gap-1 text-sm font-medium text-[#1e628c] hover:underline"
+                            className="btn-ghost h-9 px-3 text-sm font-semibold text-slate-700"
                         >
                             <LogIn className="h-4 w-4" />
-                            Sign In
+                            Sign in
                         </Link>
                         <Link 
                             to="/signup" 
-                            className="flex items-center gap-1 rounded-lg bg-[#1e628c] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#17516f]"
+                            className="btn-primary h-9 px-3"
                         >
                             <UserPlus className="h-4 w-4" />
-                            Sign Up
+                            Create account
                         </Link>
                     </div>
                 )}
