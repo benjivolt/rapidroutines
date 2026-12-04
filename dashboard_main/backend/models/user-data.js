@@ -9,6 +9,7 @@ const UserDataSchema = new mongoose.Schema({
   chatHistory: { type: [Mixed], default: [] },
   rapidTreeProgress: { type: Mixed, default: {} },
   trackerExercises: { type: [Mixed], default: [] },
+  mobilityScans: { type: [Mixed], default: [] },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });

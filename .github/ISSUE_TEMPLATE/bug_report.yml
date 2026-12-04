@@ -1,0 +1,26 @@
+name: Bug report
+description: Something on the site or dashboard is broken.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page
+      placeholder: https://rapidroutines.org/dashboard/repbot
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on Windows 11, Safari on iPhone 15
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors (optional)
+      render: text

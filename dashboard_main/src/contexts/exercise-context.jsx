@@ -1,4 +1,5 @@
-import { createContext, useState, useContext, useEffect } from "react";
+import { createContext, useState, useContext, useEffect, useRef, useCallback } from "react";
+import { MAX_LOG_ENTRIES } from "@/features/workouts/log";
 import PropTypes from "prop-types";
 import { useAuth } from "./auth-context";
 import axios from "axios";
@@ -33,31 +34,32 @@ export const ExerciseProvider = ({ children }) => {
     fetchExercises();
   }, [isAuthenticated]);
 
-  const addExercise = async (exerciseData) => {
+  // Keep a ref in step with state so rapid consecutive saves never drop an entry.
+  const listRef = useRef(exercises);
+  listRef.current = exercises;
+
+  const addExercise = useCallback(async (exerciseData) => {
     const newExercise = {
-      id: Date.now().toString(),
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       timestamp: new Date().toISOString(),
       ...exerciseData
     };
-    
-    if (isAuthenticated) {
-      try {
-        const updatedExercises = [...exercises, newExercise];
-        
-        await axios.post("/api/user-data/save-data", {
-          dataType: "exerciseLog",
-          data: updatedExercises
-        });
 
-        setExercises(updatedExercises);
-        return true;
-      } catch (error) {
-        console.error("Error saving exercise:", error);
-        return false;
-      }
+    if (!isAuthenticated) return false;
+    const updatedExercises = [...listRef.current, newExercise].slice(-MAX_LOG_ENTRIES);
+    listRef.current = updatedExercises;
+    setExercises(updatedExercises);
+    try {
+      await axios.post("/api/user-data/save-data", {
+        dataType: "exerciseLog",
+        data: updatedExercises
+      });
+      return true;
+    } catch (error) {
+      console.error("Error saving exercise:", error);
+      return false;
     }
-    return false;
-  };
+  }, [isAuthenticated]);
 
   const deleteExercise = async (exerciseId) => {
     if (!isAuthenticated) return false;

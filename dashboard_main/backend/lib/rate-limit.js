@@ -37,6 +37,5 @@ module.exports = {
   }),
   contactLimiter: createLimiter(60, 5, 'Too many messages. Try again in an hour.'),
   chatbotLimiter: createLimiter(1, 15, 'Too many messages. Wait a minute and try again.'),
-  repbotLimiter: createLimiter(1, 2400, 'Too many requests.'),
   dataLimiter: createLimiter(1, 60, 'Too many requests.'),
 };

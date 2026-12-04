@@ -63,10 +63,10 @@ export const SavedExercises = ({ maxItems = 4 }) => {
     if (!savedExercises || savedExercises.length === 0) {
         return (
             <div className="rounded-xl bg-white p-6">
-                <h2 className="mb-4 text-xl font-bold">Saved Exercises</h2>
+                <h2 className="mb-4 font-semibold">Saved Exercises</h2>
                 <div className="flex flex-col items-center justify-center rounded-lg bg-slate-50 p-6 text-center">
                     <p className="text-slate-600">You haven&apos;t saved any exercises yet.</p>
-                    <Link to="/library" className="mt-3 text-sm font-medium text-[#1e628c] hover:underline">
+                    <Link to="/library" className="mt-3 text-sm font-medium text-brand-700 hover:underline">
                         Explore exercise library
                     </Link>
                 </div>
@@ -101,12 +101,12 @@ export const SavedExercises = ({ maxItems = 4 }) => {
             )}
             
             <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold">Saved Exercises</h2>
+                <h2 className="font-semibold">Saved Exercises</h2>
                 <div className="flex items-center gap-3">
                     {savedExercises.length > 0 && (
                         <button
                             onClick={handleRemoveAll}
-                            className="flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-[#1e628c] hover:bg-[#1e628c]/10"
+                            className="flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-brand-700 hover:bg-brand-600/10"
                             title="Remove all saved exercises"
                         >
                             <BookmarkCheck className="h-4 w-4" />
@@ -116,7 +116,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                     {savedExercises.length > maxItems && (
                         <button
                             onClick={() => setExpandedView(!expandedView)}
-                            className="flex items-center gap-1 text-sm font-medium text-[#1e628c] hover:underline"
+                            className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
                         >
                             {expandedView ? "Show Less" : "View All"}
                             <ChevronRight className="h-4 w-4" strokeWidth={2} />
@@ -148,7 +148,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                                         className="opacity-100 sm:opacity-0 transition-opacity group-hover:opacity-100"
                                         aria-label="Remove from saved"
                                     >
-                                        <BookmarkCheck className="h-4 w-4 text-[#1e628c]" />
+                                        <BookmarkCheck className="h-4 w-4 text-brand-700" />
                                     </button>
                                 </div>
                             </div>
@@ -167,7 +167,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                                             key={level}
                                             className={cn(
                                                 "h-1.5 w-1.5 rounded-full",
-                                                level <= exercise.difficulty ? "bg-[#1e628c]" : "bg-slate-300"
+                                                level <= exercise.difficulty ? "bg-brand-600" : "bg-slate-300"
                                             )}
                                         />
                                     ))}
@@ -191,7 +191,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                 <div className="mt-4 text-center">
                     <Link
                         to="/library"
-                        className="text-sm font-medium text-[#1e628c] hover:underline"
+                        className="text-sm font-medium text-brand-700 hover:underline"
                     >
                         Explore more exercises
                     </Link>
@@ -233,7 +233,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                                 onClick={(e) => handleRemove(e, selectedExercise)}
                                 className="absolute right-4 bottom-4 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium shadow-md transition-colors hover:bg-slate-50"
                             >
-                                <BookmarkCheck className="h-4 w-4 text-[#1e628c]" />
+                                <BookmarkCheck className="h-4 w-4 text-brand-700" />
                                 <span>Saved</span>
                             </button>
                             
@@ -270,11 +270,11 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                             <div className="mt-6 grid grid-cols-2 gap-4">
                                 <div className="rounded-lg bg-slate-50 p-4">
                                     <h3 className="text-sm font-semibold text-slate-900">Sets</h3>
-                                    <p className="mt-1 text-lg font-medium text-[#1e628c]">{selectedExercise.sets}</p>
+                                    <p className="mt-1 text-lg font-medium text-brand-700">{selectedExercise.sets}</p>
                                 </div>
                                 <div className="rounded-lg bg-slate-50 p-4">
                                     <h3 className="text-sm font-semibold text-slate-900">Reps/Duration</h3>
-                                    <p className="mt-1 text-lg font-medium text-[#1e628c]">{selectedExercise.reps}</p>
+                                    <p className="mt-1 text-lg font-medium text-brand-700">{selectedExercise.reps}</p>
                                 </div>
                             </div>
                             
@@ -290,7 +290,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                                 <ul className="mt-3 space-y-2">
                                     {selectedExercise.tips.map((tip, index) => (
                                         <li key={index} className="flex items-start gap-2">
-                                            <div className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#1e628c]"></div>
+                                            <div className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-brand-600"></div>
                                             <span className="text-slate-700">{tip}</span>
                                         </li>
                                     ))}
@@ -299,7 +299,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
                             
                             <div className="mt-8 border-t border-slate-200 pt-4">
                                 <button
-                                    className="w-full rounded-lg bg-[#1e628c] py-3 font-medium text-white transition-colors hover:bg-[#174e70]"
+                                    className="w-full rounded-lg bg-brand-600 py-3 font-medium text-white transition-colors hover:bg-[#174e70]"
                                     onClick={closeExerciseDetails}
                                 >
                                     Close

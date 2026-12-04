@@ -1,0 +1,39 @@
+{
+  "name": "@rapidroutines/motion",
+  "version": "1.0.0",
+  "description": "Camera-based rep counting, hold judging and mobility scoring on top of MediaPipe Pose landmarks. Pure JavaScript, no dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./synthetic": "./src/synthetic.js",
+    "./demos": "./src/demos.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "bench": "node bench/bench.js"
+  },
+  "keywords": [
+    "pose-estimation",
+    "mediapipe",
+    "rep-counter",
+    "fitness",
+    "calisthenics",
+    "computer-vision"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benjivolt/rapidroutines.git",
+    "directory": "packages/motion"
+  },
+  "homepage": "https://rapidroutines.org"
+}

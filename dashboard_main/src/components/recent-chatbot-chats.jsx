@@ -57,7 +57,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
     
     if (isLoading) {
         return (
-            <div className="flex h-40 items-center justify-center rounded-lg bg-white p-6 shadow-md">
+            <div className="flex h-40 items-center justify-center bg-white p-5">
                 <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-[#1e628c]"></div>
             </div>
         );
@@ -65,11 +65,11 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
     
     if (!chatsToDisplay || chatsToDisplay.length === 0) {
         return (
-            <div className="rounded-xl bg-white p-6 shadow-md">
-                <h2 className="mb-4 text-xl font-bold">Recent Chatbot Chats</h2>
+            <div className="h-full bg-white p-5">
+                <h2 className="mb-4 font-semibold">Recent Chatbot Chats</h2>
                 <div className="flex flex-col items-center justify-center rounded-lg bg-slate-50 p-6 text-center">
                     <p className="text-slate-600">You haven&apos;t had any chats with the AI assistant yet.</p>
-                    <Link to="/chatbot" className="mt-3 text-sm font-medium text-[#1e628c] hover:underline">
+                    <Link to="/chatbot" className="mt-3 text-sm font-medium text-brand-700 hover:underline">
                         Start a new conversation
                     </Link>
                 </div>
@@ -78,7 +78,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
     }
     
     return (
-        <div className="rounded-xl bg-white p-6 shadow-md">
+        <div className="h-full bg-white p-5">
             {notification && (
                 <div 
                     className={`fixed top-4 right-4 z-50 flex items-center gap-2 rounded-lg p-3 pr-4 shadow-md transition-all ${
@@ -104,7 +104,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
             )}
             
             <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold">Recent Chatbot Chats</h2>
+                <h2 className="font-semibold">Recent Chatbot Chats</h2>
                 <div className="flex items-center gap-2">
                     {getChatHistory().length > 0 && (
                         <button
@@ -120,7 +120,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
                     {getChatHistory().length > maxItems && (
                         <button
                             onClick={() => setExpandedView(!expandedView)}
-                            className="flex items-center gap-1 text-sm font-medium text-[#1e628c] hover:underline"
+                            className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
                         >
                             {expandedView ? "Show Less" : "View All"}
                             <ChevronRight className="h-4 w-4" strokeWidth={2} />
@@ -137,7 +137,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
                     >
                         <div className="flex items-start justify-between">
                             <div className="flex items-start gap-3">
-                                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#1e628c]/10 text-[#1e628c]">
+                                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-600/10 text-brand-700">
                                     <MessageSquare className="h-5 w-5" />
                                 </div>
                                 <div>
@@ -160,7 +160,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
                                     <span>{chat.summary.userMsgCount}</span> 
                                     <span className="hidden sm:inline">questions</span>
                                 </span>
-                                <span className="flex items-center gap-1 rounded-full bg-[#1e628c]/10 px-2 py-1 text-xs font-medium text-[#1e628c]">
+                                <span className="flex items-center gap-1 rounded-full bg-brand-600/10 px-2 py-1 text-xs font-medium text-brand-700">
                                     <Sparkles className="h-3 w-3" />
                                     <span>{chat.summary.botMsgCount}</span>
                                     <span className="hidden sm:inline">responses</span>
@@ -181,7 +181,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
                         <div className="mt-3 flex justify-end">
                             <Link 
                                 to={`/chatbot?conversationId=${chat.id}`}
-                                className="text-xs font-medium text-[#1e628c] hover:underline"
+                                className="text-xs font-medium text-brand-700 hover:underline"
                             >
                                 Continue conversation →
                             </Link>
@@ -202,7 +202,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
             <div className="mt-4 text-center">
                 <Link 
                     to="/chatbot"
-                    className="text-sm font-medium text-[#1e628c] hover:underline"
+                    className="text-sm font-medium text-brand-700 hover:underline"
                 >
                     Start a new conversation
                 </Link>

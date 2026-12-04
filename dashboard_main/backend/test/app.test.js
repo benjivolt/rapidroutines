@@ -69,7 +69,7 @@ describe('public path guard', () => {
   });
 
   it('only allows the public top-level entries and pages', () => {
-    for (const raw of ['/', '/about', '/about.html', '/faq', '/css/main.css', '/dashboard/', '/repbot/script.js']) {
+    for (const raw of ['/', '/about', '/about.html', '/faq', '/css/main.css', '/dashboard/', '/chatbot/app.js']) {
       assert.equal(isPublicPath(raw), true, raw);
     }
     for (const raw of ['/render.yaml', '/README.md', '/SECURITY.md', '/package.json', '/dashboard_main/x', '/about/x', '//x']) {
@@ -101,12 +101,12 @@ describe('public path guard', () => {
 describe('public site', () => {
   it('serves the pages with clean URLs and no-cache', async () => {
     for (const [url, title] of [
-      ['/', /Home - RapidRoutines/],
-      ['/about', /About - RapidRoutines/],
-      ['/about/', /About - RapidRoutines/],
-      ['/faq.html', /FAQ - RapidRoutines/],
-      ['/contact-us', /Contact Us - RapidRoutines/],
-      ['/testimonials', /Testimonials - RapidRoutines/],
+      ['/', /<title>RapidRoutines AI: Free AI Rep Counter/],
+      ['/about', /<title>About RapidRoutines AI/],
+      ['/about/', /<title>About RapidRoutines AI/],
+      ['/faq.html', /<title>FAQ: RapidRoutines AI/],
+      ['/contact-us', /<title>Contact RapidRoutines AI/],
+      ['/testimonials', /<title>Testimonials: RapidRoutines AI/],
     ]) {
       const res = await request(app).get(url);
       assert.equal(res.status, 200, url);
@@ -116,17 +116,44 @@ describe('public site', () => {
   });
 
   it('serves the standalone apps and the dashboard SPA fallback', async () => {
-    for (const url of ['/chatbot/', '/repbot/', '/exercise-tracker/', '/dashboard/', '/dashboard/profile']) {
+    for (const url of ['/chatbot/', '/exercise-tracker/', '/dashboard/', '/dashboard/profile', '/dashboard/holdbot', '/dashboard/mobility']) {
       const res = await request(app).get(url);
       assert.equal(res.status, 200, url);
       assert.match(res.headers['content-type'], /text\/html/, url);
     }
   });
 
+  it('redirects the old standalone RepBot to the dashboard', async () => {
+    for (const url of ['/repbot', '/repbot/', '/repbot/index.html']) {
+      const res = await request(app).get(url);
+      assert.equal(res.status, 301, url);
+      assert.equal(res.headers.location, '/dashboard/repbot', url);
+    }
+    assert.equal((await request(app).get('/repbot/script.js')).status, 404);
+    assert.equal((await request(app).post('/api/repbot/process_landmarks').send({})).status, 404);
+  });
+
+  it('lets the pose models load under the CSP', async () => {
+    const csp = (await request(app).get('/dashboard/')).headers['content-security-policy'];
+    assert.match(csp, /connect-src[^;]*https:\/\/storage\.googleapis\.com/);
+    assert.match(csp, /script-src[^;]*'wasm-unsafe-eval'/);
+  });
+
+  it('serves robots.txt and the sitemap', async () => {
+    const robots = await request(app).get('/robots.txt');
+    assert.equal(robots.status, 200);
+    assert.match(robots.headers['content-type'], /text\/plain/);
+    assert.match(robots.text, /Sitemap: https:\/\/rapidroutines\.org\/sitemap\.xml/);
+    const sitemap = await request(app).get('/sitemap.xml');
+    assert.equal(sitemap.status, 200);
+    assert.match(sitemap.headers['content-type'], /xml/);
+    assert.match(sitemap.text, /<loc>https:\/\/rapidroutines\.org\/dashboard\/repbot<\/loc>/);
+  });
+
   it('returns 404 with the home page for unknown paths', async () => {
     const res = await request(app).get('/no-such-page');
     assert.equal(res.status, 404);
-    assert.match(res.text, /Home - RapidRoutines/);
+    assert.match(res.text, /<title>RapidRoutines AI: Free AI Rep Counter/);
   });
 
   it('compresses CSS and caches assets for a week', async () => {

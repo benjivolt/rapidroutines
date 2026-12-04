@@ -1,34 +1,37 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Footer } from "@/layouts/footer";
 import { cn } from "@/utils/cn";
-import { BookmarkPlus, BookmarkCheck, Search, X } from "lucide-react";
+import { Activity, BookmarkCheck, BookmarkPlus, Search, Timer, X } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 import { useSavedExercises } from "@/contexts/saved-exercises-context";
 import { useAuth } from "@/contexts/auth-context";
-import pushUpsImage from "@/assets/pseudo-planche-push-ups.png";
-import declinepushUpsImage from "@/assets/decline-push-ups.png";
-import pistolSquatsImage from "@/assets/pistol-squats.png";
-import hollowbodyHoldImage from "@/assets/hollow-body-hold.png";
-import straddlePlancheImage from "@/assets/straddle-planche.png";
-import dragonFlagImage from "@/assets/dragon-flag.png";
-import cossackSquatHoldImage from "@/assets/cossack-squat-hold.png";
-import deadHangImage from "@/assets/dead-hang.png";
-import lsitImage from "@/assets/l-sit.png";
-import chestsStretchImage from "@/assets/chest-stretch.png";
-import straightarmBackwardsStretchImage from "@/assets/straight-arm-backwards-stretch.png";
-import supinatedPushUpsImage from "@/assets/supinated-push-ups.png";
-import benchDipsImage from "@/assets/bench-dips.png";
-import frontLeverImage from "@/assets/front-lever.png";
-import plancheLeanImage from "@/assets/planche-lean.png";
-import frogPoseImage from "@/assets/frog-pose.png";
-import russianTwistImage from "@/assets/russian-twists.png";
-import alternateHeelTouchesImage from "@/assets/alternate-heel-touches.png";
-import sidePlankImage from "@/assets/side-plank.png";
-import sideObliqueRaisesImage from "@/assets/side-oblique-raises.png";
-import scissorsImage from "@/assets/scissors.png";
-import hipFlexorStretchImage from "@/assets/hip-flexors.png";
-import downwardDogImage from "@/assets/downward-dog.png";
-import worldsGreatestStretchImage from "@/assets/worlds-greatest-stretch.png";
-import butterflyImage from "@/assets/butterfly.png";
+import PropTypes from "prop-types";
+import pushUpsImage from "@/assets/pseudo-planche-push-ups.webp";
+import declinepushUpsImage from "@/assets/decline-push-ups.webp";
+import pistolSquatsImage from "@/assets/pistol-squats.webp";
+import hollowbodyHoldImage from "@/assets/hollow-body-hold.webp";
+import straddlePlancheImage from "@/assets/straddle-planche.webp";
+import dragonFlagImage from "@/assets/dragon-flag.webp";
+import cossackSquatHoldImage from "@/assets/cossack-squat-hold.webp";
+import deadHangImage from "@/assets/dead-hang.webp";
+import lsitImage from "@/assets/l-sit.webp";
+import chestsStretchImage from "@/assets/chest-stretch.webp";
+import straightarmBackwardsStretchImage from "@/assets/straight-arm-backwards-stretch.webp";
+import supinatedPushUpsImage from "@/assets/supinated-push-ups.webp";
+import benchDipsImage from "@/assets/bench-dips.webp";
+import frontLeverImage from "@/assets/front-lever.webp";
+import plancheLeanImage from "@/assets/planche-lean.webp";
+import frogPoseImage from "@/assets/frog-pose.webp";
+import russianTwistImage from "@/assets/russian-twists.webp";
+import alternateHeelTouchesImage from "@/assets/alternate-heel-touches.webp";
+import sidePlankImage from "@/assets/side-plank.webp";
+import sideObliqueRaisesImage from "@/assets/side-oblique-raises.webp";
+import scissorsImage from "@/assets/scissors.webp";
+import hipFlexorStretchImage from "@/assets/hip-flexors.webp";
+import downwardDogImage from "@/assets/downward-dog.webp";
+import worldsGreatestStretchImage from "@/assets/worlds-greatest-stretch.webp";
+import butterflyImage from "@/assets/butterfly.webp";
 
 const exercises = [
   {
@@ -308,308 +311,252 @@ const exercises = [
   },
 ];
 
-const customBlue = "#1e628c";
+
+
+// Library moves that one of the camera tools can track.
+const TRACKERS = {
+  "Pseudo Planche Push-up": { to: "/repbot?exercise=pushup", label: "Count with RepBot" },
+  "Decline Push-up": { to: "/repbot?exercise=pushup", label: "Count with RepBot" },
+  "Supinated Push Ups": { to: "/repbot?exercise=pushup", label: "Count with RepBot" },
+  "Pistol Squats": { to: "/repbot?exercise=pistolSquat", label: "Count with RepBot" },
+  "Bench Dips": { to: "/repbot?exercise=dip", label: "Count with RepBot" },
+  "Russian Twist": { to: "/repbot?exercise=russianTwist", label: "Count with RepBot" },
+  "Cossack Squat Hold": { to: "/repbot?exercise=cossackSquat", label: "Count with RepBot" },
+  "Hollow Body Hold": { to: "/holdbot?hold=hollowBody", label: "Time with HoldBot", hold: true },
+  "Dead Hangs": { to: "/holdbot?hold=deadHang", label: "Time with HoldBot", hold: true },
+  "L sit": { to: "/holdbot?hold=lSit", label: "Time with HoldBot", hold: true },
+  "Front Lever": { to: "/holdbot?hold=frontLever", label: "Time with HoldBot", hold: true },
+  "Straddle Planche": { to: "/holdbot?hold=planche", label: "Time with HoldBot", hold: true },
+  "Planche Lean": { to: "/holdbot?hold=planche", label: "Time with HoldBot", hold: true },
+  "Side Plank": { to: "/holdbot?hold=sidePlank", label: "Time with HoldBot", hold: true },
+};
+
+const CATEGORIES = [
+  { id: "all", label: "All" },
+  { id: "calisthenics", label: "Calisthenics" },
+  { id: "core", label: "Core" },
+  { id: "mobility", label: "Mobility" },
+];
+const LEVELS = ["", "Beginner", "Intermediate", "Advanced"];
+const CATEGORY_TONE = { calisthenics: "bg-brand-50 text-brand-700", core: "bg-orange-50 text-orange-700", mobility: "bg-emerald-50 text-emerald-700" };
+
+function Difficulty({ level }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+      <span className="flex gap-0.5" aria-hidden="true">
+        {[1, 2, 3].map((l) => (
+          <span key={l} className={cn("h-1.5 w-3 rounded-full", l <= level ? "bg-brand-600" : "bg-slate-200")} />
+        ))}
+      </span>
+      {LEVELS[level]}
+    </span>
+  );
+}
+
+Difficulty.propTypes = { level: PropTypes.number.isRequired };
 
 const LibraryPage = () => {
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [filteredExercises, setFilteredExercises] = useState(exercises);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedExercise, setSelectedExercise] = useState(null);
-  const [notification, setNotification] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const [category, setCategory] = useState("all");
+  const [level, setLevel] = useState(0);
+  const [trackableOnly, setTrackableOnly] = useState(false);
+  const [query, setQuery] = useState(() => params.get("q") || "");
+  const [selected, setSelected] = useState(null);
+  const [notice, setNotice] = useState(null);
   const { isAuthenticated } = useAuth();
   const { addSavedExercise, removeSavedExercise, isSaved } = useSavedExercises();
 
-  const showNotification = (type, message) => {
-    setNotification({ type, message });
-    setTimeout(() => {
-      setNotification(null);
-    }, 5000);
-  };
+  // Open the matching exercise when arriving from a Mobility Scan suggestion.
+  useEffect(() => {
+    const q = params.get("q");
+    if (!q) return;
+    const exact = exercises.find((e) => e.title.toLowerCase() === q.toLowerCase());
+    if (exact) setSelected(exact);
+  }, [params]);
 
-  const handleSaveToggle = (e, exercise) => {
+  useEffect(() => {
+    if (!selected) return undefined;
+    const onKey = (e) => e.key === "Escape" && setSelected(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return exercises.filter(
+      (e) =>
+        (category === "all" || e.category === category) &&
+        (!level || e.difficulty === level) &&
+        (!trackableOnly || TRACKERS[e.title]) &&
+        (!q || e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q)),
+    );
+  }, [category, level, trackableOnly, query]);
+
+  const toggleSave = (e, exercise) => {
     e.stopPropagation();
     if (!isAuthenticated) {
-      showNotification("warning", "Sign in to save exercises");
+      setNotice("Sign in to save exercises to your dashboard.");
+      setTimeout(() => setNotice(null), 4000);
       return;
     }
-    if (isSaved(exercise.id)) {
-      removeSavedExercise(exercise.id);
-    } else {
-      addSavedExercise(exercise);
-    }
+    if (isSaved(exercise.id)) removeSavedExercise(exercise.id);
+    else addSavedExercise(exercise);
   };
 
-  const showExerciseDetails = (exercise) => {
-    setSelectedExercise(exercise);
+  const updateQuery = (v) => {
+    setQuery(v);
+    if (params.get("q")) setParams({}, { replace: true });
   };
-
-  const closeExerciseDetails = () => {
-    setSelectedExercise(null);
-  };
-
-  useEffect(() => {
-    document.title = "RapidRoutines - Exercise Library";
-  }, []);
-
-  useEffect(() => {
-    let filtered = exercises;
-    if (activeCategory !== "all") {
-      filtered = filtered.filter((exercise) => exercise.category === activeCategory);
-    }
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      filtered = filtered.filter(
-        (exercise) => exercise.title.toLowerCase().includes(query) || exercise.description.toLowerCase().includes(query)
-      );
-    }
-    setFilteredExercises(filtered);
-  }, [activeCategory, searchQuery]);
 
   return (
-    <div className="flex flex-col gap-y-4">
-      {notification && (
-        <div
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 rounded-lg p-3 pr-4 shadow-md transition-all ${
-            notification.type === "success"
-              ? "bg-green-100 text-green-800"
-              : notification.type === "warning"
-              ? "bg-amber-100 text-amber-800"
-              : "bg-red-100 text-red-800"
-          }`}
-        >
-          {notification.type === "success" ? (
-            <div className="flex items-center">
-              <div className="mr-2 rounded-full bg-green-200 p-1">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              {notification.message}
-            </div>
-          ) : notification.type === "warning" ? (
-            <div className="flex items-center">{notification.message}</div>
-          ) : (
-            <div className="flex items-center">{notification.message}</div>
-          )}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        eyebrow="Plan · Library"
+        title="Exercise library"
+        description={`${exercises.length} calisthenics, core and mobility moves with sets, reps and coaching points. Moves marked with a tracker can be counted or timed by camera.`}
+      />
+
+      {notice && (
+        <div role="status" className="fixed right-4 top-4 z-50 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-lg animate-fade-in">
+          {notice}
         </div>
       )}
 
-      <div className="flex justify-center mb-6 mt-2">
-        <div className="relative w-full max-w-md">
-          <div className="flex h-10 w-full items-center overflow-hidden rounded-md border border-slate-300 bg-white">
-            <div className="flex h-full items-center justify-center px-3">
-              <Search className="h-4 w-4 text-slate-500" />
-            </div>
-            <input
-              type="text"
-              placeholder="Search exercises..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-full flex-1 bg-transparent px-2 outline-none"
-            />
-          </div>
+      <div className="panel flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
+        <label className="relative flex-1">
+          <span className="sr-only">Search exercises</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input type="search" placeholder="Search exercises" value={query} onChange={(e) => updateQuery(e.target.value)} className="field h-10 pl-9" />
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCategory(c.id)}
+              aria-pressed={category === c.id}
+              className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium transition", category === c.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200")}
+            >
+              {c.label}
+            </button>
+          ))}
+          <select value={level} onChange={(e) => setLevel(Number(e.target.value))} className="field h-9 w-auto py-0 text-sm" aria-label="Difficulty">
+            <option value={0}>Any level</option>
+            <option value={1}>Beginner</option>
+            <option value={2}>Intermediate</option>
+            <option value={3}>Advanced</option>
+          </select>
+          <label className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-600">
+            <input type="checkbox" checked={trackableOnly} onChange={(e) => setTrackableOnly(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-brand-600" />
+            Camera-tracked
+          </label>
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-4 mb-6">
-        <button
-          onClick={() => setActiveCategory("all")}
-          className={cn(
-            "px-4 py-2 rounded-full text-sm font-semibold transition-colors",
-            activeCategory === "all" ? "bg-[#1e628c] text-white" : "bg-white text-slate-700 hover:bg-slate-100"
-          )}
-          style={{ backgroundColor: activeCategory === "all" ? customBlue : "" }}
-        >
-          All Exercises
-        </button>
-        <button
-          onClick={() => setActiveCategory("calisthenics")}
-          className={cn(
-            "px-4 py-2 rounded-full text-sm font-semibold transition-colors",
-            activeCategory === "calisthenics" ? "bg-[#1e628c] text-white" : "bg-white text-slate-700 hover:bg-slate-100"
-          )}
-          style={{ backgroundColor: activeCategory === "calisthenics" ? customBlue : "" }}
-        >
-          Calisthenics
-        </button>
-        <button
-          onClick={() => setActiveCategory("mobility")}
-          className={cn(
-            "px-4 py-2 rounded-full text-sm font-semibold transition-colors",
-            activeCategory === "mobility" ? "bg-[#1e628c] text-white" : "bg-white text-slate-700 hover:bg-slate-100"
-          )}
-          style={{ backgroundColor: activeCategory === "mobility" ? customBlue : "" }}
-        >
-          Mobility
-        </button>
-        <button
-          onClick={() => setActiveCategory("core")}
-          className={cn(
-            "px-4 py-2 rounded-full text-sm font-semibold transition-colors",
-            activeCategory === "core" ? "bg-[#1e628c] text-white" : "bg-white text-slate-700 hover:bg-slate-100"
-          )}
-          style={{ backgroundColor: activeCategory === "core" ? customBlue : "" }}
-        >
-          Core
-        </button>
-      </div>
+      <p className="-mt-2 text-sm text-slate-500" aria-live="polite">
+        {filtered.length} {filtered.length === 1 ? "exercise" : "exercises"}
+      </p>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredExercises.map((exercise) => (
-          <div key={exercise.id} className="card group cursor-pointer" onClick={() => showExerciseDetails(exercise)}>
-            <div className="relative h-48 w-full overflow-hidden rounded-t-lg">
-              <img
-                src={exercise.image}
-                alt={exercise.title}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div
-                className="absolute right-2 top-2 rounded-full px-2 py-1 text-xs font-bold text-white"
-                style={{
-                  backgroundColor: exercise.category === "calisthenics" ? customBlue : exercise.category === "mobility" ? "#10b981" : "#f97316",
-                }}
-              >
-                {exercise.category}
-              </div>
-
-              <button
-                onClick={(e) => handleSaveToggle(e, exercise)}
-                className="absolute right-2 bottom-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md transition-colors hover:bg-white"
-                title={isSaved(exercise.id) ? "Remove from saved" : isAuthenticated ? "Save exercise" : "Sign in to save"}
-              >
-                {isSaved(exercise.id) ? (
-                  <BookmarkCheck className="h-5 w-5 text-[#1e628c]" />
-                ) : (
-                  <BookmarkPlus className={`h-5 w-5 ${!isAuthenticated ? "text-slate-400" : ""}`} />
-                )}
-              </button>
-            </div>
-
-            <div className="p-4">
-              <h3 className="card-title text-lg">{exercise.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{exercise.description}</p>
-
-              <div className="mt-4 flex items-center">
-                <div className="mr-3 flex items-center gap-1">
-                  {[1, 2, 3].map((level) => (
-                    <span
-                      key={level}
-                      className={cn("h-2 w-2 rounded-full", level <= exercise.difficulty ? "bg-slate-500" : "bg-slate-200")}
-                      style={{ backgroundColor: level <= exercise.difficulty ? customBlue : "#e2e8f0" }}
-                    />
-                  ))}
-                </div>
-                <span className="text-xs text-slate-500">
-                  {exercise.difficulty === 1 ? "Beginner" : exercise.difficulty === 2 ? "Intermediate" : "Advanced"}
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {filteredExercises.length === 0 && (
-        <div className="py-8 text-center">
-          <p className="text-slate-600">
-            {searchQuery
-              ? `No exercises found matching "${searchQuery}" in ${
-                  activeCategory === "all" ? "any category" : `the ${activeCategory} category`
-                }.`
-              : `No exercises found in this category.`}
-          </p>
-          <button
-            onClick={() => {
-              setActiveCategory("all");
-              setSearchQuery("");
-            }}
-            className="mt-4 text-[#1e628c] hover:underline"
-          >
-            View all exercises
+      {filtered.length === 0 ? (
+        <div className="panel flex flex-col items-center gap-2 p-10 text-center">
+          <p className="font-medium">No exercises match those filters.</p>
+          <button type="button" className="btn-secondary mt-2" onClick={() => { setCategory("all"); setLevel(0); setTrackableOnly(false); updateQuery(""); }}>
+            Clear filters
           </button>
         </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {filtered.map((ex, i) => {
+            const tracker = TRACKERS[ex.title];
+            return (
+              <li key={ex.id} style={{ animation: `rise-in .4s ${Math.min(i, 12) * 0.03}s both` }}>
+                <article className="panel group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
+                  <button type="button" onClick={() => setSelected(ex)} className="relative block aspect-[4/3] overflow-hidden bg-slate-100 text-left" aria-label={`Open ${ex.title}`}>
+                    <img src={ex.image} alt="" loading="lazy" decoding="async" width="400" height="300" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <span className={cn("chip absolute left-3 top-3 capitalize", CATEGORY_TONE[ex.category])}>{ex.category}</span>
+                  </button>
+                  <div className="flex flex-1 flex-col gap-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="font-semibold leading-snug text-slate-900">{ex.title}</h2>
+                      <button
+                        type="button"
+                        onClick={(e) => toggleSave(e, ex)}
+                        aria-label={isSaved(ex.id) ? `Remove ${ex.title} from saved` : `Save ${ex.title}`}
+                        aria-pressed={isSaved(ex.id)}
+                        className="-mr-1 -mt-1 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-brand-700"
+                      >
+                        {isSaved(ex.id) ? <BookmarkCheck className="h-5 w-5 text-brand-600" /> : <BookmarkPlus className="h-5 w-5" />}
+                      </button>
+                    </div>
+                    <p className="line-clamp-2 text-sm text-slate-600">{ex.description}</p>
+                    <div className="mt-auto flex items-center justify-between pt-2">
+                      <Difficulty level={ex.difficulty} />
+                      {tracker && (
+                        <Link to={tracker.to} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
+                          {tracker.hold ? <Timer className="h-3.5 w-3.5" /> : <Activity className="h-3.5 w-3.5" />}
+                          {tracker.hold ? "HoldBot" : "RepBot"}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {selectedExercise && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeExerciseDetails}>
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-0" onClick={(e) => e.stopPropagation()}>
-            <div className="relative h-56 w-full">
-              <img src={selectedExercise.image} alt={selectedExercise.title} className="h-full w-full object-cover" />
-
-              <div
-                className="absolute left-4 top-4 rounded-full px-3 py-1 text-sm font-semibold text-white"
-                style={{
-                  backgroundColor:
-                    selectedExercise.category === "calisthenics" ? customBlue : selectedExercise.category === "mobility" ? "#10b981" : "#f97316",
-                }}
-              >
-                {selectedExercise.category}
-              </div>
-
-              <button className="absolute right-4 top-4 rounded-full bg-white/80 p-2 text-slate-800 hover:bg-white" onClick={closeExerciseDetails}>
+      {selected && (
+        <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4 animate-fade-in" onClick={() => setSelected(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exercise-title"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl animate-rise-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative aspect-[16/9] bg-slate-100">
+              <img src={selected.image} alt={selected.title} className="h-full w-full object-cover" />
+              <button type="button" onClick={() => setSelected(null)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-slate-700 shadow hover:bg-white" aria-label="Close" autoFocus>
                 <X className="h-5 w-5" />
               </button>
-
-              <button
-                onClick={(e) => handleSaveToggle(e, selectedExercise)}
-                className={`absolute right-4 bottom-4 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium shadow-md transition-colors hover:bg-slate-50`}
-              >
-                {isSaved(selectedExercise.id) ? (
-                  <>
-                    <BookmarkCheck className="h-4 w-4 text-[#1e628c]" />
-                    <span>Saved</span>
-                  </>
-                ) : (
-                  <>
-                    <BookmarkPlus className={`h-4 w-4 ${!isAuthenticated ? "text-slate-400" : ""}`} />
-                    <span>{isAuthenticated ? "Save" : "Sign in to save"}</span>
-                  </>
-                )}
-              </button>
-
-              <div className="absolute left-4 bottom-4 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium shadow-md">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3].map((level) => (
-                    <span
-                      key={level}
-                      className={cn("h-2 w-2 rounded-full", level <= selectedExercise.difficulty ? "bg-slate-500" : "bg-slate-200")}
-                      style={{ backgroundColor: level <= selectedExercise.difficulty ? customBlue : "#e2e8f0" }}
-                    />
-                  ))}
-                </div>
-                <span>{selectedExercise.difficulty === 1 ? "Beginner" : selectedExercise.difficulty === 2 ? "Intermediate" : "Advanced"}</span>
-              </div>
             </div>
-
             <div className="p-6">
-              <h2 className="text-2xl font-bold text-slate-900">{selectedExercise.title}</h2>
-              <p className="mt-2 text-slate-600">{selectedExercise.description}</p>
-
-              <div className="mt-6 grid grid-cols-2 gap-4">
-                <div className="rounded-lg bg-slate-50 p-4">
-                  <h3 className="text-sm font-semibold text-slate-900">Sets</h3>
-                  <p className="mt-1 text-lg font-medium text-[#1e628c]">{selectedExercise.sets}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className={cn("chip capitalize", CATEGORY_TONE[selected.category])}>{selected.category}</span>
+                <Difficulty level={selected.difficulty} />
+              </div>
+              <h2 id="exercise-title" className="mt-3 text-2xl font-semibold tracking-tight">{selected.title}</h2>
+              <p className="mt-2 text-slate-600">{selected.description}</p>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <p className="eyebrow">Sets</p>
+                  <p className="mt-0.5 text-lg font-semibold">{selected.sets}</p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-4">
-                  <h3 className="text-sm font-semibold text-slate-900">Reps/Duration</h3>
-                  <p className="mt-1 text-lg font-medium text-[#1e628c]">{selectedExercise.reps}</p>
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <p className="eyebrow">Reps / time</p>
+                  <p className="mt-0.5 text-lg font-semibold">{selected.reps}</p>
                 </div>
               </div>
-
-              <div className="mt-6">
-                <h3 className="text-lg font-semibold text-slate-900">Tips</h3>
-                <ul className="mt-3 space-y-2">
-                  {selectedExercise.tips.map((tip, index) => (
-                    <li key={index} className="flex items-start gap-2">
-                      <div className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#1e628c]"></div>
-                      <span className="text-slate-700">{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-8 border-t border-slate-200 pt-4">
-                <button className="w-full rounded-lg bg-[#1e628c] py-3 font-medium text-white transition-colors hover:bg-[#174e70]" onClick={closeExerciseDetails}>
-                  Close
+              <h3 className="mt-5 font-semibold">Coaching points</h3>
+              <ol className="mt-2 space-y-2">
+                {selected.tips.map((tip, i) => (
+                  <li key={tip} className="flex gap-3 text-sm text-slate-700">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-50 text-[11px] font-semibold text-brand-700">{i + 1}</span>
+                    {tip}
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {TRACKERS[selected.title] && (
+                  <Link to={TRACKERS[selected.title].to} className="btn-primary">
+                    {TRACKERS[selected.title].hold ? <Timer className="h-4 w-4" /> : <Activity className="h-4 w-4" />}
+                    {TRACKERS[selected.title].label}
+                  </Link>
+                )}
+                <button type="button" onClick={(e) => toggleSave(e, selected)} className="btn-secondary">
+                  {isSaved(selected.id) ? <BookmarkCheck className="h-4 w-4" /> : <BookmarkPlus className="h-4 w-4" />}
+                  {isSaved(selected.id) ? "Saved" : "Save to dashboard"}
                 </button>
               </div>
             </div>

@@ -41,6 +41,7 @@ describe('user data', () => {
       chatHistory: [],
       rapidTreeProgress: {},
       trackerExercises: [],
+      mobilityScans: [],
     });
   });
 
@@ -51,6 +52,7 @@ describe('user data', () => {
       chatHistory: [{ role: 'user', content: 'hi' }],
       rapidTreeProgress: { level: 3 },
       trackerExercises: [{ name: 'Lunge' }],
+      mobilityScans: [{ overall: 72, tests: { deepSquat: { value: 118, score: 80 } } }],
     };
     for (const [dataType, data] of Object.entries(payloads)) {
       const res = await save(a.token, { dataType, data });
