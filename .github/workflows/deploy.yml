@@ -1,0 +1,37 @@
+name: Deploy
+
+# Ships main to rapidroutines.org once CI has passed on it.
+# Render builds the commit named here; RENDER_DEPLOY_HOOK is the service's deploy hook URL.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://rapidroutines.org
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::error::Add the RENDER_DEPLOY_HOOK repository secret (Render > RapidRoutines AI > Settings > Deploy Hook)."
+            exit 1
+          fi
+          curl -fsS -o /dev/null -X POST "${RENDER_DEPLOY_HOOK}&ref=${SHA}"
+          echo "Render is deploying ${SHA}"
