@@ -78,7 +78,9 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit togethe
 
 ## Deployment
 
-Render deploys `render.yaml` from `main`: build with `npm run build`, start with `npm start`, health check `GET /api`. Set `MONGO_URI`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASS` in Render; it generates `JWT_SECRET`.
+rapidroutines.org runs on Render: build with `npm run build`, start with `npm start`, health check `GET /api`. Set `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY` and `RESEND_API_KEY` in Render, plus `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASS` for the contact form. `render.yaml` describes the same service for a fresh setup.
+
+Every push to `main` deploys itself once CI passes: [deploy.yml](.github/workflows/deploy.yml) calls the service's Render deploy hook, kept in the `RENDER_DEPLOY_HOOK` repository secret. Run the Deploy workflow by hand to redeploy without a push.
 
 ## Security
 
