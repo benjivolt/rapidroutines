@@ -139,7 +139,7 @@ const RepBotPage = () => {
             <PageHeader
                 eyebrow="Train · RepBot"
                 title="RepBot"
-                description="Counts your reps from the camera, checks your form on every one, and scores the set. 30 exercises, all analysed on your device."
+                description="Counts reps and scores form on 30 exercises, all on your device."
                 actions={
                     <>
                         {voiceSupported() && (

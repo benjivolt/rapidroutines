@@ -51,7 +51,7 @@ export const ExerciseLog = ({ maxItems = 6 }) => {
             ) : sorted.length === 0 ? (
                 <div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-slate-50 px-6 py-10 text-center">
                     <p className="font-medium text-slate-800">No sessions yet</p>
-                    <p className="mt-1 max-w-xs text-sm text-slate-500">Finish a set in RepBot or a hold in HoldBot and it will show up here with its form score.</p>
+                    <p className="mt-1 max-w-xs text-sm text-slate-500">Finish a RepBot set or HoldBot hold to see it here.</p>
                     <Link to="/repbot" className="btn-primary mt-4">
                         <Activity className="h-4 w-4" /> Start a set
                     </Link>

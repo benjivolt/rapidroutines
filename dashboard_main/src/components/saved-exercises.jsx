@@ -65,7 +65,7 @@ export const SavedExercises = ({ maxItems = 4 }) => {
             <div className="rounded-xl bg-white p-6">
                 <h2 className="mb-4 font-semibold">Saved Exercises</h2>
                 <div className="flex flex-col items-center justify-center rounded-lg bg-slate-50 p-6 text-center">
-                    <p className="text-slate-600">You haven&apos;t saved any exercises yet.</p>
+                    <p className="text-slate-600">No saved exercises yet.</p>
                     <Link to="/library" className="mt-3 text-sm font-medium text-brand-700 hover:underline">
                         Explore exercise library
                     </Link>

@@ -8,6 +8,7 @@ import { ExerciseProvider } from '@/contexts/exercise-context'
 import { ChatbotProvider } from '@/contexts/chatbot-context'
 import { SavedExercisesProvider } from '@/contexts/saved-exercises-context'
 import { RapidTreeProvider } from '@/contexts/rapidtree-context'
+import { TrackerProvider } from '@/contexts/tracker-context'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -17,7 +18,9 @@ createRoot(document.getElementById('root')).render(
           <ExerciseProvider>
             <ChatbotProvider>
               <RapidTreeProvider>
-                <App />
+                <TrackerProvider>
+                  <App />
+                </TrackerProvider>
               </RapidTreeProvider>
             </ChatbotProvider>
           </ExerciseProvider>

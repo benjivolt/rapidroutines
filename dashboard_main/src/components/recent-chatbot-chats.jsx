@@ -68,7 +68,7 @@ export const RecentChatbotChats = ({ maxItems = 2 }) => {
             <div className="h-full bg-white p-5">
                 <h2 className="mb-4 font-semibold">Recent Chatbot Chats</h2>
                 <div className="flex flex-col items-center justify-center rounded-lg bg-slate-50 p-6 text-center">
-                    <p className="text-slate-600">You haven&apos;t had any chats with the AI assistant yet.</p>
+                    <p className="text-slate-600">No chats yet.</p>
                     <Link to="/chatbot" className="mt-3 text-sm font-medium text-brand-700 hover:underline">
                         Start a new conversation
                     </Link>

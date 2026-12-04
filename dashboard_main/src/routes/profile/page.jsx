@@ -185,7 +185,7 @@ const ProfilePage = () => {
                 <div className="flex flex-col items-center justify-center rounded-lg bg-slate-50 p-10 text-center">
                     <User className="mb-3 h-16 w-16 text-slate-400" />
                     <h2 className="mb-2 text-xl font-semibold text-slate-800">Sign in to view your profile</h2>
-                    <p className="mb-6 text-slate-600">Create an account or sign in to access all features</p>
+                    <p className="mb-6 text-slate-600">Sign in to manage your data.</p>
                     <div className="flex gap-4">
                         <Link 
                             to="/login" 
@@ -404,21 +404,21 @@ const ProfilePage = () => {
                                 <div className="rounded-lg border border-slate-200 p-5">
                                     <h3 className="mb-1 font-medium text-slate-900">Saved Exercises</h3>
                                     <p className="mb-4 text-sm text-slate-500">
-                                        Manage your saved exercise library ({savedExercisesCount} {savedExercisesCount === 1 ? 'exercise' : 'exercises'})
+                                        {savedExercisesCount} saved
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <Link
                                             to="/library"
                                             className="rounded-lg bg-[#1e628c] px-3 py-2 text-sm font-medium text-white hover:bg-[#17516f]"
                                         >
-                                            View Exercise Library
+                                            Open library
                                         </Link>
                                         <button 
                                             className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                             onClick={clearSavedExercises}
                                             disabled={savedExercisesCount === 0}
                                         >
-                                            Clear All Saved Exercises
+                                            Clear saved
                                         </button>
                                     </div>
                                 </div>
@@ -426,21 +426,21 @@ const ProfilePage = () => {
                                 <div className="rounded-lg border border-slate-200 p-5">
                                     <h3 className="mb-1 font-medium text-slate-900">Chatbot History</h3>
                                     <p className="mb-4 text-sm text-slate-500">
-                                        Manage your saved chat conversations ({chatHistoryCount} {chatHistoryCount === 1 ? 'conversation' : 'conversations'})
+                                        {chatHistoryCount} {chatHistoryCount === 1 ? 'conversation' : 'conversations'}
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <Link
                                             to="/chatbot"
                                             className="rounded-lg bg-[#1e628c] px-3 py-2 text-sm font-medium text-white hover:bg-[#17516f]"
                                         >
-                                            View Chatbot History
+                                            Open chats
                                         </Link>
                                         <button 
                                             className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                             onClick={clearChatbotHistory}
                                             disabled={chatHistoryCount === 0}
                                         >
-                                            Clear All Chat History
+                                            Clear chats
                                         </button>
                                     </div>
                                 </div>
@@ -448,14 +448,14 @@ const ProfilePage = () => {
                                 <div className="rounded-lg border border-slate-200 p-5">
                                     <h3 className="mb-1 font-medium text-slate-900">RepBot History</h3>
                                     <p className="mb-4 text-sm text-slate-500">
-                                        Manage your exercise tracking history ({exercisesCount} {exercisesCount === 1 ? 'record' : 'records'})
+                                        {exercisesCount} camera {exercisesCount === 1 ? 'session' : 'sessions'}
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <Link
                                             to="/"
                                             className="rounded-lg bg-[#1e628c] px-3 py-2 text-sm font-medium text-white hover:bg-[#17516f]"
                                         >
-                                            View RepBot History
+                                            Open dashboard
                                         </Link>
                                         <button 
                                             className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"

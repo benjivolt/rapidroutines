@@ -10,8 +10,11 @@ Live at **[rapidroutines.org](https://rapidroutines.org)** · [Dashboard](https:
 | **Form Replay** | The report after each RepBot set: score, tempo (lowering/lifting), range of motion and its consistency, left/right symmetry, fatigue across the set, a rep-by-rep chart, the movement signal over time, and the faults to fix. |
 | **HoldBot** | A judge for skill holds: plank, side plank, hollow body, L-sit, wall sit, dead hang, handstand, front lever and planche. The clock only runs while every form check passes. It recognises progressions (tuck, advanced tuck, full) and can unlock the matching RapidTree skill. |
 | **Mobility Scan** | Six guided range-of-motion tests (overhead reach, straight-leg raise, forward fold, deep squat, side bend, ankle dorsiflexion). Produces a mobility profile, flags left/right imbalances, compares against your last scan and links the stretches that would help. |
-| **ChatBot** | Training Q&A and routine building with Gemini and a fitness knowledge base. |
-| **Library, RapidTree, Exercise Tracker** | How-tos for every move, a calisthenics skill tree, and a workout log. |
+| **ChatBot** | A training coach (Gemini plus a fitness knowledge base) with Ask, Plan, Form and Nutrition modes, saved chats, and optional answers tailored to your own training log. |
+| **Dashboard** | Streak, weekly volume by source, a consistency heatmap, training split, form-score trend, top exercises, mobility radar and skill progress. |
+| **Exercise Tracker** | Log whole workouts with templates, sets, reps, load, RPE and notes. Detects PRs, charts progress per exercise and weekly volume by area, exports CSV. |
+| **Library** | 25 illustrated guides plus all 45 camera-tracked moves with muscles, setup and cues. Pick moves to build a workout and send it to the tracker. |
+| **RapidTree** | 90 calisthenics skills in six paths. Each has a goal to hit, and many can be checked with RepBot, HoldBot or Mobility Scan. |
 
 Everything works without an account. Sign in to save sessions, streaks, personal bests, mobility history and skill progress.
 
@@ -67,7 +70,7 @@ dashboard_main/src/     dashboard (React 18, Vite, Tailwind)
   routes/repbot|holdbot|mobility/   the camera tools
 dashboard_main/backend/ Express API and site server, tests in test/
 *.html css/ js/ images/ marketing pages (static export of the original WordPress site)
-chatbot/ exercise-tracker/  standalone pages embedded by the dashboard
+chatbot/ exercise-tracker/  legacy standalone pages (the dashboard has native versions)
 docs/                   architecture, how to add an exercise, benchmarks, comparison
 ```
 

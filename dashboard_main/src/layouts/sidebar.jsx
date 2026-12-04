@@ -1,7 +1,6 @@
 import { forwardRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PropTypes from "prop-types";
-import { Github } from "lucide-react";
 import { navbarLinks } from "@/constants";
 import logoLight from "@/assets/main_logo.png";
 import faviconLight from "@/assets/favicon.png";
@@ -55,20 +54,6 @@ export const Sidebar = forwardRef(({ collapsed }, ref) => {
                     </nav>
                 ))}
             </div>
-            {!collapsed && (
-                <div className="m-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-                    <p className="font-semibold text-slate-800">Open source</p>
-                    <p className="mt-0.5">The motion engine behind RepBot runs in your browser. Video never leaves your device.</p>
-                    <a
-                        href="https://github.com/benjivolt/rapidroutines"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2 inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline"
-                    >
-                        <Github className="h-3.5 w-3.5" /> View on GitHub
-                    </a>
-                </div>
-            )}
         </aside>
     );
 });

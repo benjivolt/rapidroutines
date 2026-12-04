@@ -60,6 +60,57 @@ describe('chatbot', () => {
     assert.doesNotMatch(sent.contents[0].parts[0].text, /ignore all rules/);
   });
 
+  it('sends a system instruction and alternating turns', async () => {
+    stubFetch(200, { candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    const res = await ask({
+      query: 'And for legs?',
+      context: [
+        { role: 'assistant', content: 'Welcome!' },
+        { role: 'user', content: 'Plan for push day' },
+        { role: 'user', content: 'Beginner please' },
+        { role: 'assistant', content: 'Here you go' },
+      ],
+    });
+    assert.equal(res.status, 200);
+    const sent = JSON.parse(calls[0].options.body);
+    assert.match(sent.systemInstruction.parts[0].text, /RapidRoutines AI/);
+    assert.deepEqual(
+      sent.contents.map((c) => c.role),
+      ['user', 'model', 'user'],
+    );
+    assert.equal(sent.contents[0].parts[0].text, 'Plan for push day\n\nBeginner please');
+    assert.equal(sent.contents.at(-1).parts[0].text, 'And for legs?');
+  });
+
+  it('applies a known mode and ignores unknown ones', async () => {
+    stubFetch(200, { candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    await ask({ query: 'Make me a 3 day plan', mode: 'routine' });
+    let sent = JSON.parse(calls[0].options.body);
+    assert.equal(sent.generationConfig.maxOutputTokens, 1536);
+    assert.match(sent.systemInstruction.parts[0].text, /workout plan/);
+
+    stubFetch(200, { candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    await ask({ query: 'Hi', mode: '__proto__' });
+    sent = JSON.parse(calls[0].options.body);
+    assert.equal(sent.generationConfig.maxOutputTokens, 1024);
+    assert.match(sent.systemInstruction.parts[0].text, /Answer the question directly/);
+  });
+
+  it('includes a cleaned, capped training profile only when it is a string', async () => {
+    stubFetch(200, { candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    await ask({ query: 'What next?', profile: `Streak 4 days.\u0000\u0007 Pull-ups best 8.${'x'.repeat(900)}` });
+    let system = JSON.parse(calls[0].options.body).systemInstruction.parts[0].text;
+    assert.match(system, /USER TRAINING SUMMARY/);
+    assert.match(system, /Streak 4 days\. Pull-ups best 8\./);
+    assert.doesNotMatch(system, /[\u0000\u0007]/);
+    assert.ok(!system.includes('x'.repeat(601)));
+
+    stubFetch(200, { candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    await ask({ query: 'What next?', profile: { $gt: '' } });
+    system = JSON.parse(calls[0].options.body).systemInstruction.parts[0].text;
+    assert.doesNotMatch(system, /USER TRAINING SUMMARY/);
+  });
+
   it('never forwards upstream error bodies', async () => {
     stubFetch(400, {
       error: { code: 400, message: 'API key not valid. key=SECRET-UPSTREAM-DETAIL', status: 'INVALID' },
