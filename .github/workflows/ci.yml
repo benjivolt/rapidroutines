@@ -18,6 +18,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      - name: Motion engine tests and benchmark
+        working-directory: packages/motion
+        run: |
+          npm test
+          TRIALS=10 npm run bench -- --check
+          TRIALS=24 npm run stress -- --check
       - name: Backend tests
         working-directory: dashboard_main/backend
         run: |

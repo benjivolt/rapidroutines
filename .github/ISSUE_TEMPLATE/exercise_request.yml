@@ -1,0 +1,23 @@
+name: New exercise, hold or mobility test
+description: Suggest a movement for RepBot, HoldBot or Mobility Scan.
+labels: [enhancement, motion-engine]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Movement
+      placeholder: Archer push-up
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: What counts as a good rep or hold?
+      description: Start position, end position, and the most common form mistakes.
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Best camera angle
+      placeholder: Side-on, floor level

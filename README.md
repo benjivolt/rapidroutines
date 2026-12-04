@@ -1,78 +1,98 @@
-# RapidRoutines
+# RapidRoutines AI
 
-RapidRoutines is a free calisthenics platform at https://rapidroutines.org. It has an exercise library, RapidTree (a skill tree for tracking progressions such as the front lever and planche), an AI chatbot that answers training questions using Gemini and a knowledge base stored in MongoDB, RepBot, which counts reps from your webcam, and an exercise tracker. RepBot runs MediaPipe Pose in the browser and sends the pose landmarks to the server, which does the rep counting. Accounts save your exercises, chat history, RapidTree progress and workout log.
+**A free, open-source camera coach that runs in your browser.** Point your webcam at yourself and RapidRoutines counts your reps, times your skill holds and measures your mobility. After every set the coach shows the rep where your form broke, sets your next target and compares it with last time. Pose tracking runs on your device, so your video is never uploaded.
 
-## Architecture
+Live at **[rapidroutines.org](https://rapidroutines.org)** · [Dashboard](https://rapidroutines.org/dashboard/) · [Motion engine](packages/motion) · [Benchmarks](docs/benchmarks/motion-engine.md) · MIT licensed
 
-One Express server, hosted on Render, serves everything:
+| Tool | What it does |
+| --- | --- |
+| **RepBot** | Counts reps on **30 exercises** (push, pull, legs, core, cardio). Each exercise has its own joint-angle algorithm, start-position check, rep requirements and form checks. Handles left and right sides separately and scores every rep for depth, form, tempo and speed. |
+| **HoldBot** | A judge for skill holds: plank, side plank, hollow body, L-sit, wall sit, dead hang, handstand, front lever and planche. The clock only runs while every form check passes, and it records each break, its cause and how steady you were. |
+| **Mobility Scan** | Six guided range-of-motion tests (overhead reach, straight-leg raise, forward fold, deep squat, side bend, ankle dorsiflexion). Produces a mobility profile, flags left/right gaps and compares against your last scan. |
+| **The coach** | Built into all three camera tools. Live cues follow motor-learning research (one fault at a time, only once it repeats, fading as you fix it). After each set it finds the rep where form broke, tells fatigue apart from a habit, measures speed loss, sets the next target and one focus, and compares with your last session. You can ask about the set; only its numbers go to the model. |
+| **Form Replay** | The rep-by-rep report under each RepBot debrief: score, tempo, range, speed loss, consistency, left/right symmetry and the movement signal over time. |
+| **Dashboard** | Coach notes on what changed across sessions, your next set, streak, weekly volume, a consistency heatmap, training split, form-score trend, top exercises and a mobility radar. |
+| **Library** | 67 exercises, each with an animated diagram, setup, cues, a starting dose and the muscles it trains. 49 can be checked by camera in RepBot or HoldBot. |
 
-- the marketing pages at the site root (a static export of the old WordPress/Elementor site)
-- the dashboard, a React single-page app, under `/dashboard`
-- the API under `/api`
+Everything works without an account: results and the coach's comparisons stay in your browser. Sign in to keep them across devices.
 
-Data lives in MongoDB Atlas. Account email (welcome, password reset and reset confirmation messages) goes out through Resend. The contact form on `contact-us.html` posts to `/api/contact`, which sends the message through Zoho SMTP.
+## Why it is different
 
-The chatbot, RepBot and exercise tracker are standalone pages in `chatbot/`, `repbot/` and `exercise-tracker/`. The dashboard shows them in iframes and talks to them with `postMessage`, restricted to the site's own origin.
+Most camera rep counters are paid mobile apps that cover push-ups, squats and sit-ups. Open-source counters tend to be Python scripts or small libraries with a handful of exercises. RapidRoutines combines:
+
+- **Breadth:** 30 counted exercises, 9 judged holds and 6 mobility tests in one place.
+- **Form, not just counts:** each rep is scored, faults are named, and the coach finds the rep where the set broke down.
+- **Robust tracking:** a landmark stabilizer rejects misread joints, bridges short dropouts and keeps bone lengths steady. See [the stress benchmark](docs/benchmarks/motion-stress.md).
+- **Privacy:** the browser runs MediaPipe Pose and the motion engine locally. No frames are sent anywhere.
+- **Openness:** the motion engine is a dependency-free JavaScript package with tests and a reproducible benchmark.
+
+See [docs/COMPARISON.md](docs/COMPARISON.md) for the landscape we looked at.
+
+## How accurate is it?
+
+The motion engine is tested against a synthetic skeleton with known ground truth: noise, 2D-only input, 16:9 frames, occlusion, varied tempo and frame rate. On the current [benchmark](docs/benchmarks/motion-engine.md) every exercise counts exactly across 40 randomized trials each, with no false reps during 20 seconds of idle movement, at about 7 µs per frame.
+
+Real webcams are harder than synthetic data. Camera angle, lighting, baggy clothes and partial framing all reduce accuracy. Every exercise shows its recommended camera setup, and the engine refuses to count when key joints are not visible rather than guess. If you find a movement it gets wrong, please [open an issue](https://github.com/benjivolt/rapidroutines/issues/new/choose) with the exercise and camera angle.
+
+## Quick start
+
+You need Node 20.19 or later.
+
+```bash
+npm --prefix dashboard_main ci
+npm --prefix dashboard_main/backend ci
+npm --prefix dashboard_main run build
+npm run dev          # API + site on http://localhost:5000 with an in-memory database
+```
+
+`npm run dev` needs no `.env`: it starts an in-memory MongoDB and a throwaway signing key, and data resets when it stops. For the dashboard with hot reload, run `npm run dev:ui` in a second terminal and open http://localhost:5173/dashboard/ (it proxies `/api` to port 5000).
+
+To run against a real database, copy `dashboard_main/backend/.env.example` to `.env` in the repository root, fill it in, and run `npm start`. The coach's "ask about this set" needs `GEMINI_API_KEY`; account email needs `RESEND_API_KEY`; the contact form needs `ZOHO_SMTP_*`.
+
+## Tests and checks
+
+```bash
+npm test             # motion engine (270+ tests) and API tests (in-memory MongoDB, no keys needed)
+npm run lint         # dashboard ESLint
+npm run bench        # regenerate docs/benchmarks/motion-engine.md
+```
+
+CI runs all of these on every pull request.
 
 ## Project layout
 
 ```
-*.html                  marketing pages (index, about, faq, contact-us, testimonials)
-css/ js/ fonts/         WordPress and Elementor assets, plus js/contact-form.js and css/custom.css
-images/ media/          site images and video
-chatbot/                chatbot page
-repbot/                 RepBot page (MediaPipe Pose from jsDelivr, pinned with integrity hashes)
-exercise-tracker/       exercise tracker page
-dashboard_main/src/     dashboard source (React, Vite, Tailwind)
-dashboard_main/backend/ Express API and site server, with tests in test/
-dashboard/              committed dashboard build, used when dashboard_main/dist is missing
-render.yaml             Render service definition
+packages/motion/        motion engine: PoseStabilizer, Pose features, RepCounter, HoldJudge,
+                        MobilityTracker, the coach (live cues, debriefs, trends), 30 exercise
+                        definitions, synthetic skeleton, tests and benchmarks (MIT, no deps)
+dashboard_main/src/     dashboard (React 18, Vite, Tailwind)
+  features/motion/        camera/video/demo session, MediaPipe loader, skeleton drawing, voice
+  features/coach/         coach panel, "ask about this set" client, history helpers
+  routes/repbot|holdbot|mobility/   the camera tools
+dashboard_main/backend/ Express API and site server, tests in test/
+*.html css/ js/ images/ marketing pages (static export of the original WordPress site)
+docs/                   architecture, how to add an exercise, benchmarks, comparison
 ```
 
-## Local development
-
-You need Node 20.19 or later (Vite 7 does not run on older Node 20 releases).
-
-```
-npm run build
-```
-
-This installs the dashboard's dependencies, builds it into `dashboard_main/dist`, and installs the backend's production dependencies.
-
-The server reads its settings from environment variables. Copy `dashboard_main/backend/.env.example` to `.env` in the repository root, since `npm start` runs from there and dotenv reads `.env` from the working directory. Then fill in the values. The server will not start without `MONGO_URI`, `JWT_SECRET` and `RESEND_API_KEY`. The chatbot also needs `GEMINI_API_KEY`, and the contact form needs the `ZOHO_SMTP_*` values. `.env` is listed in `.gitignore`.
-
-```
-npm start
-```
-
-The site is then at http://localhost:5000 (or the `PORT` you set).
-
-To refresh the committed `dashboard/` folder after changing the dashboard, run `npm run build:dashboard`. Lint the dashboard with `npm --prefix dashboard_main run lint`.
-
-## Tests
-
-```
-npm --prefix dashboard_main/backend ci
-npm test
-```
-
-The tests use Node's built-in test runner, supertest and an in-memory MongoDB, so they do not need a database or API keys. `npm run build` skips the backend's dev dependencies, which is why the tests need their own install first.
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together and [docs/ADDING_AN_EXERCISE.md](docs/ADDING_AN_EXERCISE.md) to add a movement.
 
 ## Deployment
 
-Render deploys from `render.yaml` at the repository root. The build command is `npm run build`, the start command is `npm start`, and the health check is `GET /api`. Render generates `JWT_SECRET`. Set `MONGO_URI`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASS` in the Render dashboard.
+Render deploys `render.yaml` from `main`: build with `npm run build`, start with `npm start`, health check `GET /api`. Set `MONGO_URI`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `ZOHO_SMTP_USER` and `ZOHO_SMTP_PASS` in Render; it generates `JWT_SECRET`.
 
 ## Security
 
-- Sign-in uses JWTs that expire after 7 days. Each user has a token version stored on the server, and signing out, resetting the password or changing the email address increments it, so older tokens stop working. Passwords are hashed with bcrypt.
-- All routes have a coarse per-IP cap of 3,000 requests per minute. Sign-in, sign-up, password reset, contact, chatbot, RepBot and saved-data requests are rate limited per IP address.
-- Helmet sets a Content Security Policy and the usual security headers. Pages can only be framed by the site itself, and a Permissions-Policy allows the camera only on the site's own pages.
-- Request bodies are capped at 300 KB, and each user's saved data at 256 KB. The server checks the length and format of names, emails, passwords, chat messages and contact form fields.
-- The server returns 404 for dotfiles and for private paths such as `dashboard_main/`, `node_modules/`, `package.json` and this README.
-- Password reset links are built from the `FRONTEND_URL` setting, never from the request's Host header. Reset tokens are stored hashed and expire.
-- Changing the account email or deleting the account requires the current password.
-- The chatbot shows the model's replies as plain text by building DOM nodes, so HTML in a reply is never rendered.
+- JWT sessions expire after 7 days, and a per-user token version revokes old tokens on sign-out, password reset or email change. Passwords are hashed with bcrypt and must be 8–128 characters with upper and lower case, a number and a symbol.
+- Rate limits apply per IP overall and on sign-in, sign-up, password reset, contact, coach and saved-data routes.
+- Helmet sets a strict Content Security Policy (MediaPipe's WASM and models are the only third-party connections the camera tools make). Camera access is allowed only on the site's own pages.
+- Request bodies are capped at 300 KB and saved data at 256 KB per type. Private paths and dotfiles return 404.
 
-## Contributors
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
-Built by [Ben G](https://github.com/benjivolt) and the RapidRoutines team, with contributions from Jaip1019.
+## Contributing
+
+Contributions are welcome, especially new exercises, better form checks and real-world accuracy reports. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE). Built by [Ben G](https://github.com/benjivolt) and the RapidRoutines team, with contributions from Jaip1019.

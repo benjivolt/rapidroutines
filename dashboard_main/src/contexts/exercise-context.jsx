@@ -1,152 +1,98 @@
-import { createContext, useState, useContext, useEffect } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { useAuth } from "./auth-context";
 import axios from "axios";
+import { MAX_LOG_ENTRIES } from "@/features/workouts/log";
+import { getUserData } from "@/features/user-data";
+import { useAuth } from "./auth-context";
 
 const ExerciseContext = createContext({});
+const LOCAL_KEY = "rr:exercise-log";
 
+const readLocal = () => {
+    try {
+        const v = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+        return Array.isArray(v) ? v : [];
+    } catch {
+        return [];
+    }
+};
+
+/**
+ * The training log every camera tool writes to. Saved to the account when signed in; otherwise
+ * kept in this browser so the dashboard and the coach's comparisons work without an account.
+ */
 export const ExerciseProvider = ({ children }) => {
-  const [exercises, setExercises] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const { isAuthenticated } = useAuth();
+    const [exercises, setExercises] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const { isAuthenticated } = useAuth();
+    const listRef = useRef(exercises);
+    listRef.current = exercises;
 
-  useEffect(() => {
-    const fetchExercises = async () => {
-      if (!isAuthenticated) {
-        setExercises([]);
-        setIsLoading(false);
-        return;
-      }
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            setIsLoading(true);
+            if (!isAuthenticated) {
+                setExercises(readLocal());
+                setIsLoading(false);
+                return;
+            }
+            try {
+                const data = await getUserData();
+                if (!cancelled) setExercises(Array.isArray(data.exerciseLog) ? data.exerciseLog : []);
+            } catch {
+                if (!cancelled) setExercises([]);
+            } finally {
+                if (!cancelled) setIsLoading(false);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [isAuthenticated]);
 
-      try {
-        setIsLoading(true);
-        const response = await axios.get("/api/user-data/get-data");
-        setExercises(response.data.exerciseLog || []);
-      } catch (error) {
-        console.error("Error fetching exercise log:", error);
-        setExercises([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchExercises();
-  }, [isAuthenticated]);
-
-  const addExercise = async (exerciseData) => {
-    const newExercise = {
-      id: Date.now().toString(),
-      timestamp: new Date().toISOString(),
-      ...exerciseData
-    };
-    
-    if (isAuthenticated) {
-      try {
-        const updatedExercises = [...exercises, newExercise];
-        
-        await axios.post("/api/user-data/save-data", {
-          dataType: "exerciseLog",
-          data: updatedExercises
-        });
-
-        setExercises(updatedExercises);
-        return true;
-      } catch (error) {
-        console.error("Error saving exercise:", error);
-        return false;
-      }
-    }
-    return false;
-  };
-
-  const deleteExercise = async (exerciseId) => {
-    if (!isAuthenticated) return false;
-
-    try {
-      const updatedExercises = exercises.filter(ex => ex.id !== exerciseId);
-      
-      await axios.post("/api/user-data/save-data", {
-        dataType: "exerciseLog",
-        data: updatedExercises
-      });
-
-      setExercises(updatedExercises);
-      return true;
-    } catch (error) {
-      console.error("Error deleting exercise:", error);
-      return false;
-    }
-  };
-
-  const deleteExercisesByIds = async (exerciseIds) => {
-    if (!isAuthenticated || !exerciseIds || exerciseIds.length === 0) return false;
-
-    try {
-      const updatedExercises = exercises.filter(ex => !exerciseIds.includes(ex.id));
-      
-      await axios.post("/api/user-data/save-data", {
-        dataType: "exerciseLog",
-        data: updatedExercises
-      });
-
-      setExercises(updatedExercises);
-      return true;
-    } catch (error) {
-      console.error("Error deleting exercises:", error);
-      return false;
-    }
-  };
-
-  const deleteAllExercises = async () => {
-    if (!isAuthenticated) return false;
-
-    try {
-      await axios.post("/api/user-data/save-data", {
-        dataType: "exerciseLog",
-        data: []
-      });
-
-      setExercises([]);
-      return true;
-    } catch (error) {
-      console.error("Error deleting all exercises:", error);
-      return false;
-    }
-  };
-
-  const getExercises = (count = null) => {
-    const sortedExercises = [...exercises].sort((a, b) => 
-      new Date(b.timestamp) - new Date(a.timestamp)
+    const persist = useCallback(
+        async (next) => {
+            listRef.current = next;
+            setExercises(next);
+            if (!isAuthenticated) {
+                try {
+                    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+            try {
+                await axios.post("/api/user-data/save-data", { dataType: "exerciseLog", data: next });
+                return true;
+            } catch {
+                return false;
+            }
+        },
+        [isAuthenticated],
     );
-    
-    return count ? sortedExercises.slice(0, count) : sortedExercises;
-  };
 
-  const value = {
-    exercises,
-    addExercise,
-    getExercises,
-    deleteExercise,
-    deleteExercisesByIds,
-    deleteAllExercises,
-    isLoading
-  };
+    const addExercise = useCallback(
+        (entry) =>
+            persist(
+                [
+                    ...listRef.current,
+                    { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, timestamp: new Date().toISOString(), ...entry },
+                ].slice(-MAX_LOG_ENTRIES),
+            ),
+        [persist],
+    );
 
-  return <ExerciseContext.Provider value={value}>{children}</ExerciseContext.Provider>;
+    const deleteAllExercises = useCallback(() => persist([]), [persist]);
+
+    const value = useMemo(
+        () => ({ exercises, addExercise, deleteAllExercises, isLoading, local: !isAuthenticated }),
+        [exercises, addExercise, deleteAllExercises, isLoading, isAuthenticated],
+    );
+    return <ExerciseContext.Provider value={value}>{children}</ExerciseContext.Provider>;
 };
 
-ExerciseProvider.propTypes = {
-  children: PropTypes.node.isRequired,
-};
+ExerciseProvider.propTypes = { children: PropTypes.node.isRequired };
 
-export const useExercises = () => {
-  const context = useContext(ExerciseContext);
-  
-  if (context === undefined) {
-    throw new Error("useExercises must be used within an ExerciseProvider");
-  }
-  
-  return context;
-};
-
-export default ExerciseContext;
+export const useExercises = () => useContext(ExerciseContext);

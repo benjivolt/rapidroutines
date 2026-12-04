@@ -111,22 +111,22 @@ const WELCOME_EMAIL_TEMPLATE = `
     <table style="width: 100%; border-collapse: separate; border-spacing: 10px; margin: 20px 0;">
       <tr>
         <td style="width: 50%; padding: 15px; background-color: #f3f4f6; border-radius: 8px; text-align: center; vertical-align: top;">
-          <p style="margin: 0; font-weight: 600; color: #1e628c;">AI Chatbot</p>
-          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">Get personalized fitness advice</p>
+          <p style="margin: 0; font-weight: 600; color: #1e628c;">RepBot</p>
+          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">Counts reps and shows the rep where your form broke</p>
         </td>
         <td style="width: 50%; padding: 15px; background-color: #f3f4f6; border-radius: 8px; text-align: center; vertical-align: top;">
-          <p style="margin: 0; font-weight: 600; color: #1e628c;">Progress Tracking</p>
-          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">Monitor your improvements</p>
+          <p style="margin: 0; font-weight: 600; color: #1e628c;">HoldBot</p>
+          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">Times holds only while your form holds</p>
         </td>
       </tr>
       <tr>
         <td style="width: 50%; padding: 15px; background-color: #f3f4f6; border-radius: 8px; text-align: center; vertical-align: top;">
-          <p style="margin: 0; font-weight: 600; color: #1e628c;">Exercise Library</p>
-          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">Browse workout guides</p>
+          <p style="margin: 0; font-weight: 600; color: #1e628c;">Mobility Scan</p>
+          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">Measures range of motion, left against right</p>
         </td>
         <td style="width: 50%; padding: 15px; background-color: #f3f4f6; border-radius: 8px; text-align: center; vertical-align: top;">
-          <p style="margin: 0; font-weight: 600; color: #1e628c;">RepBot</p>
-          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">AI-powered rep counting</p>
+          <p style="margin: 0; font-weight: 600; color: #1e628c;">Coach debriefs</p>
+          <p style="margin: 5px 0 0; font-size: 14px; color: #6b7280;">A next-set target from what the camera saw</p>
         </td>
       </tr>
     </table>

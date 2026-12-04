@@ -1,17 +1,14 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/auth-context";
-import { useChatbot } from "@/contexts/chatbot-context";
 import { useExercises } from "@/contexts/exercise-context";
 import { useSavedExercises } from "@/contexts/saved-exercises-context";
-import { Footer } from "@/layouts/footer";
 import { User, Mail, Clock, LogOut, Save, CheckCircle, AlertCircle } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { cn } from "@/utils/cn";
 
 const ProfilePage = () => {
     const { user, logout, isAuthenticated, updateProfile, deleteAccount } = useAuth();
-    const { getChatHistory, deleteAllChatSessions } = useChatbot();
-    const { getExercises, deleteAllExercises } = useExercises();
+    const { exercises, deleteAllExercises } = useExercises();
     const { savedExercises, removeAllSavedExercises } = useSavedExercises();
     
     const navigate = useNavigate();
@@ -26,8 +23,7 @@ const ProfilePage = () => {
     const [deletePassword, setDeletePassword] = useState("");
     const emailChanged = Boolean(user && email.trim().toLowerCase() !== (user.email || "").toLowerCase());
     
-    const chatHistoryCount = getChatHistory().length;
-    const exercisesCount = getExercises().length;
+    const exercisesCount = exercises.length;
     const savedExercisesCount = savedExercises.length;
     
     useEffect(() => {
@@ -83,40 +79,19 @@ const ProfilePage = () => {
         }
     };
     
-    const clearChatbotHistory = () => {
-        if (confirm("Are you sure you want to clear all your chatbot history? This cannot be undone.")) {
-            try {
-                deleteAllChatSessions();
-                
-                setSuccessMessage("Chatbot history cleared successfully!");
-                
-                setTimeout(() => {
-                    setSuccessMessage("");
-                }, 2000);
-            } catch (error) {
-                console.error("Error clearing chatbot history:", error);
-                setErrorMessage("Error clearing chatbot history. Please try again.");
-                
-                setTimeout(() => {
-                    setErrorMessage("");
-                }, 3000);
-            }
-        }
-    };
-    
     const clearExerciseHistory = () => {
-        if (confirm("Are you sure you want to clear your RepBot history? This cannot be undone.")) {
+        if (confirm("Clear every set and hold in your training log? The coach will lose its comparisons. This cannot be undone.")) {
             try {
                 deleteAllExercises();
                 
-                setSuccessMessage("RepBot history cleared successfully!");
+                setSuccessMessage("Training log cleared");
                 
                 setTimeout(() => {
                     setSuccessMessage("");
                 }, 2000);
             } catch (error) {
-                console.error("Error clearing RepBot history:", error);
-                setErrorMessage("Error clearing RepBot history. Please try again.");
+                console.error("Error clearing training log:", error);
+                setErrorMessage("Could not clear the training log. Try again.");
                 
                 setTimeout(() => {
                     setErrorMessage("");
@@ -180,22 +155,22 @@ const ProfilePage = () => {
     
     if (!isAuthenticated) {
         return (
-            <div className="rounded-xl bg-white p-6 shadow-md">
+            <div className="rounded-xl bg-surface p-6 shadow-md">
                 <h1 className="title mb-4">Profile</h1>
-                <div className="flex flex-col items-center justify-center rounded-lg bg-slate-50 p-10 text-center">
-                    <User className="mb-3 h-16 w-16 text-slate-400" />
-                    <h2 className="mb-2 text-xl font-semibold text-slate-800">Sign in to view your profile</h2>
-                    <p className="mb-6 text-slate-600">Create an account or sign in to access all features</p>
+                <div className="flex flex-col items-center justify-center rounded-lg bg-raised p-10 text-center">
+                    <User className="mb-3 h-16 w-16 text-fg-3" />
+                    <h2 className="mb-2 text-xl font-medium text-fg">Sign in to view your profile</h2>
+                    <p className="mb-6 text-fg-2">Sign in to manage your data.</p>
                     <div className="flex gap-4">
                         <Link 
                             to="/login" 
-                            className="rounded-lg bg-[#1e628c] px-4 py-2 font-medium text-white hover:bg-[#17516f]"
+                            className="rounded-lg bg-fg px-4 py-2 font-medium text-canvas hover:bg-white"
                         >
                             Sign In
                         </Link>
                         <Link 
                             to="/signup" 
-                            className="rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
+                            className="rounded-lg border border-line-strong px-4 py-2 font-medium text-fg-2 hover:bg-raised"
                         >
                             Sign Up
                         </Link>
@@ -207,32 +182,32 @@ const ProfilePage = () => {
     
     return (
         <div className="flex flex-col gap-y-6">
-            <h1 className="title">Your Account</h1>
+            <h1 className="title">Account</h1>
             
             {successMessage && (
-                <div className="flex items-center gap-2 rounded-lg bg-green-100 p-3 text-green-800">
+                <div className="flex items-center gap-2 rounded-lg bg-positive-soft p-3 text-positive">
                     <CheckCircle className="h-5 w-5" />
                     <span>{successMessage}</span>
                 </div>
             )}
             
             {errorMessage && (
-                <div className="flex items-center gap-2 rounded-lg bg-red-100 p-3 text-red-800">
+                <div className="flex items-center gap-2 rounded-lg bg-negative-soft p-3 text-negative">
                     <AlertCircle className="h-5 w-5" />
                     <span>{errorMessage}</span>
                 </div>
             )}
             
             <div className="flex flex-col gap-4 md:flex-row">
-                <div className="w-full rounded-lg bg-white p-4 shadow-md md:w-64 md:flex-shrink-0">
+                <div className="w-full rounded-lg bg-surface p-4 shadow-md md:w-64 md:flex-shrink-0">
                     <nav className="space-y-1">
                         <button
                             onClick={() => setActiveTab("profile")}
                             className={cn(
                                 "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium",
                                 activeTab === "profile" 
-                                    ? "bg-[#1e628c] text-white" 
-                                    : "text-slate-700 hover:bg-slate-100"
+                                    ? "bg-fg text-canvas" 
+                                    : "text-fg-2 hover:bg-raised"
                             )}
                         >
                             <User className="h-5 w-5" />
@@ -243,19 +218,19 @@ const ProfilePage = () => {
                             className={cn(
                                 "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium",
                                 activeTab === "settings" 
-                                    ? "bg-[#1e628c] text-white" 
-                                    : "text-slate-700 hover:bg-slate-100"
+                                    ? "bg-fg text-canvas" 
+                                    : "text-fg-2 hover:bg-raised"
                             )}
                         >
                             <Save className="h-5 w-5" />
-                            Saved Data
+                            Saved data
                         </button>
                     </nav>
                     
-                    <div className="mt-6 border-t border-slate-200 pt-4">
+                    <div className="mt-6 border-t border-line pt-4">
                         <button
                             onClick={handleLogout}
-                            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-negative hover:bg-negative-soft"
                         >
                             <LogOut className="h-5 w-5" />
                             Sign Out
@@ -263,62 +238,62 @@ const ProfilePage = () => {
                     </div>
                 </div>
                 
-                <div className="flex-1 rounded-lg bg-white p-6 shadow-md">
+                <div className="flex-1 rounded-lg bg-surface p-6 shadow-md">
                     {activeTab === "profile" && (
                         <div>
                             <div className="mb-4 flex items-center justify-between">
-                                <h2 className="text-xl font-semibold text-slate-800">Profile Information</h2>
+                                <h2 className="text-xl font-medium text-fg">Profile</h2>
                                 <button 
                                     onClick={() => setIsEditing(prev => !prev)}
-                                    className="rounded-lg border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                                    className="rounded-lg border border-line-strong px-3 py-1 text-sm font-medium text-fg-2 hover:bg-raised"
                                 >
-                                    {isEditing ? "Cancel" : "Edit Profile"}
+                                    {isEditing ? "Cancel" : "Edit"}
                                 </button>
                             </div>
                             
                             {isEditing ? (
                                 <div className="space-y-4">
-                                    <div className="rounded-lg border border-slate-200 p-4">
-                                        <label className="block text-sm font-medium text-slate-700 mb-1">Display Name</label>
+                                    <div className="rounded-lg border border-line p-4">
+                                        <label className="block text-sm font-medium text-fg-2 mb-1">Name</label>
                                         <input
                                             type="text"
                                             value={displayName}
                                             onChange={(e) => setDisplayName(e.target.value)}
-                                            className="w-full rounded-md border border-slate-300 p-2 focus:border-[#1e628c] focus:outline-none focus:ring-1 focus:ring-[#1e628c]"
+                                            className="w-full rounded-md border border-line-strong p-2 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                                         />
                                     </div>
                                     
-                                    <div className="rounded-lg border border-slate-200 p-4">
-                                        <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+                                    <div className="rounded-lg border border-line p-4">
+                                        <label className="block text-sm font-medium text-fg-2 mb-1">Email</label>
                                         <input
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full rounded-md border border-slate-300 p-2 focus:border-[#1e628c] focus:outline-none focus:ring-1 focus:ring-[#1e628c]"
+                                            className="w-full rounded-md border border-line-strong p-2 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                                         />
                                     </div>
 
                                     {emailChanged && (
-                                        <div className="rounded-lg border border-slate-200 p-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-1">Current Password</label>
+                                        <div className="rounded-lg border border-line p-4">
+                                            <label className="block text-sm font-medium text-fg-2 mb-1">Current Password</label>
                                             <input
                                                 type="password"
                                                 autoComplete="current-password"
                                                 value={currentPassword}
                                                 onChange={(e) => setCurrentPassword(e.target.value)}
-                                                className="w-full rounded-md border border-slate-300 p-2 focus:border-[#1e628c] focus:outline-none focus:ring-1 focus:ring-[#1e628c]"
+                                                className="w-full rounded-md border border-line-strong p-2 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                                             />
                                         </div>
                                     )}
                                     
-                                    <div className="rounded-lg border border-slate-200 p-4">
+                                    <div className="rounded-lg border border-line p-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e628c]/10 text-[#1e628c]">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-fg-2">
                                                 <Clock className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h3 className="text-sm font-medium text-slate-500">Last Login</h3>
-                                                <p className="font-medium text-slate-900">
+                                                <h3 className="text-sm font-medium text-fg-3">Last sign-in</h3>
+                                                <p className="font-medium text-fg">
                                                     {user?.lastLogin ? new Date(user.lastLogin).toLocaleString() : "Just now"}
                                                 </p>
                                             </div>
@@ -328,7 +303,7 @@ const ProfilePage = () => {
                                     <div className="mt-6">
                                         <button 
                                             onClick={saveProfileChanges}
-                                            className="rounded-lg bg-[#1e628c] px-4 py-2 font-medium text-white hover:bg-[#17516f]"
+                                            className="rounded-lg bg-fg px-4 py-2 font-medium text-canvas hover:bg-white"
                                         >
                                             Save Changes
                                         </button>
@@ -336,45 +311,45 @@ const ProfilePage = () => {
                                 </div>
                             ) : (
                                 <div className="space-y-4">
-                                    <div className="rounded-lg border border-slate-200 p-4">
+                                    <div className="rounded-lg border border-line p-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e628c]/10 text-[#1e628c]">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-fg-2">
                                                 <User className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h3 className="text-sm font-medium text-slate-500">Display Name</h3>
-                                                <p className="font-medium text-slate-900">{displayName || "Not provided"}</p>
+                                                <h3 className="text-sm font-medium text-fg-3">Name</h3>
+                                                <p className="font-medium text-fg">{displayName || "Not provided"}</p>
                                             </div>
                                         </div>
                                     </div>
                                     
-                                    <div className="rounded-lg border border-slate-200 p-4">
+                                    <div className="rounded-lg border border-line p-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e628c]/10 text-[#1e628c]">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-fg-2">
                                                 <Mail className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h3 className="text-sm font-medium text-slate-500">Email Address</h3>
-                                                <p className="font-medium text-slate-900">{email || "No email found"}</p>
+                                                <h3 className="text-sm font-medium text-fg-3">Email</h3>
+                                                <p className="font-medium text-fg">{email || "No email found"}</p>
                                             </div>
                                         </div>
                                     </div>
                                     
-                                    <div className="rounded-lg border border-slate-200 p-4">
+                                    <div className="rounded-lg border border-line p-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e628c]/10 text-[#1e628c]">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-fg-2">
                                                 <Clock className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h3 className="text-sm font-medium text-slate-500">Last Login</h3>
-                                                <p className="font-medium text-slate-900">
+                                                <h3 className="text-sm font-medium text-fg-3">Last sign-in</h3>
+                                                <p className="font-medium text-fg">
                                                     {user?.lastLogin ? new Date(user.lastLogin).toLocaleString() : "Just now"}
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
                                     
-                                    <div className="mt-6 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-3">
+                                    <div className="mt-6 pt-6 border-t border-line flex flex-wrap items-center gap-3">
                                         <input
                                             type="password"
                                             autoComplete="current-password"
@@ -382,10 +357,10 @@ const ProfilePage = () => {
                                             aria-label="Password to confirm account deletion"
                                             value={deletePassword}
                                             onChange={(e) => setDeletePassword(e.target.value)}
-                                            className="rounded-md border border-slate-300 p-2 text-sm focus:border-red-400 focus:outline-none focus:ring-1 focus:ring-red-400"
+                                            className="rounded-md border border-line-strong p-2 text-sm focus:border-negative/40 focus:outline-none focus:ring-1 focus:ring-negative/30"
                                         />
                                         <button 
-                                            className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
+                                            className="rounded-lg border border-negative/40 bg-negative-soft px-3 py-2 text-sm font-medium text-negative hover:bg-negative-soft"
                                             onClick={handleDeleteAccount}
                                         >
                                             Delete Account
@@ -398,71 +373,49 @@ const ProfilePage = () => {
                     
                     {activeTab === "settings" && (
                         <div>
-                            <h2 className="mb-6 text-xl font-semibold text-slate-800">Data Management</h2>
+                            <h2 className="mb-6 text-xl font-medium text-fg">Data Management</h2>
                             
                             <div className="space-y-6">
-                                <div className="rounded-lg border border-slate-200 p-5">
-                                    <h3 className="mb-1 font-medium text-slate-900">Saved Exercises</h3>
-                                    <p className="mb-4 text-sm text-slate-500">
-                                        Manage your saved exercise library ({savedExercisesCount} {savedExercisesCount === 1 ? 'exercise' : 'exercises'})
+                                <div className="rounded-lg border border-line p-5">
+                                    <h3 className="mb-1 font-medium text-fg">Saved Exercises</h3>
+                                    <p className="mb-4 text-sm text-fg-3">
+                                        {savedExercisesCount} saved
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <Link
                                             to="/library"
-                                            className="rounded-lg bg-[#1e628c] px-3 py-2 text-sm font-medium text-white hover:bg-[#17516f]"
+                                            className="rounded-lg bg-fg px-3 py-2 text-sm font-medium text-canvas hover:bg-white"
                                         >
-                                            View Exercise Library
+                                            Open library
                                         </Link>
                                         <button 
-                                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg-2 hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50"
                                             onClick={clearSavedExercises}
                                             disabled={savedExercisesCount === 0}
                                         >
-                                            Clear All Saved Exercises
+                                            Clear saved
                                         </button>
                                     </div>
                                 </div>
                             
-                                <div className="rounded-lg border border-slate-200 p-5">
-                                    <h3 className="mb-1 font-medium text-slate-900">Chatbot History</h3>
-                                    <p className="mb-4 text-sm text-slate-500">
-                                        Manage your saved chat conversations ({chatHistoryCount} {chatHistoryCount === 1 ? 'conversation' : 'conversations'})
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        <Link
-                                            to="/chatbot"
-                                            className="rounded-lg bg-[#1e628c] px-3 py-2 text-sm font-medium text-white hover:bg-[#17516f]"
-                                        >
-                                            View Chatbot History
-                                        </Link>
-                                        <button 
-                                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                                            onClick={clearChatbotHistory}
-                                            disabled={chatHistoryCount === 0}
-                                        >
-                                            Clear All Chat History
-                                        </button>
-                                    </div>
-                                </div>
-                                
-                                <div className="rounded-lg border border-slate-200 p-5">
-                                    <h3 className="mb-1 font-medium text-slate-900">RepBot History</h3>
-                                    <p className="mb-4 text-sm text-slate-500">
-                                        Manage your exercise tracking history ({exercisesCount} {exercisesCount === 1 ? 'record' : 'records'})
+                                <div className="rounded-lg border border-line p-5">
+                                    <h3 className="mb-1 font-medium text-fg">Training log</h3>
+                                    <p className="mb-4 text-sm text-fg-3">
+                                        {exercisesCount} {exercisesCount === 1 ? 'set or hold' : 'sets and holds'} from RepBot and HoldBot. The coach compares against these
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <Link
                                             to="/"
-                                            className="rounded-lg bg-[#1e628c] px-3 py-2 text-sm font-medium text-white hover:bg-[#17516f]"
+                                            className="rounded-lg bg-fg px-3 py-2 text-sm font-medium text-canvas hover:bg-white"
                                         >
-                                            View RepBot History
+                                            Open dashboard
                                         </Link>
                                         <button 
-                                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg-2 hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50"
                                             disabled={exercisesCount === 0}
                                             onClick={clearExerciseHistory}
                                         >
-                                            Clear RepBot History
+                                            Clear training log
                                         </button>
                                     </div>
                                 </div>
@@ -474,7 +427,6 @@ const ProfilePage = () => {
                 </div>
             </div>
             
-            <Footer />
         </div>
     );
 };

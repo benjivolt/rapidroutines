@@ -1,0 +1,44 @@
+name: Tracking accuracy report
+description: RepBot, HoldBot or Mobility Scan miscounted or gave wrong feedback.
+labels: [accuracy, motion-engine]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and exercise
+      placeholder: RepBot · Pistol Squat
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What went wrong?
+      options:
+        - Missed reps
+        - Counted extra reps
+        - Wrong form cue
+        - Hold timer stopped while my form was fine
+        - Hold timer kept running with bad form
+        - Mobility measurement looks wrong
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: How many reps you did vs. counted, and anything unusual (lighting, clothing, background).
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera setup
+      placeholder: Laptop webcam, side-on, about 2.5 m away, waist height
+    validations:
+      required: true
+  - type: textarea
+    id: video
+    attributes:
+      label: Recording (optional)
+      description: A short clip with the skeleton overlay helps a lot. Blur your face if you prefer.
