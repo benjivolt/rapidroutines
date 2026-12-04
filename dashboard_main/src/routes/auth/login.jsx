@@ -1,191 +1,144 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
-import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
-import logoLight from "@/assets/main_logo.png";
+import { AuthShell, Field, FormError } from "@/components/auth/auth-shell";
 
 const LoginPage = () => {
-    const [email, setEmail] = useState("");
+    const [email, setEmail] = useState(() => localStorage.getItem("rememberedEmail") || "");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
-    const [rememberMe, setRememberMe] = useState(false);
+    const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem("rememberedEmail")));
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [emailError, setEmailError] = useState("");
-    const [passwordError, setPasswordError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({});
     const { login, isLoading, error, setError } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
-    
+    const from = location.state?.from || "/";
+
     useEffect(() => {
         setError(null);
-        setEmailError("");
-        setPasswordError("");
+        setFieldErrors({});
     }, [email, password, setError]);
-    
-    const from = location.state?.from || "/";
-    
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-    
-        setError(null);
-        setEmailError("");
-        setPasswordError("");
-    
-        if (!email.trim()) {
-            setEmailError("Email is required");
-            return;
-        }
-    
-        if (!password) {
-            setPasswordError("Password is required");
-            return;
-        }
-    
         if (isSubmitting) return;
-    
+        const errs = {};
+        if (!email.trim()) errs.email = "Enter your email address.";
+        if (!password) errs.password = "Enter your password.";
+        setFieldErrors(errs);
+        if (Object.keys(errs).length) return;
+
         try {
             setIsSubmitting(true);
             const result = await login(email.trim(), password);
-        
             if (result.success) {
-                if (rememberMe) {
-                    localStorage.setItem("rememberedEmail", email.trim());
-                } else {
-                    localStorage.removeItem("rememberedEmail");
-                }
-            
+                if (rememberMe) localStorage.setItem("rememberedEmail", email.trim());
+                else localStorage.removeItem("rememberedEmail");
                 navigate(from, { replace: true });
             }
-        } catch (err) {
-            console.error("Login error:", err);
-            setError("An unexpected error occurred. Please try again.");
+        } catch {
+            setError("Something went wrong. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
     };
-    
-    useEffect(() => {
-        const rememberedEmail = localStorage.getItem("rememberedEmail");
-        if (rememberedEmail) {
-            setEmail(rememberedEmail);
-            setRememberMe(true);
-        }
-    }, []);
-    
+
+    const busy = isSubmitting || isLoading;
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg">
-                <div className="mb-6 flex flex-col items-center">
-                    <img src={logoLight} alt="RapidRoutines" className="h-12 mb-4" />
-                    <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-                    <p className="text-slate-500">Sign in to your account</p>
-                </div>
-                
-                {error && (
-                    <div className="mb-4 flex items-center gap-2 rounded-lg bg-red-100 p-3 text-red-800">
-                        <AlertCircle className="h-5 w-5 flex-shrink-0" />
-                        <span>{error}</span>
-                    </div>
-                )}
-                
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">
-                            Email
-                        </label>
-                        <input
-                            id="email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className={`w-full rounded-lg border ${
-                                emailError ? 'border-red-300' : 'border-slate-300'
-                            } p-2.5 focus:border-[#1e628c] focus:outline-none focus:ring-1 focus:ring-[#1e628c]`}
-                            placeholder="your@email.com"
-                            disabled={isSubmitting}
-                        />
-                        {emailError && (
-                            <p className="mt-1 text-xs text-red-600">{emailError}</p>
-                        )}
-                    </div>
-                    
-                    <div>
-                        <label htmlFor="password" className="mb-1 block text-sm font-medium text-slate-700">
-                            Password
-                        </label>
-                        <div className="relative">
-                            <input
-                                id="password"
-                                type={showPassword ? "text" : "password"}
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className={`w-full rounded-lg border ${
-                                    passwordError ? 'border-red-300' : 'border-slate-300'
-                                } p-2.5 focus:border-[#1e628c] focus:outline-none focus:ring-1 focus:ring-[#1e628c]`}
-                                placeholder="••••••••"
-                                disabled={isSubmitting}
-                            />
-                            <button
-                                type="button"
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-                                onClick={() => setShowPassword(!showPassword)}
-                                tabIndex="-1"
-                            >
-                                {showPassword ? (
-                                    <EyeOff className="h-5 w-5" />
-                                ) : (
-                                    <Eye className="h-5 w-5" />
-                                )}
-                            </button>
-                        </div>
-                        {passwordError && (
-                            <p className="mt-1 text-xs text-red-600">{passwordError}</p>
-                        )}
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center">
-                            <input
-                                id="remember-me"
-                                type="checkbox"
-                                checked={rememberMe}
-                                onChange={(e) => setRememberMe(e.target.checked)}
-                                className="h-4 w-4 rounded border-slate-300 text-[#1e628c]"
-                            />
-                            <label htmlFor="remember-me" className="ml-2 text-sm text-slate-600">
-                                Remember me
-                            </label>
-                        </div>
+        <AuthShell
+            title="Welcome back"
+            subtitle="Sign in to see your sets, debriefs and coach notes"
+            footer={
+                <>
+                    New to RapidRoutines?{" "}
+                    <Link
+                        to="/signup"
+                        className="font-medium text-accent hover:underline"
+                    >
+                        Create an account
+                    </Link>
+                    <Link
+                        to="/"
+                        className="mt-2 block text-fg-3 hover:text-fg"
+                    >
+                        Continue as guest
+                    </Link>
+                </>
+            }
+        >
+            <FormError>{error}</FormError>
+            <form
+                onSubmit={handleSubmit}
+                className="space-y-4"
+                noValidate
+            >
+                <Field
+                    id="email"
+                    label="Email"
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    disabled={busy}
+                    error={fieldErrors.email}
+                />
+                <Field
+                    id="password"
+                    label="Password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={busy}
+                    error={fieldErrors.password}
+                    hint={
                         <Link
                             to="/forgot-password"
-                            className="text-sm font-medium text-[#1e628c] hover:underline"
+                            className="text-xs font-medium text-accent hover:underline"
                         >
                             Forgot password?
                         </Link>
-                    </div>
-                    
-                    <button
-                        type="submit"
-                        disabled={isSubmitting || isLoading}
-                        className="w-full rounded-lg bg-[#1e628c] py-2.5 text-center font-medium text-white hover:bg-[#17516f] focus:outline-none focus:ring-2 focus:ring-[#1e628c] focus:ring-offset-2 disabled:bg-[#1e628c]/70"
-                    >
-                        {isSubmitting || isLoading ? (
-                            <span className="flex items-center justify-center gap-2">
-                                <Loader2 className="h-5 w-5 animate-spin" />
-                                Signing in...
-                            </span>
-                        ) : "Sign in"}
-                    </button>
-                    
-                    <p className="text-center text-sm text-slate-600">
-                        Don&apos;t have an account?{" "}
-                        <Link to="/signup" className="font-medium text-[#1e628c] hover:underline">
-                            Sign up
-                        </Link>
-                    </p>
-                </form>
-            </div>
-        </div>
+                    }
+                    right={
+                        <button
+                            type="button"
+                            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-fg-3 hover:text-fg-2"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                    }
+                />
+                <label className="flex items-center gap-2 text-sm text-fg-2">
+                    <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
+                    />
+                    Remember my email
+                </label>
+                <button
+                    type="submit"
+                    disabled={busy}
+                    className="btn-primary h-11 w-full"
+                >
+                    {busy ? (
+                        <>
+                            <Loader2 className="h-4 w-4 animate-spin" /> Signing in…
+                        </>
+                    ) : (
+                        "Sign in"
+                    )}
+                </button>
+            </form>
+        </AuthShell>
     );
 };
 

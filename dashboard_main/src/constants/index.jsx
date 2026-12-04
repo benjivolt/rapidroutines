@@ -1,58 +1,20 @@
-import { 
-  BookOpen, 
-  MessageSquare, 
-  Dumbbell, 
-  Home, 
-  NotepadText, 
-  TreePine, 
-} 
-  from "lucide-react";
+import { Activity, BookOpen, LayoutGrid, ScanLine, Timer } from "lucide-react";
 
 export const navbarLinks = [
-  {
-    title: "Dashboard",
-    links: [
-      {
-        label: "Dashboard",
-        icon: Home,
-        path: "/",
-      },
-    ],
-  },
-  {
-    title: "Hot Features",
-    links: [
-      {
-        label: "ChatBot",
-        icon: MessageSquare,
-        path: "/chatbot",
-      },
-      {
-        label: "RepBot",
-        icon: NotepadText,
-        path: "/repbot",
-      },
-    ],
-  },
-  {
-    title: "Fitness Features",
-    links: [
-      {
-        label: "Library",
-        icon: BookOpen,
-        path: "/library",
-      },
-      {
-        label: "Exercise Tracker",
-        icon: Dumbbell,
-        path: "/exercise-tracker",
-      },
-      {
-        label: "RapidTree",
-        icon: TreePine,
-        path: "/rapidtree",
-      },
-     
-    ],
-  },
+    {
+        title: null,
+        links: [{ label: "Dashboard", icon: LayoutGrid, path: "/" }],
+    },
+    {
+        title: "Camera",
+        links: [
+            { label: "RepBot", icon: Activity, path: "/repbot" },
+            { label: "HoldBot", icon: Timer, path: "/holdbot" },
+            { label: "Mobility Scan", icon: ScanLine, path: "/mobility" },
+        ],
+    },
+    {
+        title: "Learn",
+        links: [{ label: "Library", icon: BookOpen, path: "/library" }],
+    },
 ];

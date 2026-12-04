@@ -50,3 +50,8 @@ body h5, body .aux-h5{ font-family:'Nunito'; }
     display: inline-block;
     cursor: pointer;
 }
+
+/* Accessibility: the small heading eyebrow text needs at least 4.5:1 contrast. */
+.aux-head-before {
+    color: #5f6b7a !important;
+}

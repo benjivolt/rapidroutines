@@ -1,5 +1,6 @@
-const PUBLIC_DIRS = ['chatbot', 'css', 'exercise-tracker', 'fonts', 'images', 'js', 'media', 'repbot', 'vendor'];
+const PUBLIC_DIRS = ['css', 'fonts', 'images', 'js', 'media', 'vendor'];
 const PUBLIC_PAGES = ['index', 'about', 'faq', 'contact-us', 'testimonials'];
+const PUBLIC_FILES = ['robots.txt', 'sitemap.xml'];
 
 const decode = (rawPath) => {
   try {
@@ -23,7 +24,8 @@ const isPublicPath = (rawPath) => {
   const [first, ...rest] = decode(rawPath).split('/').slice(1);
   if (first === 'dashboard' || PUBLIC_DIRS.includes(first)) return true;
   if (rest.some(Boolean)) return false;
+  if (PUBLIC_FILES.includes(first)) return true;
   return first === '' || PUBLIC_PAGES.includes(first.replace(/\.html$/i, '').toLowerCase());
 };
 
-module.exports = { PUBLIC_DIRS, PUBLIC_PAGES, isSafePath, isPublicPath };
+module.exports = { PUBLIC_DIRS, PUBLIC_PAGES, PUBLIC_FILES, isSafePath, isPublicPath };
