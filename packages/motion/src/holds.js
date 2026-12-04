@@ -46,7 +46,6 @@ export const HOLDS = [
     level: 1,
     view: 'side',
     target: 60,
-    treeSkill: { category: 'core', id: 'plank' },
     setup: 'Camera side-on at floor level, full body in frame.',
     criteria: [
       { id: 'horizontal', label: 'Body horizontal', measure: (p) => p.trunkIncline, range: [55, 115], cue: 'Get down into a plank.' },
@@ -60,7 +59,6 @@ export const HOLDS = [
     level: 1,
     view: 'front',
     target: 45,
-    treeSkill: { category: 'core', id: 'sidePlank' },
     setup: 'Face the camera on your side; whole body in frame.',
     criteria: [
       { id: 'tilted', label: 'Body diagonal', measure: (p) => p.trunkIncline, range: [45, 95], cue: 'Prop up on your forearm with feet stacked.' },
@@ -73,7 +71,6 @@ export const HOLDS = [
     level: 1,
     view: 'side',
     target: 45,
-    treeSkill: { category: 'core', id: 'hollowHold' },
     setup: 'Lie side-on to the camera at floor level.',
     criteria: [
       { id: 'lying', label: 'Lying on back', measure: (p) => p.trunkIncline, range: [55, 90], cue: 'Lie on your back, shoulders just off the floor.' },
@@ -88,7 +85,6 @@ export const HOLDS = [
     level: 2,
     view: 'side',
     target: 20,
-    treeSkill: { category: 'core', id: 'lsit' },
     setup: 'Camera side-on at hip height, hands and feet in frame.',
     levelOf: (p) => ((p.both('knee') ?? 180) < 130 ? 'tuckLSit' : 'lSit'),
     criteria: [
@@ -104,7 +100,6 @@ export const HOLDS = [
     level: 1,
     view: 'side',
     target: 60,
-    treeSkill: null,
     setup: 'Back against a wall, side-on to the camera.',
     criteria: [
       { id: 'knee90', label: 'Knees at 90°', measure: (p) => p.both('knee'), range: [75, 110], cue: 'Slide down until your knees are at 90°.', region: 'leftLeg' },
@@ -118,7 +113,6 @@ export const HOLDS = [
     level: 1,
     view: 'front',
     target: 60,
-    treeSkill: { category: 'pull', id: 'activeHang' },
     setup: 'Camera in front of the bar, hands to feet in frame.',
     criteria: [
       { id: 'hanging', label: 'Hands above head', measure: (p) => p.above('midWrist', 'nose'), range: [0.2, 3], soft: 0.2, cue: 'Grab the bar and hang.' },
@@ -132,7 +126,6 @@ export const HOLDS = [
     level: 3,
     view: 'side',
     target: 30,
-    treeSkill: { category: 'skills', id: 'wallHandstand' },
     setup: 'Camera side-on with room above your feet. A wall is fine.',
     criteria: [
       { id: 'inverted', label: 'Upside down', measure: (p) => p.above('midAnkle', 'midShoulder'), range: [1, 5], soft: 0.5, cue: 'Kick up into the handstand.' },
@@ -147,7 +140,6 @@ export const HOLDS = [
     level: 3,
     view: 'side',
     target: 10,
-    treeSkill: { category: 'core', id: 'frontLever' },
     levelOf: leverLevel,
     setup: 'Camera side-on at bar height, whole body in frame.',
     criteria: [
@@ -162,7 +154,6 @@ export const HOLDS = [
     level: 3,
     view: 'side',
     target: 10,
-    treeSkill: null,
     levelOf: (p) => ((p.above('midAnkle', 'midWrist') ?? 1) < 0.25 ? 'lean' : leverLevel(p)),
     setup: 'Camera side-on at floor level, hands and feet in frame.',
     criteria: [
@@ -196,6 +187,9 @@ export class HoldJudge {
     this.cueTimes = {};
     this.levels = {};
     this.timeline = [];
+    this.breaks = [];
+    this.failMs = {};
+    this.wobble = Object.fromEntries(this.hold.criteria.map((c) => [c.id, { n: 0, mean: 0, m2: 0 }]));
   }
 
   update(pose, tMs) {
@@ -224,13 +218,27 @@ export class HoldJudge {
       this.qualitySum += q * dt;
       this.qualityN += dt;
       if (level) this.levels[level] = (this.levels[level] || 0) + dt;
+      // Steadiness: running variance of each measure while the hold counts (Welford).
+      for (const r of results) {
+        if (r.value == null || !allOk) continue;
+        const w = this.wobble[r.id];
+        w.n += 1;
+        const d = r.value - w.mean;
+        w.mean += d / w.n;
+        w.m2 += d * (r.value - w.mean);
+      }
       if (this.hold.target && this.heldMs >= this.hold.target * 1000 && this.heldMs - dt < this.hold.target * 1000) {
         events.push({ type: 'target', seconds: this.hold.target });
       }
     } else {
-      if (this.streakMs > 0 && !counting) events.push({ type: 'break', streak: this.streakMs / 1000 });
-      this.streakMs = 0;
       const worst = results.filter((r) => !r.ok).sort((a, b) => a.quality - b.quality)[0];
+      if (this.started && !this.done && worst) this.failMs[worst.id] = (this.failMs[worst.id] || 0) + dt;
+      if (this.streakMs > 0 && !counting) {
+        const cause = worst ? { id: worst.id, label: worst.label } : { id: 'lost', label: 'Body out of view' };
+        this.breaks.push({ at: round1(this.heldMs / 1000), streak: round1(this.streakMs / 1000), ...cause });
+        events.push({ type: 'break', streak: this.streakMs / 1000, cause: cause.id });
+      }
+      this.streakMs = 0;
       if (worst && pose.bodyVisible) {
         const c = this.hold.criteria.find((x) => x.id === worst.id);
         if (tMs - (this.cueTimes[c.id] ?? -Infinity) > CUE_THROTTLE_MS) {
@@ -263,6 +271,21 @@ export class HoldJudge {
     };
   }
 
+  /** 0..1: how little the body moved while the hold counted, relative to each allowed range. */
+  steadiness() {
+    const parts = this.hold.criteria
+      .map((c) => {
+        const w = this.wobble[c.id];
+        if (!w || w.n < 10) return null;
+        const sd = Math.sqrt(w.m2 / (w.n - 1));
+        const width = Math.abs(c.range[1] - c.range[0]) || 1;
+        return Math.min(1, sd / (width * 0.25));
+      })
+      .filter((v) => v != null);
+    if (!parts.length) return null;
+    return round2(1 - parts.reduce((a, b) => a + b, 0) / parts.length);
+  }
+
   summary() {
     const dominant = Object.entries(this.levels).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
     return {
@@ -277,6 +300,15 @@ export class HoldJudge {
       target: this.hold.target,
       reachedTarget: this.heldMs >= (this.hold.target || Infinity) * 1000,
       timeline: this.timeline.map(({ t, q, ok }) => ({ t, q, ok })),
+      breaks: this.breaks,
+      firstBreak: this.breaks[0] ?? null,
+      faults: Object.entries(this.failMs)
+        .map(([id, ms]) => ({ id, seconds: round1(ms / 1000), label: this.hold.criteria.find((c) => c.id === id)?.label, cue: this.hold.criteria.find((c) => c.id === id)?.cue }))
+        .sort((a, b) => b.seconds - a.seconds),
+      steadiness: this.steadiness(),
     };
   }
 }
+
+const round1 = (v) => Math.round(v * 10) / 10;
+const round2 = (v) => Math.round(v * 100) / 100;

@@ -46,8 +46,11 @@ export function holdEntry(summary) {
         mode: "hold",
         source: "holdbot",
         seconds: summary.seconds,
+        bestStreak: summary.bestStreak,
         score: summary.score,
         level: summary.level || undefined,
+        breaks: summary.breaks?.length ?? 0,
+        steadiness: summary.steadiness ?? undefined,
     };
 }
 

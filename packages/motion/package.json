@@ -1,14 +1,15 @@
 {
   "name": "@rapidroutines/motion",
   "version": "1.0.0",
-  "description": "Camera-based rep counting, hold judging and mobility scoring on top of MediaPipe Pose landmarks. Pure JavaScript, no dependencies.",
+  "description": "Camera-based rep counting, hold judging, mobility scoring and coaching on top of MediaPipe Pose landmarks. Pure JavaScript, no dependencies.",
   "type": "module",
   "license": "MIT",
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
     "./synthetic": "./src/synthetic.js",
-    "./demos": "./src/demos.js"
+    "./demos": "./src/demos.js",
+    "./coach": "./src/coach/index.js"
   },
   "files": [
     "src",
@@ -17,7 +18,8 @@
   ],
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "bench": "node bench/bench.js"
+    "bench": "node bench/bench.js",
+    "stress": "node bench/stress.js"
   },
   "keywords": [
     "pose-estimation",

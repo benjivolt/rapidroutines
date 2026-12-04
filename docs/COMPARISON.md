@@ -25,7 +25,8 @@ Most are iOS or Android apps. They usually cover a short list of movements, with
 
 - **In the browser, no install:** works on any laptop or phone with a camera.
 - **Breadth across rep, hold and mobility tracking:** 30 counted exercises with form checks, 9 judged skill holds with progression levels, and 6 mobility tests. We did not find another free tool that does all three.
-- **Calisthenics-first:** HoldBot judges front levers, planche, L-sits and handstands, and links to the RapidTree skill tree.
+- **Calisthenics-first:** HoldBot judges front levers, planche, L-sits and handstands.
+- **A coach grounded in measurement:** the debrief after each set points at specific reps and numbers; most apps either give generic tips or wrap a general chatbot.
 - **Explained scores:** Form Replay shows why a set scored what it did (tempo, range, symmetry, fatigue, named faults).
 - **Private and open:** on-device inference, an MIT-licensed engine, and a published, reproducible benchmark.
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 import { ArrowLeft, ArrowRight, Check, Flag, RotateCcw } from "lucide-react";
@@ -11,6 +11,9 @@ import { PoseStage } from "@/features/motion/pose-stage";
 import { useMobilityScans } from "@/features/workouts/use-mobility-scans";
 import { PageHeader } from "@/components/ui/page-header";
 import { Radar } from "@/components/charts/radar";
+import { scanDebrief } from "@motion/coach/debrief.js";
+import { scanContext } from "@motion/coach/context.js";
+import { CoachPanel } from "@/features/coach/coach-panel";
 import { cn } from "@/utils/cn";
 
 const RATING_DOT = {
@@ -216,11 +219,19 @@ function MobilityReport({ results, previous, savedState }) {
     const overall = measured.length ? Math.round(measured.reduce((s, x) => s + x.r.score, 0) / measured.length) : null;
     const weakest = [...measured].sort((a, b) => a.r.score - b.r.score).slice(0, 2);
     const stretches = [...new Set(weakest.flatMap((x) => x.test.stretches))].slice(0, 4);
-    const imbalances = measured.filter((x) => (x.r.asymmetry ?? 0) >= 8);
     const radarItems = MOBILITY_TESTS.map((t) => ({ label: t.area, value: results[t.id]?.score ?? 0 }));
     const prevItems = previous ? MOBILITY_TESTS.map((t) => previous.tests?.[t.id]?.score ?? 0) : null;
 
     const trend = previous && overall != null ? overall - (previous.overall ?? 0) : null;
+    const { debrief, context } = useMemo(() => {
+        const scan = {
+            overall,
+            tests: Object.fromEntries(measured.map((x) => [x.test.id, { value: x.r.value, best: x.r.best, score: x.r.score, rating: x.r.rating }])),
+        };
+        const d = scanDebrief(scan, previous);
+        return { debrief: d, context: measured.length ? scanContext(scan, d, previous) : null };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [results, previous]);
 
     return (
         <div className="grid gap-4 lg:grid-cols-5 animate-rise-in">
@@ -287,41 +298,29 @@ function MobilityReport({ results, previous, savedState }) {
                 </table>
             </section>
 
-            <section className="panel p-5 lg:col-span-5">
-                <p className="text-sm text-fg">What to work on</p>
-                <div className="mt-3 grid gap-4 md:grid-cols-2">
-                    <div>
-                        <p className="text-sm text-fg-2">
-                            {weakest.length
-                                ? `Most limited: ${weakest.map((x) => x.test.area.toLowerCase()).join(" and ")}. Two or three short sessions a week:`
-                                : "Finish at least one test to get recommendations."}
-                        </p>
-                        <ul className="mt-3 flex flex-wrap gap-2">
-                            {stretches.map((s) => (
-                                <li key={s}>
-                                    <Link to={`/library?q=${encodeURIComponent(s)}`} className="inline-flex h-8 items-center rounded-lg border border-line bg-raised px-3 text-sm text-fg transition-colors hover:border-line-strong">
-                                        {s}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div>
-                        <p className="text-sm text-fg">Left and right</p>
-                        {imbalances.length ? (
-                            <ul className="mt-2 space-y-1.5 text-sm text-fg-2">
-                                {imbalances.map((x) => (
-                                    <li key={x.test.id}>
-                                        {x.test.name}: <span className="font-mono">{x.r.asymmetry}°</span> gap. Start on the tighter side and give it an extra set.
+            <div className="lg:col-span-5">
+                <CoachPanel
+                    debrief={debrief}
+                    tool="scan"
+                    context={context}
+                    nextExtra={
+                        stretches.length > 0 && (
+                            <ul className="mt-3 flex flex-wrap gap-2">
+                                {stretches.map((s) => (
+                                    <li key={s}>
+                                        <Link
+                                            to={`/library?q=${encodeURIComponent(s)}`}
+                                            className="inline-flex h-8 items-center rounded-lg border border-line bg-raised px-3 text-sm text-fg transition-colors hover:border-line-strong"
+                                        >
+                                            {s}
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
-                        ) : (
-                            <p className="mt-2 text-sm text-fg-2">No gap of 8° or more</p>
-                        )}
-                    </div>
-                </div>
-            </section>
+                        )
+                    }
+                />
+            </div>
         </div>
     );
 }

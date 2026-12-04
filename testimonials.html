@@ -23,7 +23,7 @@
 <link rel="icon" href="/images/favicon_3-150x150.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/images/favicon_3-300x300.png">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css?v=23e27e292c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rapidroutines.org/#org", "name": "RapidRoutines", "url": "https://rapidroutines.org/", "logo": "https://rapidroutines.org/images/mark-256.png", "email": "support@rapidroutines.org", "founder": [{"@type": "Person", "name": "Benjamin Gershenovich"}, {"@type": "Person", "name": "Jai Patel"}], "sameAs": ["https://www.instagram.com/rapidroutines/", "https://www.linkedin.com/company/rapidroutines/"]}, {"@type": "WebPage", "url": "https://rapidroutines.org/testimonials", "name": "RapidRoutines testimonials", "review": [{"@type": "Review", "author": {"@type": "Person", "name": "Jonas M"}, "reviewBody": "This tool is great. I usually don't try that many form checkers but I have to say this one is cool. I tried a tool that counts my reps before and it was inaccurate, but this one is pretty accurate. I mean, this is the perfect tool to help beginners check their form.", "itemReviewed": {"@type": "SoftwareApplication", "name": "RapidRoutines", "applicationCategory": "HealthApplication", "operatingSystem": "Web browser"}}, {"@type": "Review", "author": {"@type": "Person", "name": "Aidric T"}, "reviewBody": "A cool tool. The best part is the detection for each of my arms. Also, the design is effortless and straightforward. Adding more exercises would definitely be even cooler.", "itemReviewed": {"@type": "SoftwareApplication", "name": "RapidRoutines", "applicationCategory": "HealthApplication", "operatingSystem": "Web browser"}}]}]}</script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -43,11 +43,15 @@
 <section class="page-hero">
   <div class="wrap">
     <h1 class="reveal">What people say after a set with RepBot</h1>
-    <p class="reveal" style="--d:.08s">Real feedback from people who used RapidRoutines, shared with their permission. We use it to decide what to build next.</p>
+    <p class="reveal" style="--d:.08s">Real sets and real feedback from people who used RapidRoutines, shared with their permission. We use it to decide what to build next.</p>
   </div>
 </section>
 
 <section class="section" style="padding-top:24px">
+  <div class="wrap"><div class="clips"><figure class="clip reveal" style="--d:0.0s" data-play="clip"><div class="clip-media"><video muted loop playsinline preload="none" width="640" height="682" poster="/media/testimonials/pushup.jpg" aria-label="Push-ups, filmed from the side"><source src="/media/testimonials/pushup.mp4" type="video/mp4"></video><button class="clip-toggle" type="button" aria-label="Pause video" hidden><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button></div><figcaption><b>Push-ups, filmed from the side</b><span>Each rep counts once the elbows reach depth and lock out again</span></figcaption></figure><figure class="clip reveal" style="--d:0.08s" data-play="clip"><div class="clip-media"><video muted loop playsinline preload="none" width="576" height="616" poster="/media/testimonials/curl.jpg" aria-label="Bicep curls, filmed from the front"><source src="/media/testimonials/curl.mp4" type="video/mp4"></video><button class="clip-toggle" type="button" aria-label="Pause video" hidden><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button></div><figcaption><b>Bicep curls, filmed from the front</b><span>Left and right arm are tracked and counted on their own</span></figcaption></figure></div><p class="clips-note">Recorded by people trying an earlier version of RepBot. Video plays here only; nothing in the app records you.</p></div>
+</section>
+
+<section class="section" style="padding-top:0">
   <div class="wrap"><div class="quotes"><figure class="quote reveal" style="--d:0.0s"><blockquote>“This tool is great. I usually don't try that many form checkers but I have to say this one is cool. I tried a tool that counts my reps before and it was inaccurate, but <mark>this one is pretty accurate</mark>. I mean, this is the perfect tool to help beginners check their form.”</blockquote><figcaption><span class="avatar" aria-hidden="true">JM</span>Jonas M, RapidRoutines user</figcaption></figure><figure class="quote reveal" style="--d:0.08s"><blockquote>“A cool tool. The best part is <mark>the detection for each of my arms</mark>. Also, the design is effortless and straightforward. Adding more exercises would definitely be even cooler.”</blockquote><figcaption><span class="avatar" aria-hidden="true">AT</span>Aidric T, RapidRoutines user</figcaption></figure></div></div>
 </section>
 
@@ -55,7 +59,7 @@
   <div class="wrap">
     <div class="section-head reveal"><h2 class="h2">What we did with it</h2><p>Each piece of feedback above pointed at something specific.</p></div>
     <div class="values reveal">
-      <div><h3>“Pretty accurate”</h3><p>A rep now counts only when the joints pass both ends of the movement, and half reps are flagged in the set report instead of being counted.</p></div>
+      <div><h3>“Pretty accurate”</h3><p>A rep counts only when the joints pass both ends of the movement, and every frame is cleaned of misread joints first. Half reps are flagged instead of counted.</p></div>
       <div><h3>“Detection for each of my arms”</h3><p>Curls, lunges, pistol squats and other one-sided moves keep a separate count for the left and right side.</p></div>
       <div><h3>“Adding more exercises”</h3><p>RepBot went from 7 exercises to 30, and HoldBot and Mobility Scan added 9 holds and 6 tests.</p></div>
     </div>
@@ -81,9 +85,8 @@
         <li><a href="/dashboard/repbot">RepBot</a></li>
         <li><a href="/dashboard/holdbot">HoldBot</a></li>
         <li><a href="/dashboard/mobility">Mobility Scan</a></li>
-        <li><a href="/dashboard/planner">Planner</a></li>
         <li><a href="/dashboard/library">Library</a></li>
-        <li><a href="/dashboard/chatbot">Coach</a></li>
+        <li><a href="/dashboard/">Dashboard</a></li>
       </ul></nav>
       <nav aria-label="Company"><h2>Company</h2><ul>
         <li><a href="/about">About</a></li>
@@ -103,6 +106,6 @@
     </div>
   </div>
 </footer>
-<script src="/js/site.js" defer></script>
+<script src="/js/site.js?v=95b06d0032" defer></script>
 </body>
 </html>

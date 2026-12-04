@@ -1,5 +1,4 @@
 import PropTypes from "prop-types";
-import { AlertTriangle } from "lucide-react";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Stat } from "@/components/ui/stat";
 import { RepBars } from "@/components/charts/rep-bars";
@@ -9,7 +8,7 @@ const scoreColor = (s) => (s >= 80 ? "#4cc38a" : s >= 60 ? "#e2a336" : "#e5484d"
 const verdict = (s) => (s >= 90 ? "Excellent set" : s >= 80 ? "Strong set" : s >= 65 ? "Solid set" : "Work on form next set");
 
 /** Form Replay: the post-set report for a RepBot set. */
-export function FormReplay({ summary, actions }) {
+export function FormReplay({ summary, actions, highlight }) {
     if (!summary) return null;
     const isAngle = !/offset|lift/i.test(summary.signal?.label || "");
     const unit = isAngle ? "°" : "";
@@ -26,7 +25,7 @@ export function FormReplay({ summary, actions }) {
                     </div>
                 </ProgressRing>
                 <div className="min-w-0 flex-1">
-                    <p className="text-xs text-fg-3">Form Replay</p>
+                    <p className="text-xs text-fg-3">Form Replay · rep by rep</p>
                     <h2 id="replay-title" className="mt-1 text-xl text-fg">
                         {summary.name}: {summary.reps} reps
                         {summary.partials ? <span className="text-fg-3"> · {summary.partials} partial</span> : null}
@@ -41,23 +40,30 @@ export function FormReplay({ summary, actions }) {
 
             {summary.reps > 0 && (
                 <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-5">
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5">
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:col-span-5 2xl:grid-cols-5">
                         <Stat label="Tempo" value={tempo.down != null ? `${Number(tempo.down).toFixed(1)}/${Number(tempo.up).toFixed(1)}` : "–"}
-                            unit={tempo.down != null ? "s" : undefined} hint="Lowering / lifting" />
+                            unit={tempo.down != null ? "s" : undefined} hint="Down / up" />
                         <Stat
                             label="Range"
                             value={summary.rom?.avg != null ? `${summary.rom.avg}${unit}` : "–"}
                             hint={summary.rom?.consistency != null ? `±${summary.rom.consistency}${unit} rep to rep` : null}
                         />
+                        {summary.sides && (
+                            <Stat
+                                label="Symmetry"
+                                value={summary.symmetry != null ? `${Math.round(summary.symmetry * 100)}%` : "–"}
+                                hint={`L ${summary.sides.left} · R ${summary.sides.right}`}
+                            />
+                        )}
                         <Stat
-                            label="Symmetry"
-                            value={summary.symmetry != null ? `${Math.round(summary.symmetry * 100)}%` : "–"}
-                            hint={summary.sides ? `L ${summary.sides.left} · R ${summary.sides.right}` : "Both sides together"}
+                            label="Speed loss"
+                            value={summary.speed?.loss != null ? `${Math.round(summary.speed.loss * 100)}%` : "–"}
+                            hint={summary.speed?.loss != null ? "Early reps vs last two" : "Needs 4+ reps"}
                         />
                         <Stat
-                            label="Fatigue"
-                            value={summary.fatigue != null ? `${summary.fatigue > 0 ? "−" : "+"}${Math.abs(summary.fatigue)}` : "–"}
-                            hint={summary.fatigue != null ? "Score change, first vs last third" : "Needs 6+ reps"}
+                            label="Consistency"
+                            value={summary.consistency != null ? `${Math.round(summary.consistency * 100)}%` : "–"}
+                            hint="Same path rep to rep"
                         />
                     </div>
 
@@ -68,7 +74,7 @@ export function FormReplay({ summary, actions }) {
                             </p>
                             <p className="text-xs text-fg-3">Best {summary.bestScore}</p>
                         </div>
-                        <RepBars reps={reps} />
+                        <RepBars reps={reps} highlight={highlight} />
                     </div>
 
                     <div className="lg:col-span-3">
@@ -87,23 +93,6 @@ export function FormReplay({ summary, actions }) {
                         </div>
                     </div>
 
-                    {summary.faults?.length > 0 && (
-                        <div className="lg:col-span-5">
-                            <p className="mb-2 text-sm text-fg">
-                                <AlertTriangle className="h-4 w-4 text-caution" strokeWidth={1.5} /> What to fix
-                            </p>
-                            <ul className="grid gap-2 sm:grid-cols-2">
-                                {summary.faults.map((f) => (
-                                    <li key={f.id} className="flex items-start gap-3 rounded-xl border border-line bg-raised px-3 py-2.5 text-sm">
-                                        <span className="mt-0.5 font-mono text-xs tabular-nums text-caution">
-                                            {f.count}×
-                                        </span>
-                                        <span className="text-fg-2">{f.cue}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
                 </div>
             )}
         </section>
@@ -113,4 +102,5 @@ export function FormReplay({ summary, actions }) {
 FormReplay.propTypes = {
     summary: PropTypes.object,
     actions: PropTypes.node,
+    highlight: PropTypes.array,
 };

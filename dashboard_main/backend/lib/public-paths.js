@@ -1,4 +1,4 @@
-const PUBLIC_DIRS = ['chatbot', 'css', 'exercise-tracker', 'fonts', 'images', 'js', 'media', 'vendor'];
+const PUBLIC_DIRS = ['css', 'fonts', 'images', 'js', 'media', 'vendor'];
 const PUBLIC_PAGES = ['index', 'about', 'faq', 'contact-us', 'testimonials'];
 const PUBLIC_FILES = ['robots.txt', 'sitemap.xml'];
 

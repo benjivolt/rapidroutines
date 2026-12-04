@@ -23,6 +23,7 @@ jobs:
         run: |
           npm test
           TRIALS=10 npm run bench -- --check
+          TRIALS=24 npm run stress -- --check
       - name: Backend tests
         working-directory: dashboard_main/backend
         run: |

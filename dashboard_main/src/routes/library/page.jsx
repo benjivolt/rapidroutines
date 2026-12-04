@@ -312,9 +312,9 @@ const LibraryPage = () => {
             )}
 
             <p className="flex items-center gap-1.5 text-xs text-fg-3">
-                Blue segments are the muscles doing the work. Want a full program?{" "}
-                <Link to="/planner" className="inline-flex items-center gap-0.5 text-fg-2 hover:text-fg">
-                    Open the planner <ArrowUpRight size={12} strokeWidth={1.5} />
+                Blue segments are the muscles doing the work. Camera-tracked moves can be coached live in{" "}
+                <Link to="/repbot" className="inline-flex items-center gap-0.5 text-fg-2 hover:text-fg">
+                    RepBot <ArrowUpRight size={12} strokeWidth={1.5} />
                 </Link>
             </p>
 

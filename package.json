@@ -8,7 +8,7 @@
     "dev:ui": "npm --prefix dashboard_main run dev",
     "test": "npm --prefix packages/motion test && npm --prefix dashboard_main/backend test",
     "test:motion": "npm --prefix packages/motion test",
-    "bench": "npm --prefix packages/motion run bench -- --md ../../docs/benchmarks/motion-engine.md",
+    "bench": "npm --prefix packages/motion run bench -- --md ../../docs/benchmarks/motion-engine.md && npm --prefix packages/motion run stress -- --md ../../docs/benchmarks/motion-stress.md",
     "lint": "npm --prefix dashboard_main run lint",
     "build:dashboard": "npm --prefix dashboard_main run build && rm -rf dashboard && cp -R dashboard_main/dist dashboard"
   },

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/auth-context";
-import { useChatbot } from "@/contexts/chatbot-context";
 import { useExercises } from "@/contexts/exercise-context";
 import { useSavedExercises } from "@/contexts/saved-exercises-context";
 import { User, Mail, Clock, LogOut, Save, CheckCircle, AlertCircle } from "lucide-react";
@@ -9,8 +8,7 @@ import { cn } from "@/utils/cn";
 
 const ProfilePage = () => {
     const { user, logout, isAuthenticated, updateProfile, deleteAccount } = useAuth();
-    const { getChatHistory, deleteAllChatSessions } = useChatbot();
-    const { getExercises, deleteAllExercises } = useExercises();
+    const { exercises, deleteAllExercises } = useExercises();
     const { savedExercises, removeAllSavedExercises } = useSavedExercises();
     
     const navigate = useNavigate();
@@ -25,8 +23,7 @@ const ProfilePage = () => {
     const [deletePassword, setDeletePassword] = useState("");
     const emailChanged = Boolean(user && email.trim().toLowerCase() !== (user.email || "").toLowerCase());
     
-    const chatHistoryCount = getChatHistory().length;
-    const exercisesCount = getExercises().length;
+    const exercisesCount = exercises.length;
     const savedExercisesCount = savedExercises.length;
     
     useEffect(() => {
@@ -82,40 +79,19 @@ const ProfilePage = () => {
         }
     };
     
-    const clearChatbotHistory = () => {
-        if (confirm("Are you sure you want to clear all your chatbot history? This cannot be undone.")) {
-            try {
-                deleteAllChatSessions();
-                
-                setSuccessMessage("Chatbot history cleared successfully!");
-                
-                setTimeout(() => {
-                    setSuccessMessage("");
-                }, 2000);
-            } catch (error) {
-                console.error("Error clearing chatbot history:", error);
-                setErrorMessage("Error clearing chatbot history. Please try again.");
-                
-                setTimeout(() => {
-                    setErrorMessage("");
-                }, 3000);
-            }
-        }
-    };
-    
     const clearExerciseHistory = () => {
-        if (confirm("Are you sure you want to clear your RepBot history? This cannot be undone.")) {
+        if (confirm("Clear every set and hold in your training log? The coach will lose its comparisons. This cannot be undone.")) {
             try {
                 deleteAllExercises();
                 
-                setSuccessMessage("RepBot history cleared successfully!");
+                setSuccessMessage("Training log cleared");
                 
                 setTimeout(() => {
                     setSuccessMessage("");
                 }, 2000);
             } catch (error) {
-                console.error("Error clearing RepBot history:", error);
-                setErrorMessage("Error clearing RepBot history. Please try again.");
+                console.error("Error clearing training log:", error);
+                setErrorMessage("Could not clear the training log. Try again.");
                 
                 setTimeout(() => {
                     setErrorMessage("");
@@ -423,31 +399,9 @@ const ProfilePage = () => {
                                 </div>
                             
                                 <div className="rounded-lg border border-line p-5">
-                                    <h3 className="mb-1 font-medium text-fg">Chatbot History</h3>
+                                    <h3 className="mb-1 font-medium text-fg">Training log</h3>
                                     <p className="mb-4 text-sm text-fg-3">
-                                        {chatHistoryCount} {chatHistoryCount === 1 ? 'conversation' : 'conversations'}
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        <Link
-                                            to="/chatbot"
-                                            className="rounded-lg bg-fg px-3 py-2 text-sm font-medium text-canvas hover:bg-white"
-                                        >
-                                            Open chats
-                                        </Link>
-                                        <button 
-                                            className="rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg-2 hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50"
-                                            onClick={clearChatbotHistory}
-                                            disabled={chatHistoryCount === 0}
-                                        >
-                                            Clear chats
-                                        </button>
-                                    </div>
-                                </div>
-                                
-                                <div className="rounded-lg border border-line p-5">
-                                    <h3 className="mb-1 font-medium text-fg">RepBot History</h3>
-                                    <p className="mb-4 text-sm text-fg-3">
-                                        {exercisesCount} camera {exercisesCount === 1 ? 'session' : 'sessions'}
+                                        {exercisesCount} {exercisesCount === 1 ? 'set or hold' : 'sets and holds'} from RepBot and HoldBot. The coach compares against these
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <Link
@@ -461,7 +415,7 @@ const ProfilePage = () => {
                                             disabled={exercisesCount === 0}
                                             onClick={clearExerciseHistory}
                                         >
-                                            Clear RepBot History
+                                            Clear training log
                                         </button>
                                     </div>
                                 </div>

@@ -307,6 +307,39 @@
     });
   };
 
+  /* Testimonial clips: muted loops that play only while on screen, with a pause button.
+     With reduced motion they wait for a press instead of starting by themselves. */
+  players.clip = function (root) {
+    var video = root.querySelector("video");
+    var btn = root.querySelector(".clip-toggle");
+    if (!video || !btn) return;
+    var userPaused = reduce;
+    var onScreen = false;
+    btn.hidden = false;
+    function sync() {
+      var paused = userPaused || !onScreen;
+      btn.classList.toggle("paused", userPaused);
+      btn.setAttribute("aria-label", userPaused ? "Play video" : "Pause video");
+      if (paused) video.pause();
+      else {
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+    btn.addEventListener("click", function () {
+      userPaused = !userPaused;
+      sync();
+    });
+    new IntersectionObserver(
+      function (e) {
+        onScreen = e[0].isIntersecting;
+        sync();
+      },
+      { threshold: 0.35 }
+    ).observe(root);
+    sync();
+  };
+
   /* Contact form: posts JSON to /api/contact */
   var form = document.getElementById("contactForm");
   if (form) {

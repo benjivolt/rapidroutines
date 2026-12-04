@@ -38,11 +38,7 @@ describe('user data', () => {
     assert.deepEqual(res.body, {
       savedExercises: [],
       exerciseLog: [],
-      chatHistory: [],
-      rapidTreeProgress: {},
-      trackerExercises: [],
       mobilityScans: [],
-      workoutPlan: null,
     });
   });
 
@@ -50,11 +46,7 @@ describe('user data', () => {
     const payloads = {
       savedExercises: [{ name: 'Push-up' }],
       exerciseLog: [{ exercise: 'Squat', reps: 10 }],
-      chatHistory: [{ role: 'user', content: 'hi' }],
-      rapidTreeProgress: { level: 3 },
-      trackerExercises: [{ name: 'Lunge' }],
       mobilityScans: [{ overall: 72, tests: { deepSquat: { value: 118, score: 80 } } }],
-      workoutPlan: { goal: 'strength', days: [1, 3, 5], log: [] },
     };
     for (const [dataType, data] of Object.entries(payloads)) {
       const res = await save(a.token, { dataType, data });
@@ -106,18 +98,18 @@ describe('user data', () => {
   });
 
   it('returns 413 for data over 256KB', async () => {
-    const res = await save(a.token, { dataType: 'chatHistory', data: ['x'.repeat(260 * 1024)] });
+    const res = await save(a.token, { dataType: 'savedExercises', data: ['x'.repeat(260 * 1024)] });
     assert.equal(res.status, 413);
     assert.equal(await UserData.countDocuments(), 0);
   });
 
   it('measures the cap in bytes, not characters', async () => {
-    const res = await save(a.token, { dataType: 'chatHistory', data: ['é'.repeat(140 * 1024)] });
+    const res = await save(a.token, { dataType: 'savedExercises', data: ['é'.repeat(140 * 1024)] });
     assert.equal(res.status, 413);
   });
 
   it('accepts data just under the cap', async () => {
-    const res = await save(a.token, { dataType: 'chatHistory', data: ['x'.repeat(200 * 1024)] });
+    const res = await save(a.token, { dataType: 'savedExercises', data: ['x'.repeat(200 * 1024)] });
     assert.equal(res.status, 200);
   });
   it('returns a generic 500 if measuring the payload throws', async () => {
@@ -127,7 +119,7 @@ describe('user data', () => {
       return realByteLength.call(this, value, ...rest);
     };
     try {
-      const res = await save(a.token, { dataType: 'chatHistory', data: ['__boom__'] });
+      const res = await save(a.token, { dataType: 'savedExercises', data: ['__boom__'] });
       assert.equal(res.status, 500);
       assert.deepEqual(res.body, { message: 'Could not save your data.' });
     } finally {
@@ -137,7 +129,13 @@ describe('user data', () => {
 
   it('applies the cap to each data type separately', async () => {
     const big = ['x'.repeat(200 * 1024)];
-    assert.equal((await save(a.token, { dataType: 'chatHistory', data: big })).status, 200);
+    assert.equal((await save(a.token, { dataType: 'savedExercises', data: big })).status, 200);
     assert.equal((await save(a.token, { dataType: 'exerciseLog', data: big })).status, 200);
+  });
+
+  it('rejects retired data types', async () => {
+    for (const dataType of ['chatHistory', 'rapidTreeProgress', 'trackerExercises', 'workoutPlan']) {
+      assert.equal((await save(a.token, { dataType, data: [1] })).status, 400, dataType);
+    }
   });
 });

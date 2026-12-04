@@ -6,37 +6,37 @@ in view), 24 or 30 fps. Plus 20 s of noisy idle per exercise.
 
 | Exercise | Exact count | Rep error | False reps (20 s idle) | µs / frame |
 | --- | ---: | ---: | ---: | ---: |
-| Push-Up | 100% | 0.0% | 0 | 10.5 |
-| Wide Push-Up | 100% | 0.0% | 0 | 7.8 |
-| Diamond Push-Up | 100% | 0.0% | 0 | 7.1 |
-| Pike Push-Up | 100% | 0.0% | 0 | 6.3 |
-| Dip | 100% | 0.0% | 0 | 6.6 |
-| Shoulder Press | 100% | 0.0% | 0 | 6.4 |
-| Overhead Tricep Extension | 100% | 0.0% | 0 | 6.2 |
-| Pull-Up | 100% | 0.0% | 0 | 6.4 |
-| Inverted Row | 100% | 0.0% | 0 | 7.8 |
-| Bicep Curl | 100% | 0.0% | 0 | 6.2 |
-| Lateral Raise | 100% | 0.0% | 0 | 6.6 |
-| Squat | 100% | 0.0% | 0 | 6.7 |
-| Sumo Squat | 100% | 0.0% | 0 | 6.5 |
-| Jump Squat | 100% | 0.0% | 0 | 6.0 |
-| Lunge | 100% | 0.0% | 0 | 6.3 |
-| Bulgarian Split Squat | 100% | 0.0% | 0 | 5.5 |
-| Pistol Squat | 100% | 0.0% | 0 | 7.1 |
-| Cossack Squat | 100% | 0.0% | 0 | 7.0 |
-| Glute Bridge | 100% | 0.0% | 0 | 6.1 |
-| Calf Raise | 100% | 0.0% | 0 | 6.3 |
-| Hip Hinge / Good Morning | 100% | 0.0% | 0 | 5.9 |
-| Sit-Up | 100% | 0.0% | 0 | 7.0 |
-| Lying Leg Raise | 100% | 0.0% | 0 | 6.9 |
+| Push-Up | 100% | 0.0% | 0 | 11.7 |
+| Wide Push-Up | 100% | 0.0% | 0 | 8.7 |
+| Diamond Push-Up | 100% | 0.0% | 0 | 9.1 |
+| Pike Push-Up | 100% | 0.0% | 0 | 8.0 |
+| Dip | 100% | 0.0% | 0 | 8.5 |
+| Shoulder Press | 100% | 0.0% | 0 | 7.5 |
+| Overhead Tricep Extension | 100% | 0.0% | 0 | 7.2 |
+| Pull-Up | 100% | 0.0% | 0 | 7.3 |
+| Inverted Row | 100% | 0.0% | 0 | 9.1 |
+| Bicep Curl | 100% | 0.0% | 0 | 9.0 |
+| Lateral Raise | 100% | 0.0% | 0 | 7.7 |
+| Squat | 100% | 0.0% | 0 | 8.9 |
+| Sumo Squat | 100% | 0.0% | 0 | 6.3 |
+| Jump Squat | 100% | 0.0% | 0 | 10.3 |
+| Lunge | 100% | 0.0% | 0 | 7.3 |
+| Bulgarian Split Squat | 100% | 0.0% | 0 | 5.9 |
+| Pistol Squat | 100% | 0.0% | 0 | 8.0 |
+| Cossack Squat | 100% | 0.0% | 0 | 7.3 |
+| Glute Bridge | 100% | 0.0% | 0 | 7.2 |
+| Calf Raise | 100% | 0.0% | 0 | 6.7 |
+| Hip Hinge / Good Morning | 100% | 0.0% | 0 | 7.6 |
+| Sit-Up | 100% | 0.0% | 0 | 6.7 |
+| Lying Leg Raise | 100% | 0.0% | 0 | 9.4 |
 | Hanging Leg Raise | 100% | 0.0% | 0 | 7.1 |
-| V-Up | 100% | 0.0% | 0 | 7.0 |
-| Russian Twist | 100% | 0.0% | 0 | 6.7 |
-| Mountain Climber | 100% | 0.0% | 0 | 6.8 |
-| Jumping Jack | 100% | 0.0% | 0 | 5.3 |
-| Burpee | 100% | 0.0% | 0 | 4.8 |
-| High Knees | 100% | 0.0% | 0 | 6.8 |
-| **Average** | **100.0%** | **0.00%** | **0** | **6.7** |
+| V-Up | 100% | 0.0% | 0 | 8.0 |
+| Russian Twist | 100% | 0.0% | 0 | 8.4 |
+| Mountain Climber | 100% | 0.0% | 0 | 6.9 |
+| Jumping Jack | 100% | 0.0% | 0 | 5.7 |
+| Burpee | 100% | 0.0% | 0 | 4.3 |
+| High Knees | 100% | 0.0% | 0 | 6.9 |
+| **Average** | **100.0%** | **0.00%** | **0** | **7.8** |
 
 | Hold | Timed of 10 s (good form) | Timed of 10 s (broken form) |
 | --- | ---: | ---: |

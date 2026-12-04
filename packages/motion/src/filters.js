@@ -38,27 +38,52 @@ export class OneEuroFilter {
   }
 }
 
-/** Running median over a fixed window, used for baselines such as standing ankle height. */
+/**
+ * Running median over a fixed window, used for baselines such as standing ankle height and
+ * learned bone lengths. Keeps a sorted copy of the window, updated by binary-search insert and
+ * delete, so each push is O(window) moves and reading the median is O(1).
+ */
 export class RollingMedian {
   constructor(size = 15) {
     this.size = size;
-    this.values = [];
+    this.reset();
   }
 
   push(v) {
     if (!Number.isFinite(v)) return this.value();
     this.values.push(v);
-    if (this.values.length > this.size) this.values.shift();
+    insertSorted(this.sorted, v);
+    if (this.values.length > this.size) removeSorted(this.sorted, this.values.shift());
     return this.value();
   }
 
   value() {
-    if (!this.values.length) return null;
-    const s = [...this.values].sort((a, b) => a - b);
-    return s[Math.floor(s.length / 2)];
+    const n = this.sorted.length;
+    return n ? this.sorted[Math.floor(n / 2)] : null;
   }
 
   reset() {
     this.values = [];
+    this.sorted = [];
   }
+}
+
+function lowerBound(arr, v) {
+  let lo = 0;
+  let hi = arr.length;
+  while (lo < hi) {
+    const m = (lo + hi) >> 1;
+    if (arr[m] < v) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+
+function insertSorted(arr, v) {
+  arr.splice(lowerBound(arr, v), 0, v);
+}
+
+function removeSorted(arr, v) {
+  const i = lowerBound(arr, v);
+  if (arr[i] === v) arr.splice(i, 1);
 }

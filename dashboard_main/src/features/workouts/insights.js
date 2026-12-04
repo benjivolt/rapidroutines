@@ -22,7 +22,7 @@ const KEYWORDS = [
     ["cardio", /run|jump|burpee|cardio|bike|knee|sprint|jack|climber|rope|walk/],
 ];
 
-/** Category of a tracker exercise name ("Pull-Ups" → pull). Unknown names return "other". */
+/** Category of an exercise name ("Pull-Ups" → pull). Unknown names return "other". */
 export function categorize(name = "") {
     const n = String(name).toLowerCase().trim();
     if (NAME_TO_CAT[n]) return NAME_TO_CAT[n];
@@ -41,13 +41,6 @@ const num = (v) => {
     return Number.isFinite(n) ? n : 0;
 };
 
-/** Volume points: reps count 1, every 10 s held counts 1. */
-export function trackerVolume(t) {
-    const sets = Math.max(1, num(t.sets));
-    const reps = num(t.reps);
-    return reps ? sets * reps : Math.round((sets * num(t.time)) / 10);
-}
-
 const startOfDay = (t) => {
     const d = new Date(t);
     d.setHours(0, 0, 0, 0);
@@ -57,18 +50,11 @@ const dayKey = (d) => {
     const x = new Date(d);
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 };
-const trackerTime = (t) => {
-    const ts = new Date(t.timestamp).getTime();
-    if (Number.isFinite(ts)) return ts;
-    const d = new Date(`${t.date}T12:00:00`).getTime();
-    return Number.isFinite(d) ? d : NaN;
-};
-
 /**
- * Everything the dashboard charts need, from the camera log (RepBot/HoldBot)
- * and the manual tracker. Pure function of its inputs plus `now`.
+ * Everything the dashboard charts need, from the camera log (RepBot and HoldBot).
+ * Volume points: a rep counts 1, every 10 s held counts 1. Pure function of its inputs plus `now`.
  */
-export function buildInsights(log = [], tracker = [], now = new Date()) {
+export function buildInsights(log = [], now = new Date()) {
     const events = [];
     for (const e of Array.isArray(log) ? log : []) {
         const t = new Date(e.timestamp).getTime();
@@ -84,22 +70,8 @@ export function buildInsights(log = [], tracker = [], now = new Date()) {
             reps: hold ? 0 : num(e.count),
             seconds: hold ? num(e.seconds) : 0,
             score: Number.isFinite(e.score) ? e.score : null,
-        });
-    }
-    for (const x of Array.isArray(tracker) ? tracker : []) {
-        const t = trackerTime(x);
-        if (!Number.isFinite(t)) continue;
-        const sets = Math.max(1, num(x.sets));
-        events.push({
-            t,
-            source: "tracker",
-            id: `t:${String(x.exercise).toLowerCase()}`,
-            name: x.exercise,
-            cat: categorize(x.exercise),
-            volume: trackerVolume(x),
-            reps: sets * num(x.reps),
-            seconds: num(x.reps) ? 0 : sets * num(x.time),
-            score: null,
+            depth: Number.isFinite(e.depth) ? e.depth : null,
+            heldTo: Number.isFinite(e.heldTo) ? e.heldTo : null,
         });
     }
     events.sort((a, b) => a.t - b.t);
@@ -140,7 +112,7 @@ export function buildInsights(log = [], tracker = [], now = new Date()) {
         weekly.push({
             key: dayKey(from),
             label: from.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-            values: { repbot: 0, holdbot: 0, tracker: 0 },
+            values: { repbot: 0, holdbot: 0 },
             current: w === 0,
         });
     }

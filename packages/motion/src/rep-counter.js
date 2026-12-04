@@ -1,6 +1,8 @@
 import { OneEuroFilter, RollingMedian } from './filters.js';
 import { clamp } from './geometry.js';
 
+const VIEW_LABEL = { side: 'Turn side-on to the camera.', front: 'Face the camera.' };
+
 /**
  * Generic rep counter. Every exercise is described by one scalar signal (usually a joint angle)
  * and two thresholds: `rest`, where a rep starts and ends, and `peak`, the depth a rep must reach.
@@ -25,6 +27,10 @@ const POSITION_MEMORY_MS = 1500;
 const TIMELINE_STEP_MS = 66;
 const TIMELINE_MAX = 2400;
 const TEMPO_TARGET_S = 0.45;
+const SHAPE_POINTS = 20;
+const TRACE_MAX = 600;
+const VIEW_CUE_MS = 9000;
+const VIEW_SETTLE = 20; // frames of view estimate before judging the camera angle
 
 export class RepCounter {
   /**
@@ -51,6 +57,8 @@ export class RepCounter {
     this.lastRepBySide = {};
     this.anklesRest = new RollingMedian(9);
     this.torsoRest = new RollingMedian(9);
+    this.yawMed = new RollingMedian(31);
+    this.shapes = [];
   }
 
   /** Feed one frame. Returns the live state for the UI plus the events this frame produced. */
@@ -77,6 +85,7 @@ export class RepCounter {
       }
       tr.hidden = 0;
       visible = true;
+      const conf = this.confidenceOf(pose, side);
 
       const raw = ex.signal(pose, side);
       if (raw == null || !Number.isFinite(raw)) continue;
@@ -110,6 +119,10 @@ export class RepCounter {
 
       const cyc = tr.cycle;
       cyc.maxU = Math.max(cyc.maxU, u);
+      if (cyc.trace.length < TRACE_MAX) cyc.trace.push(u);
+      cyc.confSum += conf;
+      cyc.confN += 1;
+      if (pose.has3D) cyc.n3D += 1;
       const further = ex.peak < ex.rest ? s < cyc.extreme : s > cyc.extreme;
       if (further) {
         cyc.extreme = s;
@@ -153,6 +166,8 @@ export class RepCounter {
       }
     }
 
+    if (visible) this.checkView(pose, primary, events, tMs);
+
     if (primary && tMs - (this.timeline.at(-1)?.t ?? -Infinity) >= TIMELINE_STEP_MS) {
       this.timeline.push({ t: tMs - this.startT, v: round1(primary.signal) });
       if (this.timeline.length > TIMELINE_MAX) this.timeline.splice(0, this.timeline.length - TIMELINE_MAX);
@@ -168,8 +183,31 @@ export class RepCounter {
       visible,
       inPosition,
       faults: [...activeFaults],
+      view: this.viewNow,
       events,
     };
+  }
+
+  /** 0..1: how clearly the joints this exercise needs are seen, from landmark visibility. */
+  confidenceOf(pose, side) {
+    const joints = this.ex.joints || [];
+    if (!joints.length) return 1;
+    const sideConf = (s) => Math.min(...joints.map((j) => pose.vis(j, s)));
+    return side ? sideConf(side) : Math.max(sideConf('left'), sideConf('right'));
+  }
+
+  /** Learns the camera angle at rest and gives one setup tip when it does not suit the move. */
+  checkView(pose, primary, events, tMs) {
+    if (primary && primary.phase !== 'rest') return;
+    const yaw = pose.yaw;
+    if (yaw == null) return;
+    this.yawMed.push(yaw);
+    if (this.yawMed.values.length < VIEW_SETTLE) return;
+    const y = this.yawMed.value();
+    this.viewNow = y < 30 ? 'front' : y > 60 ? 'side' : 'diagonal';
+    const want = this.ex.view;
+    const wrong = (want === 'side' && y < 35) || (want === 'front' && y > 60);
+    if (wrong) this.cue(events, `view:${this.ex.id}`, VIEW_LABEL[want], tMs, VIEW_CUE_MS, 'setup');
   }
 
   jointsVisible(pose, side) {
@@ -210,6 +248,10 @@ export class RepCounter {
       bad: {},
       met: new Set(),
       confirmUntil: 0,
+      trace: [tr.u],
+      confSum: 0,
+      confN: 0,
+      n3D: 0,
     };
   }
 
@@ -284,6 +326,12 @@ export class RepCounter {
     const tempo = (clamp(down / TEMPO_TARGET_S, 0, 1) + clamp(up / TEMPO_TARGET_S, 0, 1)) / 2;
     const score = Math.round(100 * (0.45 * depth + 0.4 * form + 0.15 * tempo));
     const side = key === 'both' ? null : key;
+    // Rep speed: range travelled in the lifting half, per second (degrees or units per second).
+    const travel = Math.abs(cyc.extreme - ex.rest);
+    const liftS = ex.concentric === 'out' ? down : ex.concentric === 'cycle' ? (end - cyc.start) / 2000 : up;
+    const speed = liftS > 0.05 ? travel / liftS : null;
+    const confidence = cyc.confN ? (cyc.confSum / cyc.confN) * (cyc.n3D / cyc.confN >= 0.5 ? 1 : 0.9) : null;
+    this.shapes.push(resample(cyc.trace, SHAPE_POINTS));
 
     let paired = false;
     if (side && this.pairWindowMs > 0) {
@@ -309,6 +357,8 @@ export class RepCounter {
       form: round2(form),
       tempo: round2(tempo),
       score,
+      speed: round1(speed),
+      confidence: round2(confidence),
       faults: [...cyc.faults],
     };
     for (const id of cyc.faults) this.faultCounts[id] = (this.faultCounts[id] || 0) + 1;
@@ -372,6 +422,15 @@ export class RepCounter {
     const third = Math.max(1, Math.floor(reps.length / 3));
     const fatigue = reps.length >= 6 ? round1(avg(scores.slice(0, third)) - avg(scores.slice(-third))) : null;
 
+    const speeds = reps.map((r) => r.speed).filter((v) => v != null);
+    let speedLoss = null;
+    if (speeds.length >= 4) {
+      const best = Math.max(...speeds.slice(0, 3));
+      const last = avg(speeds.slice(-2));
+      speedLoss = best > 0 ? round2(Math.max(0, (best - last) / best)) : null;
+    }
+    const shape = this.consistency();
+
     return {
       exerciseType: this.ex.id,
       name: this.ex.name,
@@ -386,6 +445,11 @@ export class RepCounter {
       bySide,
       symmetry,
       fatigue,
+      speed: { first: round1(speeds[0] ?? null), best: round1(speeds.length ? Math.max(...speeds) : null), last: round1(speeds.at(-1) ?? null), loss: speedLoss },
+      consistency: shape.score,
+      outliers: shape.outliers,
+      confidence: round2(avg(reps.map((r) => r.confidence).filter((v) => v != null))),
+      view: { expected: this.ex.view ?? null, seen: this.viewNow ?? null },
       faults: Object.entries(this.faultCounts)
         .map(([id, count]) => ({ id, count, cue: this.ex.checks.find((c) => c.id === id)?.cue }))
         .sort((a, b) => b.count - a.count),
@@ -394,6 +458,43 @@ export class RepCounter {
       signal: { label: this.ex.signalLabel, rest: this.ex.rest, peak: this.ex.peak, ideal: this.ex.ideal ?? null },
     };
   }
+
+  /**
+   * How alike the reps are. Each rep's progress curve is resampled to a fixed length and compared
+   * with the pointwise median of all reps; 1 means identical shapes. Reps far from the median
+   * shape (a bounce, a pause, a cut-short lift) are listed as outliers.
+   */
+  consistency() {
+    const shapes = this.shapes;
+    if (shapes.length < 3) return { score: null, outliers: [] };
+    const median = Array.from({ length: SHAPE_POINTS }, (_, i) => {
+      const col = shapes.map((sh) => sh[i]).sort((a, b) => a - b);
+      return col[Math.floor(col.length / 2)];
+    });
+    const devs = shapes.map((sh) => Math.sqrt(sh.reduce((s, v, i) => s + (v - median[i]) ** 2, 0) / SHAPE_POINTS));
+    const sorted = [...devs].sort((a, b) => a - b);
+    const typical = sorted[Math.floor(sorted.length / 2)];
+    const outliers = devs
+      .map((d, i) => ({ d, n: i + 1 }))
+      .filter((x) => x.d > Math.max(0.12, typical * 2.5))
+      .map((x) => x.n);
+    const mean = devs.reduce((a, b) => a + b, 0) / devs.length;
+    return { score: round2(clamp(1 - mean / 0.3, 0, 1)), outliers };
+  }
+}
+
+/** Linear resample of a sequence to n points. */
+function resample(arr, n) {
+  if (!arr.length) return new Array(n).fill(0);
+  if (arr.length === 1) return new Array(n).fill(arr[0]);
+  const out = new Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const x = (i / (n - 1)) * (arr.length - 1);
+    const lo = Math.floor(x);
+    const hi = Math.min(arr.length - 1, lo + 1);
+    out[i] = arr[lo] + (arr[hi] - arr[lo]) * (x - lo);
+  }
+  return out;
 }
 
 function newTracker() {
