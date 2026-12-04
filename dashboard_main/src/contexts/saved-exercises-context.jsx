@@ -2,6 +2,7 @@ import { createContext, useState, useContext, useEffect } from "react";
 import PropTypes from "prop-types";
 import { useAuth } from "./auth-context";
 import axios from "axios";
+import { getUserData } from "@/features/user-data";
 
 const SavedExercisesContext = createContext({});
 
@@ -20,8 +21,8 @@ export const SavedExercisesProvider = ({ children }) => {
 
       try {
         setIsLoading(true);
-        const response = await axios.get("/api/user-data/get-data");
-        setSavedExercises(response.data.savedExercises || []);
+        const data = await getUserData();
+        setSavedExercises(data.savedExercises || []);
       } catch (error) {
         console.error("Error fetching saved exercises:", error);
         setSavedExercises([]);

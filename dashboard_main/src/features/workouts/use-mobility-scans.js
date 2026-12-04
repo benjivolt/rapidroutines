@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import { getUserData } from "@/features/user-data";
 import { useAuth } from "@/contexts/auth-context";
 
 const LOCAL_KEY = "rr:mobility-scans";
@@ -29,8 +30,8 @@ export function useMobilityScans() {
                 return;
             }
             try {
-                const res = await axios.get("/api/user-data/get-data");
-                if (!cancelled) setScans(Array.isArray(res.data.mobilityScans) ? res.data.mobilityScans : []);
+                const data = await getUserData();
+                if (!cancelled) setScans(Array.isArray(data.mobilityScans) ? data.mobilityScans : []);
             } catch {
                 if (!cancelled) setScans([]);
             } finally {

@@ -37,7 +37,7 @@ export function SignalChart({ timeline, rest, peak, ideal, reps = [], unit = "°
             ].map(([v, label, color]) => (
                 <g key={label}>
                     <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke={color} strokeDasharray="4 4" strokeWidth="1" />
-                    <text x={PAD.l - 6} y={y(v) + 3} textAnchor="end" className="fill-slate-400 text-[10px]">
+                    <text x={PAD.l - 6} y={y(v) + 3} textAnchor="end" className="fill-slate-500 text-[10px]">
                         {fmt(v)}
                         {unit}
                     </text>
@@ -52,10 +52,10 @@ export function SignalChart({ timeline, rest, peak, ideal, reps = [], unit = "°
                     </circle>
                 </g>
             ))}
-            <text x={W - PAD.r} y={H - 6} textAnchor="end" className="fill-slate-400 text-[10px]">
+            <text x={W - PAD.r} y={H - 6} textAnchor="end" className="fill-slate-500 text-[10px]">
                 {seconds}s
             </text>
-            <text x={PAD.l} y={H - 6} className="fill-slate-400 text-[10px]">
+            <text x={PAD.l} y={H - 6} className="fill-slate-500 text-[10px]">
                 0s
             </text>
         </svg>

@@ -1,4 +1,22 @@
-import { lazy, Suspense } from "react";
+import { lazy as reactLazy, Suspense } from "react";
+
+// After a deploy, an open tab may ask for route chunks that no longer exist.
+// Reload once to pick up the new build instead of showing a blank page.
+const lazy = (load) =>
+    reactLazy(() =>
+        load().catch((err) => {
+            const key = "rr:chunk-reload";
+            if (!sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, "1");
+                window.location.reload();
+                return new Promise(() => {});
+            }
+            throw err;
+        }).then((mod) => {
+            sessionStorage.removeItem("rr:chunk-reload");
+            return mod;
+        }),
+    );
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import PropTypes from "prop-types";
 import Layout from "@/routes/layout";

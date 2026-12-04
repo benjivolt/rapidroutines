@@ -171,7 +171,7 @@ const HoldBotPage = () => {
             <PageHeader
                 eyebrow="Train · HoldBot"
                 title="HoldBot"
-                description="A judge for static holds. The clock only runs while your body is actually in position, and lever and planche holds report which progression you're holding."
+                description="Times skill holds. The clock runs only while your form holds."
                 actions={
                     voiceSupported() && (
                         <button type="button" onClick={() => setVoiceOn((v) => !v)} className="btn-secondary" aria-pressed={voiceOn}>

@@ -3,6 +3,7 @@ import { MAX_LOG_ENTRIES } from "@/features/workouts/log";
 import PropTypes from "prop-types";
 import { useAuth } from "./auth-context";
 import axios from "axios";
+import { getUserData } from "@/features/user-data";
 
 const ExerciseContext = createContext({});
 
@@ -21,8 +22,8 @@ export const ExerciseProvider = ({ children }) => {
 
       try {
         setIsLoading(true);
-        const response = await axios.get("/api/user-data/get-data");
-        setExercises(response.data.exerciseLog || []);
+        const data = await getUserData();
+        setExercises(data.exerciseLog || []);
       } catch (error) {
         console.error("Error fetching exercise log:", error);
         setExercises([]);

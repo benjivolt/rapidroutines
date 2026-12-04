@@ -128,7 +128,7 @@ const MobilityPage = () => {
             <PageHeader
                 eyebrow="Assess · Mobility Scan"
                 title="Mobility Scan"
-                description="Six guided range-of-motion tests build your mobility profile, point out left/right imbalances, and suggest the stretches that would help most."
+                description="Six camera tests. Get a mobility profile, left/right gaps and stretches to fix them."
                 actions={
                     finished ? (
                         <button type="button" className="btn-secondary" onClick={restart}>

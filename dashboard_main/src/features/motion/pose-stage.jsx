@@ -41,7 +41,7 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
                         <div className="max-w-md">
                             <p className="text-lg font-semibold text-white">Your camera, your coach</p>
                             <p className="mt-1 text-sm text-slate-300">
-                                {setupHint || "Step back until your whole body is in frame."} Video never leaves your device; all analysis runs in your browser.
+                                {setupHint || "Step back until your whole body is in frame."} Video stays on your device.
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-2">
