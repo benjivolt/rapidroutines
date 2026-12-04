@@ -50,22 +50,31 @@ const LoginPage = () => {
     return (
         <AuthShell
             title="Welcome back"
-            subtitle="Sign in to see your sessions, streak and skill progress."
+            subtitle="Sign in to see your sets, debriefs and coach notes"
             footer={
                 <>
                     New to RapidRoutines?{" "}
-                    <Link to="/signup" className="font-medium text-accent hover:underline">
+                    <Link
+                        to="/signup"
+                        className="font-medium text-accent hover:underline"
+                    >
                         Create an account
                     </Link>
-                    <span className="mx-2 text-fg-2">·</span>
-                    <Link to="/" className="font-medium text-fg-3 hover:text-fg">
+                    <Link
+                        to="/"
+                        className="mt-2 block text-fg-3 hover:text-fg"
+                    >
                         Continue as guest
                     </Link>
                 </>
             }
         >
             <FormError>{error}</FormError>
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form
+                onSubmit={handleSubmit}
+                className="space-y-4"
+                noValidate
+            >
                 <Field
                     id="email"
                     label="Email"
@@ -88,7 +97,10 @@ const LoginPage = () => {
                     disabled={busy}
                     error={fieldErrors.password}
                     hint={
-                        <Link to="/forgot-password" className="text-xs font-medium text-accent hover:underline">
+                        <Link
+                            to="/forgot-password"
+                            className="text-xs font-medium text-accent hover:underline"
+                        >
                             Forgot password?
                         </Link>
                     }
@@ -112,7 +124,11 @@ const LoginPage = () => {
                     />
                     Remember my email
                 </label>
-                <button type="submit" disabled={busy} className="btn-primary h-11 w-full">
+                <button
+                    type="submit"
+                    disabled={busy}
+                    className="btn-primary h-11 w-full"
+                >
                     {busy ? (
                         <>
                             <Loader2 className="h-4 w-4 animate-spin" /> Signing in…
