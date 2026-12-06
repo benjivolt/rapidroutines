@@ -168,17 +168,17 @@ const HoldBotPage = () => {
                     {cue.text}
                 </div>
             )}
-            <div className="absolute bottom-3 left-3 rounded-xl bg-black/60 p-3 backdrop-blur sm:bottom-4 sm:left-4">
-                <ProgressRing value={pct} size={104} stroke={5} color={live.inForm ? "#4cc38a" : "#e2a336"} track="rgba(255,255,255,.15)" label={`${fmt(seconds)} seconds held`}>
+            <div className="absolute bottom-3 left-3 rounded-2xl bg-black/55 p-3 ring-1 ring-white/10 backdrop-blur-md sm:bottom-4 sm:left-4">
+                <ProgressRing value={pct} size={124} stroke={4} color={live.inForm ? "#4cc38a" : "#e2a336"} track="rgba(255,255,255,.15)" label={`${fmt(seconds)} seconds held`}>
                     <div className="text-center text-white">
-                        <p className="font-mono text-3xl tabular-nums leading-none">{fmt(seconds)}</p>
+                        <p className="numeral text-[44px]">{fmt(seconds)}</p>
                         <p className="mt-1 text-[11px] text-white/60">{live.inForm ? "holding" : live.counting ? "hold it" : "paused"}</p>
                     </div>
                 </ProgressRing>
             </div>
             <div className="absolute bottom-4 right-4 rounded-xl bg-black/60 px-3 py-2 text-right text-white backdrop-blur">
                 <p className="text-[11px] text-white/60">Form</p>
-                <p className="font-mono text-2xl tabular-nums">{live.quality}</p>
+                <p className="numeral text-[32px]">{live.quality}</p>
             </div>
         </div>
     );
@@ -206,7 +206,7 @@ const HoldBotPage = () => {
 
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div ref={stageRef} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
-                    <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={hold.setup} />
+                    <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={hold.setup} figure={hold.id} />
 
                     <div className="panel flex flex-wrap items-center gap-2 p-2">
                         <button type="button" className="btn-primary" onClick={stopAndScore} disabled={!seconds}>
@@ -223,11 +223,11 @@ const HoldBotPage = () => {
                             <RotateCcw className="h-4 w-4" /> Reset
                         </button>
                         <span className="ml-auto text-sm text-fg-3">
-                            Best <span className="font-mono tabular-nums text-fg">{best ? `${fmt(best)} s` : "–"}</span>
+                            Best <span className="num text-fg">{best ? `${fmt(best)} s` : "–"}</span>
                         </span>
                         <label className="flex items-center gap-2 pl-3 pr-1 text-sm text-fg-3">
                             Target
-                            <select className="field h-9 w-24 py-0 font-mono" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+                            <select className="field h-9 w-24 py-0 num" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
                                 {(TARGETS.includes(target) ? TARGETS : [...TARGETS, target].sort((a, b) => a - b)).map((n) => (
                                     <option key={n} value={n}>
                                         {n} s
@@ -270,7 +270,7 @@ const HoldBotPage = () => {
                                         )}
                                     >
                                         {h.name}
-                                        <span className="font-mono text-xs text-fg-3">{h.target} s</span>
+                                        <span className="num text-xs text-fg-3">{h.target} s</span>
                                     </button>
                                 </li>
                             ))}
@@ -295,7 +295,7 @@ const HoldBotPage = () => {
                                         </span>
                                         <span className={cn(state === "bad" ? "text-fg" : "text-fg-2")}>{c.label}</span>
                                         {r?.value != null && (
-                                            <span className="ml-auto font-mono text-xs tabular-nums text-fg-3">{Math.abs(r.value) < 5 ? r.value.toFixed(2) : `${Math.round(r.value)}°`}</span>
+                                            <span className="ml-auto num text-xs tabular-nums text-fg-3">{Math.abs(r.value) < 5 ? r.value.toFixed(2) : `${Math.round(r.value)}°`}</span>
                                         )}
                                     </li>
                                 );
@@ -344,12 +344,12 @@ function HoldResult({ result, hold }) {
         <section className="panel p-5 sm:p-6" aria-labelledby="hold-trace">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p id="hold-trace" className="text-sm text-fg">
-                    {hold.name} <span className="ml-1 font-mono tabular-nums">{fmt(result.seconds)}</span>
-                    <span className="font-mono text-fg-3">/{result.target} s</span>
+                    {hold.name} <span className="ml-1 num">{fmt(result.seconds)}</span>
+                    <span className="num text-fg-3">/{result.target} s</span>
                     {pb && <span className="ml-2 text-xs text-accent">New personal best</span>}
                 </p>
                 <p className="text-xs text-fg-3">
-                    Longest unbroken <span className="font-mono tabular-nums text-fg-2">{fmt(result.bestStreak)} s</span>
+                    Longest unbroken <span className="num text-fg-2">{fmt(result.bestStreak)} s</span>
                     {result.levelLabel ? ` · ${result.levelLabel}` : ""}
                 </p>
             </div>

@@ -4,14 +4,12 @@ import { Pose } from "@motion/pose.js";
 import { RepCounter } from "@motion/rep-counter.js";
 import { animate } from "@motion/synthetic.js";
 import { repKeyframes } from "@motion/demos.js";
-import { drawDemoBackdrop, drawSkeleton, fitCanvas } from "@/features/motion/draw";
+import { drawDemoFrame, fitCanvas, frameBox } from "@/features/motion/draw";
 import { cn } from "@/utils/cn";
 
 // A finished set the coach has already read: form held to rep 9, then the knees caved.
 const LAST_SET = [88, 91, 90, 92, 89, 90, 87, 86, 84, 71, 66, 62];
 const HELD_TO = 9;
-// Nose plus shoulders to feet: the joints drawSkeleton paints.
-const BODY = [0, ...Array.from({ length: 22 }, (_, i) => i + 11)];
 
 /**
  * The sign-in visual: the motion engine's own squat demo, counted live by the real RepCounter,
@@ -37,18 +35,7 @@ export function AuthPreview() {
         });
         const frames = animate(keyframes, { noise: 0.001, seed: 3 });
         const span = frames[frames.length - 1].t + 33;
-        // Frame the athlete, not the whole camera view: fit the bounding box of every frame.
-        const box = { x0: 1, y0: 1, x1: 0, y1: 0 };
-        for (const f of frames) {
-            for (const i of BODY) {
-                const p = f.image[i];
-                if (!p) continue;
-                box.x0 = Math.min(box.x0, p.x);
-                box.x1 = Math.max(box.x1, p.x);
-                box.y0 = Math.min(box.y0, p.y);
-                box.y1 = Math.max(box.y1, p.y);
-            }
-        }
+        const box = frameBox(frames);
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let counter = new RepCounter(exercise);
         let last = -1;
@@ -58,14 +45,7 @@ export function AuthPreview() {
 
         const paint = (frame) => {
             fitCanvas(canvas);
-            drawDemoBackdrop(ctx, canvas.width, canvas.height);
-            const W = canvas.width;
-            const H = canvas.height;
-            const top = H * 0.2;
-            const bottom = H * 0.12;
-            const scale = Math.min((W * 0.8) / (box.x1 - box.x0), (H - top - bottom) / (box.y1 - box.y0));
-            const rect = { w: scale, h: scale, x: W / 2 - scale * ((box.x0 + box.x1) / 2), y: H - bottom - scale * box.y1 };
-            drawSkeleton(ctx, frame.image, rect);
+            drawDemoFrame(ctx, frame.image, box, { fill: 0.66, floor: 0.86, angle: ["rHip", "rKnee", "rAnkle"] });
         };
 
         if (still) {
@@ -121,7 +101,7 @@ export function AuthPreview() {
                 <div className="absolute right-3 top-3 rounded-lg bg-canvas/80 px-3 py-1.5 text-right">
                     <p className="text-[11px] text-fg-3">Reps</p>
                     <p
-                        className="font-mono text-2xl tabular-nums leading-none text-fg"
+                        className="num text-2xl tabular-nums leading-none text-fg"
                         aria-live="off"
                     >
                         {reps}
@@ -140,7 +120,7 @@ export function AuthPreview() {
             <figcaption className="border-t border-line p-4">
                 <div className="flex items-baseline justify-between gap-3">
                     <p className="text-xs text-fg-3">Coach · last set</p>
-                    <p className="font-mono text-xs tabular-nums text-fg-3">12 reps</p>
+                    <p className="num text-xs tabular-nums text-fg-3">12 reps</p>
                 </div>
                 <p className="mt-1 text-[15px] text-fg">
                     Form held to rep {HELD_TO} of {LAST_SET.length}

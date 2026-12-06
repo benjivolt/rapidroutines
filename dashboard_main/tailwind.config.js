@@ -31,6 +31,7 @@ export default {
             },
             fontFamily: {
                 sans: ["Geist Variable", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+                display: ["Archivo Variable", "Geist Variable", "ui-sans-serif", "system-ui", "sans-serif"],
                 mono: ["Geist Mono Variable", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
             },
             fontSize: {
@@ -45,6 +46,9 @@ export default {
                 pop: { "0%": { transform: "scale(1)" }, "35%": { transform: "scale(1.08)" }, "100%": { transform: "scale(1)" } },
                 "cue-in": { from: { opacity: "0", transform: "translateY(-4px)" }, to: { opacity: "1", transform: "none" } },
                 shimmer: { from: { backgroundPosition: "200% 0" }, to: { backgroundPosition: "-200% 0" } },
+                "roll-in": { from: { transform: "translateY(55%)", opacity: "0", filter: "blur(2px)" }, to: { transform: "none", opacity: "1", filter: "none" } },
+                "lights-on": { "0%": { opacity: "0" }, "30%": { opacity: ".55" }, "38%": { opacity: ".2" }, "100%": { opacity: "1" } },
+                "sweep": { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(100%)" } },
             },
             animation: {
                 "fade-in": "fade-in .2s cubic-bezier(0.22, 1, 0.36, 1) both",
@@ -52,6 +56,9 @@ export default {
                 pop: "pop .3s cubic-bezier(0.22, 1, 0.36, 1)",
                 "cue-in": "cue-in .2s cubic-bezier(0.22, 1, 0.36, 1) both",
                 shimmer: "shimmer 1.6s linear infinite",
+                "roll-in": "roll-in .32s cubic-bezier(0.22, 1, 0.36, 1) both",
+                "lights-on": "lights-on 1.1s cubic-bezier(0.22, 1, 0.36, 1) both",
+                sweep: "sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite",
             },
         },
     },

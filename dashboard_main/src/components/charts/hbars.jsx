@@ -14,7 +14,7 @@ export function HBars({ items, unit = "", color = SERIES[0], lead = false, forma
                         <span className="truncate text-fg-2">{it.name}</span>
                         <span className="shrink-0 tabular-nums text-fg-3">
                             {hover === it.id && it.sub ? <span className="mr-2 text-fg-3">{it.sub}</span> : null}
-                            <span className="font-mono text-fg">{format(it.value)}</span> {unit}
+                            <span className="num text-fg">{format(it.value)}</span> {unit}
                         </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-raised">

@@ -10,7 +10,8 @@
     "test:motion": "npm --prefix packages/motion test",
     "bench": "npm --prefix packages/motion run bench -- --md ../../docs/benchmarks/motion-engine.md && npm --prefix packages/motion run stress -- --md ../../docs/benchmarks/motion-stress.md",
     "lint": "npm --prefix dashboard_main run lint",
-    "build:dashboard": "npm --prefix dashboard_main run build && rm -rf dashboard && cp -R dashboard_main/dist dashboard"
+    "build:dashboard": "npm --prefix dashboard_main run build && rm -rf dashboard && cp -R dashboard_main/dist dashboard",
+    "build:site": "npm --prefix dashboard_main run build:site && node scripts/stamp-assets.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

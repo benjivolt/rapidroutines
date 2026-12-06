@@ -34,13 +34,13 @@ export function Heatmap({ weeks, unit = "points" }) {
             <div className="overflow-x-auto">
                 <svg width={width} height={height} className="block" role="img" aria-label={`Training heatmap for the last ${weeks.length} weeks`}>
                     {months.map((m) => (
-                        <text key={m.i} x={LEFT + m.i * (CELL + GAP)} y={10} className="fill-fg-3 font-mono text-[11px]">
+                        <text key={m.i} x={LEFT + m.i * (CELL + GAP)} y={10} className="fill-fg-3 num text-[11px]">
                             {m.label}
                         </text>
                     ))}
                     {DAYS.map((d, i) =>
                         d ? (
-                            <text key={d} x={0} y={TOP + i * (CELL + GAP) + CELL / 2 + 4} className="fill-fg-3 font-mono text-[11px]">
+                            <text key={d} x={0} y={TOP + i * (CELL + GAP) + CELL / 2 + 4} className="fill-fg-3 num text-[11px]">
                                 {d}
                             </text>
                         ) : null,

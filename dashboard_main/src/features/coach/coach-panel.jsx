@@ -45,7 +45,7 @@ export function CoachPanel({ debrief, tool, subject, context, onApply, actionLab
                         {debrief.stats.map((s) => (
                             <div key={s.id}>
                                 <dt className="text-xs text-fg-3">{s.label}</dt>
-                                <dd className="mt-0.5 font-mono text-lg tabular-nums text-fg">{s.value ?? "–"}</dd>
+                                <dd className="mt-0.5 num text-lg tabular-nums text-fg">{s.value ?? "–"}</dd>
                             </div>
                         ))}
                     </dl>
@@ -136,7 +136,7 @@ function Finding({ finding: f, active, onHighlight }) {
                                 <span
                                     key={n}
                                     className={cn(
-                                        "rounded border px-1.5 font-mono text-[11px] tabular-nums",
+                                        "rounded border px-1.5 num text-[11px] tabular-nums",
                                         active ? "border-accent/50 text-fg" : "border-line text-fg-3",
                                     )}
                                 >
@@ -163,7 +163,7 @@ function Compare({ compare }) {
                     return (
                         <li key={p.label} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
                             <span className="min-w-0 truncate text-fg-3">{p.label}</span>
-                            <span className="font-mono tabular-nums text-fg-2">
+                            <span className="num text-fg-2">
                                 {p.before}
                                 {p.unit} <span className="text-fg-3">→</span> <span className="text-fg">{p.now}{p.unit}</span>
                                 <span className={cn("ml-2 inline-block w-12 text-right", d > 0 ? "text-positive" : d < 0 ? "text-negative" : "text-fg-3")}>

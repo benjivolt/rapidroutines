@@ -23,7 +23,8 @@
 <link rel="icon" href="/images/favicon_3-150x150.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/images/favicon_3-300x300.png">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=23e27e292c">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=285f0436ed">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rapidroutines.org/#org", "name": "RapidRoutines", "url": "https://rapidroutines.org/", "logo": "https://rapidroutines.org/images/mark-256.png", "email": "support@rapidroutines.org", "founder": [{"@type": "Person", "name": "Benjamin Gershenovich"}, {"@type": "Person", "name": "Jai Patel"}], "sameAs": ["https://www.instagram.com/rapidroutines/", "https://www.linkedin.com/company/rapidroutines/"]}, {"@type": "WebSite", "@id": "https://rapidroutines.org/#site", "url": "https://rapidroutines.org/", "name": "RapidRoutines", "publisher": {"@id": "https://rapidroutines.org/#org"}}, {"@type": "SoftwareApplication", "name": "RapidRoutines", "url": "https://rapidroutines.org/dashboard/", "applicationCategory": "HealthApplication", "operatingSystem": "Web browser", "description": "Free browser app that counts reps, times holds and scores exercise form through your webcam.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": "Camera rep counter for 30 exercises, hold timer for 9 holds, 6-test mobility scan, a coach that debriefs every set from the camera data, exercise library"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is RapidRoutines free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool is free to use, in the browser, with no download. You can try the camera tools without an account."}}, {"@type": "Question", "name": "What do I need?", "acceptedAnswer": {"@type": "Answer", "text": "A laptop, tablet or phone with a camera and a recent browser such as Chrome, Edge, Safari or Firefox. Stand back far enough that your whole body is in frame. Side-on works best for most moves, and each exercise tells you where to put the camera."}}, {"@type": "Question", "name": "Is my video recorded or uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pose tracking runs inside your browser. Each frame becomes 33 body points, the points become reps, times and scores, and the frame is dropped. Video is never sent to our servers."}}, {"@type": "Question", "name": "Which exercises can it check?", "acceptedAnswer": {"@type": "Answer", "text": "RepBot counts 30 exercises across push, pull, legs, core and cardio, from push-ups and pull-ups to pistol squats and burpees. HoldBot times 9 holds including the plank, L-sit, handstand and front lever. Mobility Scan runs 6 tests. The library has 67 exercises with animated diagrams."}}, {"@type": "Question", "name": "How accurate is the rep count?", "acceptedAnswer": {"@type": "Answer", "text": "A rep counts only when the working joints pass both ends of the movement, so half reps are flagged instead of counted. Before anything is counted, each frame is cleaned: a joint that jumps because of a misread frame is rejected, a joint that drops out for a moment is held, and limb lengths are kept steady. In our noisy-camera stress test that took the exact rep count from 75% to 99% of sets. Accuracy still drops in dim light, in very loose clothing, or when part of your body is out of frame. Put the camera where the exercise card says and RepBot tells you if the angle is wrong."}}]}]}</script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,120 +41,121 @@
   <div class="mobile-menu" id="mobile-menu"><a href="/#tools">Tools</a><a href="/about">About</a><a href="/testimonials">Testimonials</a><a href="/faq">FAQ</a><a href="/contact-us">Contact</a><a href="/dashboard/login">Sign in</a><a class="btn btn-primary" href="/dashboard/">Open the app</a></div>
 </header>
 <main id="main">
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1 class="reveal">Count reps and see the rep where your form broke</h1>
-      <p class="lede reveal" style="--d:.08s">RapidRoutines watches your set through the camera you already have. It counts every rep, finds where your form slipped and sets your next set around it. Your video never leaves your device.</p>
-      <div class="hero-actions reveal" style="--d:.16s">
-        <a class="btn btn-primary" href="/dashboard/repbot">Start a set</a>
-        <a class="btn btn-secondary" href="#how">How it works</a>
+<section class="hero3d" data-stage="hero" aria-labelledby="hero-title">
+  <div class="stage-box">
+    <canvas class="stage-canvas" aria-hidden="true"></canvas>
+    <img class="stage-poster" src="/images/stage-squat.webp" alt="" width="1600" height="900" decoding="async">
+    <span class="angle-tag" data-angle-tag aria-hidden="true"></span>
+    <div class="stage-ui">
+      <div class="hud" aria-label="Live count from the demo" role="group">
+        <div><span class="hud-label">Reps</span><strong data-hud-reps>0</strong></div>
+        <div class="hud-angle"><span class="hud-label" data-hud-joint>Knee angle</span><strong data-hud-angle>–</strong></div>
+        <div class="hud-bar" aria-hidden="true"><i data-hud-progress></i></div>
       </div>
-      <p class="hero-facts reveal" style="--d:.24s"><span><b>30</b>exercises</span><span><b>9</b>holds</span><span><b>6</b>mobility tests</span><span><b>Free</b>in your browser</span></p>
-    </div>
-    <div class="stage" data-play="phone" aria-label="RepBot counting a set of push-ups" role="img">
-  <div class="float-card a reveal" style="--d:.5s">Form score<strong>94<span class="muted">/100</span></strong></div>
-  <div class="float-card b reveal" style="--d:.7s">Form held to<strong>rep 15 <span class="muted">of 15</span></strong></div>
-  <div class="phone">
-    <div class="screen">
-      <div class="island"></div>
-      <div class="app-bar"><span>Push-Up</span><span class="live">Live</span></div>
-      <div class="cam">
-        <svg class="figure" viewBox="-40 -236 212 268" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
-        <div class="hud-top">
-          <div><p class="hud-label">Reps</p><p class="count mono"><span data-reps>0</span><small>/15</small></p></div>
-          <div><p class="hud-label">Score</p><div class="score"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="rgba(237,237,237,.1)" stroke-width="4"/><circle data-ring cx="26" cy="26" r="22" fill="none" stroke="#4a9fd4" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="transition:stroke-dashoffset .6s cubic-bezier(0.22,1,0.36,1)"/></svg><span data-score>–</span></div></div>
+      <div class="stage-controls">
+        <div class="seg" role="group" aria-label="Exercise in the demo">
+          <button type="button" data-move="squat" data-joint="Knee angle" aria-pressed="true">Squat</button>
+          <button type="button" data-move="pushup" data-joint="Elbow angle" aria-pressed="false">Push-up</button>
+          <button type="button" data-move="lunge" data-joint="Front knee" aria-pressed="false">Lunge</button>
+          <button type="button" data-move="shoulderPress" data-joint="Elbow angle" aria-pressed="false">Press</button>
         </div>
-        <div class="cue"><i></i><span>Full depth</span></div>
-      </div>
-      <div class="app-foot">
-        <div class="bar"><div data-progress></div></div>
-        <div class="reps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="row"><span>Set 2 of 3</span><span>Rest 60 s next</span></div>
+        <button type="button" class="chip" data-xray aria-pressed="false"><i aria-hidden="true"></i>Tracked points</button>
       </div>
     </div>
+    <p class="drag-hint" aria-hidden="true">Drag to turn the figure</p>
   </div>
-</div>
+  <div class="wrap hero3d-copy">
+    <h1 id="hero-title" class="reveal">Count reps and see the rep where your form broke</h1>
+    <p class="lede reveal" style="--d:.12s">RapidRoutines watches your set through the camera you already have. It counts every rep, finds where your form slipped and sets your next set around it. Your video never leaves your device.</p>
+    <div class="hero-actions reveal" style="--d:.24s">
+      <a class="btn btn-primary" href="/dashboard/repbot">Start a set</a>
+      <a class="btn btn-secondary" href="#how">How it works</a>
+    </div>
   </div>
 </section>
 
-<section class="section" id="how">
+<section class="scan" id="how" data-stage="scan" data-active="0" aria-labelledby="scan-title">
   <div class="wrap">
-    <div class="section-head reveal">
-      <h2 class="h2">A coach that has seen your set</h2>
-      <p>Every note points at reps and numbers the camera measured, so it is advice about this set, not advice in general.</p>
+    <div class="section-head">
+      <h2 class="h2" id="scan-title">What the camera sees</h2>
+      <p>The figure on this page moves exactly like a person in front of a webcam, and it is counted by the same code that counts your sets.</p>
     </div>
-    <ol class="steps">
-      <li class="step reveal">
-        <div class="vis" data-play="figure" data-pose="squat"><svg viewBox="-80 -160 170 180" width="220" height="200" aria-hidden="true"><line x1="-80" x2="90" y1="1.5" y2="1.5" stroke="rgba(237,237,237,.12)"/></svg><p class="say">Spread the floor apart with your feet</p></div>
-        <div class="txt"><span class="num">01</span><h3>Train</h3><p>Reps count as you move. The coach says one thing at a time, only once a fault repeats, and goes quiet when you fix it.</p></div>
-      </li>
-      <li class="step reveal" style="--d:.08s">
-        <div class="vis" data-play="bars"><div class="mini-bars fade"><i data-h="76%" style="height:0"></i><i data-h="80%" style="height:0"></i><i data-h="74%" style="height:0"></i><i data-h="78%" style="height:0"></i><i data-h="77%" style="height:0"></i><i data-h="75%" style="height:0"></i><i data-h="72%" style="height:0"></i><i data-h="54%" style="height:0"></i><i data-h="50%" style="height:0"></i><i data-h="46%" style="height:0"></i></div><p class="mini-cap mono"><span>Held to rep 7</span><span>Sag from rep 8</span></p></div>
-        <div class="txt"><span class="num">02</span><h3>Read the debrief</h3><p>After the set it finds the rep where form broke, tells fatigue apart from a habit, and shows how far your speed dropped.</p></div>
-      </li>
-      <li class="step reveal" style="--d:.16s">
-        <div class="vis"><div class="cmp mono"><p class="cmp-h">Since Tuesday</p><p><span>Form held to</span><span>7 → <b>10</b></span><em>+3</em></p><p><span>Depth</span><span>84% → <b>92%</b></span><em>+8</em></p><p><span>Reps</span><span>10 → <b>12</b></span><em>+2</em></p></div></div>
-        <div class="txt"><span class="num">03</span><h3>Retest</h3><p>It sets the next target and one focus in a click. Next time it compares, so you can see the fix worked.</p></div>
-      </li>
-    </ol>
+    <div class="scan-grid">
+      <div class="scan-steps">
+        <article class="scan-step on" data-step>
+          <span class="step-n">1</span>
+          <h3>A camera a few steps back</h3>
+          <p>Prop up a phone or a laptop so your whole body fits in the frame. There is nothing to wear and nothing to install.</p>
+        </article>
+        <article class="scan-step" data-step>
+          <span class="step-n">2</span>
+          <h3>33 points, 30 times a second</h3>
+          <p>A pose model runs inside your browser and turns each frame into 33 body points. The frame is dropped as soon as the points are read.</p>
+        </article>
+        <article class="scan-step" data-step>
+          <span class="step-n">3</span>
+          <h3>Angles become reps</h3>
+          <p>RepBot follows the joint that matters for the move: the knee in a squat, the elbow in a push-up. A rep counts when you reach depth and stand back up, not when you bob halfway.</p>
+        </article>
+        <article class="scan-step" data-step>
+          <span class="step-n">4</span>
+          <h3>The coach reads the set</h3>
+          <p>When you stop, it finds the rep where form slipped, tells fatigue apart from a habit and sets your next target. Next session it checks whether the fix held.</p>
+        </article>
+      </div>
+      <div class="scan-stage">
+        <div class="scan-sticky">
+          <canvas aria-hidden="true"></canvas>
+          <span class="angle-tag" data-angle-tag aria-hidden="true"></span>
+          <div class="scan-layer l1" aria-hidden="true">
+            <p class="scan-big">33</p>
+            <p class="scan-small">points per frame, read on this device</p>
+          </div>
+          <div class="scan-layer l2" aria-hidden="true">
+            <div><p class="scan-small" style="margin:0 0 4px">Reps</p><p class="scan-big" data-scan-reps>0</p></div>
+            <div><p class="scan-small" style="margin:0 0 6px">Knee angle over time. A rep counts below the lower line.</p><canvas data-trace></canvas></div>
+          </div>
+          <div class="scan-layer l3">
+            <div class="debrief-top"><span>Coach, after the set</span><span>Squat, 12 reps</span></div>
+            <p class="debrief-head">Form held to rep 9 of 12</p>
+            <p class="debrief-sub">Your chest dropped from rep 10, after nine clean reps. That is fatigue, not technique.</p>
+            <div class="debrief-bars" aria-hidden="true"><i style="height:76%"></i><i style="height:91%"></i><i style="height:89%"></i><i style="height:93%"></i><i style="height:87%"></i><i style="height:89%"></i><i style="height:84%"></i><i style="height:82%"></i><i style="height:78%"></i><i class="slip" style="height:47%"></i><i class="slip" style="height:36%"></i><i class="slip" style="height:27%"></i></div>
+            <p class="debrief-next">Next set: 10 reps, and stop when your chest starts to fold.</p>
+          </div>
+        </div>
+        <div class="scan-caption" aria-hidden="true"><span class="step-n">1</span><h3>A camera a few steps back</h3><p>Prop up a phone or a laptop so your whole body fits in the frame. There is nothing to wear and nothing to install.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section" id="tools">
   <div class="wrap">
-    <div class="section-head reveal">
-      <h2 class="h2">Three camera tools, with the coach inside each</h2>
-      <p>RepBot, HoldBot and Mobility Scan measure. The coach reads what they measured, after every set and across weeks, on one dashboard.</p>
+    <div class="section-head">
+      <h2 class="h2">Three camera tools</h2>
+      <p>Open one, step back until your whole body is in frame, and move. No account needed.</p>
     </div>
-    <div class="bento">
-      <a class="tile xl reveal" href="/dashboard/repbot">
-        <div class="vis" data-play="grow"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <line x1="10" x2="330" y1="170.5" y2="170.5" stroke="rgba(237,237,237,.1)"/>
-          <line x1="10" x2="330" y1="74.5" y2="74.5" stroke="rgba(237,237,237,.06)" stroke-dasharray="2 4"/>
-          <rect x="30" y="101" width="10" height="69" rx="2" fill="#2f6f9c" class="grow" style="--d:0.0s"/><rect x="54" y="95" width="10" height="75" rx="2" fill="#2f6f9c" class="grow" style="--d:0.04s"/><rect x="78" y="104" width="10" height="66" rx="2" fill="#2f6f9c" class="grow" style="--d:0.08s"/><rect x="102" y="91" width="10" height="79" rx="2" fill="#2f6f9c" class="grow" style="--d:0.12s"/><rect x="126" y="98" width="10" height="72" rx="2" fill="#2f6f9c" class="grow" style="--d:0.16s"/><rect x="150" y="128" width="10" height="42" rx="2" fill="#e2a336" class="grow" style="--d:0.2s"/><rect x="174" y="92" width="10" height="78" rx="2" fill="#2f6f9c" class="grow" style="--d:0.24s"/><rect x="198" y="97" width="10" height="73" rx="2" fill="#2f6f9c" class="grow" style="--d:0.28s"/><rect x="222" y="101" width="10" height="69" rx="2" fill="#2f6f9c" class="grow" style="--d:0.32s"/><rect x="246" y="89" width="10" height="81" rx="2" fill="#2f6f9c" class="grow" style="--d:0.36s"/><rect x="270" y="94" width="10" height="76" rx="2" fill="#2f6f9c" class="grow" style="--d:0.4s"/><rect x="294" y="85" width="10" height="85" rx="2" fill="#6db3e0" class="grow" style="--d:0.44s"/>
-          <text x="320" y="30" text-anchor="end" fill="#ededed" font-size="28" font-family="Geist Mono, monospace">12<tspan fill="#85858b" font-size="14">/12</tspan></text>
-          <text x="320" y="48" text-anchor="end" fill="#85858b" font-size="11" font-family="Geist, sans-serif">rep 6 flagged, not deep enough</text>
-        </svg></div>
-        <div class="txt"><h3>RepBot</h3><p>Counts reps for 30 exercises and scores each one for depth, tempo and alignment. After the set the coach shows the rep where form broke and what to change next set.</p><p class="meta"><span>30 exercises</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></p></div>
+    <div class="tools">
+      <a class="tool" href="/dashboard/repbot">
+        <img src="/images/tool-repbot.webp" alt="A figure at the bottom of a squat, knee angle marked" width="960" height="780" loading="lazy" decoding="async">
+        <h3>RepBot</h3>
+        <p>Counts your reps and scores each one. After the set it shows the rep where form broke and what to change.</p>
+        <p class="tool-meta"><span>30 exercises</span><span class="tool-go">Open RepBot<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></p>
       </a>
-      <a class="tile reveal" href="/dashboard/holdbot" style="--d:.06s">
-        <div class="vis" data-play="hold"><svg viewBox="0 0 220 190" aria-hidden="true">
-          <circle cx="110" cy="95" r="58" fill="none" stroke="rgba(237,237,237,.08)" stroke-width="6"/>
-          <circle data-ring cx="110" cy="95" r="58" fill="none" stroke="#4a9fd4" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 110 95)"/>
-          <text data-time x="110" y="101" text-anchor="middle" fill="#ededed" font-size="24" font-family="Geist Mono, monospace">0:00</text>
-          <text x="110" y="120" text-anchor="middle" fill="#85858b" font-size="11" font-family="Geist, sans-serif">target 0:45</text>
-        </svg></div>
-        <div class="txt"><h3>HoldBot</h3><p>Plank, L-sit, handstand and six more. The clock runs only while your position holds, and the debrief names what broke it.</p><p class="meta"><span>9 holds</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></p></div>
+      <a class="tool" href="/dashboard/holdbot">
+        <img src="/images/tool-holdbot.webp" alt="A figure holding a straight-arm plank" width="960" height="780" loading="lazy" decoding="async">
+        <h3>HoldBot</h3>
+        <p>Times planks, L-sits, handstands and more. The clock runs only while your position holds.</p>
+        <p class="tool-meta"><span>9 holds</span><span class="tool-go">Open HoldBot<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></p>
       </a>
-      <a class="tile reveal" href="/dashboard/mobility">
-        <div class="vis"><svg viewBox="0 0 300 220" aria-hidden="true"><polygon points="150.0,83.6 172.9,96.8 172.9,123.2 150.0,136.4 127.1,123.2 127.1,96.8" fill="none" stroke="rgba(237,237,237,.08)"/><polygon points="150.0,57.2 195.7,83.6 195.7,136.4 150.0,162.8 104.3,136.4 104.3,83.6" fill="none" stroke="rgba(237,237,237,.08)"/><polygon points="150.0,30.0 219.3,70.0 219.3,150.0 150.0,190.0 80.7,150.0 80.7,70.0" fill="none" stroke="rgba(237,237,237,.08)"/>
-          <polygon points="150.0,44.4 194.3,84.4 212.4,146.0 150.0,167.6 96.0,141.2 109.8,86.8" fill="rgba(74,159,212,.14)" stroke="#4a9fd4" stroke-width="1.5" stroke-linejoin="round" pathLength="1" class="draw"/>
-          <circle cx="150.0" cy="44.4" r="2.6" fill="#ededed"/><circle cx="194.3" cy="84.4" r="2.6" fill="#ededed"/><circle cx="212.4" cy="146.0" r="2.6" fill="#ededed"/><circle cx="150.0" cy="167.6" r="2.6" fill="#ededed"/><circle cx="96.0" cy="141.2" r="2.6" fill="#ededed"/><circle cx="109.8" cy="86.8" r="2.6" fill="#ededed"/>
-        </svg></div>
-        <div class="txt"><h3>Mobility Scan</h3><p>Six quick tests, a score per joint area, and the side that is tighter. The coach picks what to stretch first.</p><p class="meta"><span>6 tests</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></p></div>
-      </a>
-      <a class="tile reveal" href="/dashboard/repbot" style="--d:.06s">
-        <div class="vis" data-play="chat"><div class="chat">
-          <p class="me" data-step>Why did my form break at rep 8?</p>
-          <p class="bot" data-step>Your hips sagged on reps 8 to 10 after seven clean reps, so it is fatigue, not technique. Stop at 7 next set.</p>
-        </div></div>
-        <div class="txt"><h3>Ask about this set</h3><p>Questions are answered from the numbers of the set you just did, never from video and never in general.</p><p class="meta"><span>In every tool</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></p></div>
-      </a>
-      <a class="tile reveal" href="/dashboard/" style="--d:.12s">
-        <div class="vis" data-play="chat"><ul class="notes"><li data-step><i class="dot good"></i><span><b>Push-Up: form now holds to rep 10</b>Up from rep 5 over 5 sessions</span></li><li data-step><i class="dot watch"></i><span><b>Squat: knees caved in, 4 of 4 sessions</b>The coach watches for it first next set</span></li><li data-step><i class="dot good"></i><span><b>Plank: 22 s to 35 s</b>Best clean hold, 3 sessions</span></li></ul></div>
-        <div class="txt"><h3>Coach notes</h3><p>Across weeks, the dashboard shows what changed: reps, depth, how long form holds, and habits that keep coming back.</p><p class="meta"><span>Dashboard</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></p></div>
-      </a>
-      <a class="tile full reveal" href="/dashboard/library">
-        <div class="vis"><svg viewBox="-20 -150 1100 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <line x1="-20" x2="1080" y1="1.5" y2="1.5" stroke="rgba(237,237,237,.1)"/>
-          <g transform="translate(60,0)"><line x1="110.5" y1="-58.8" x2="110" y2="-30.8" stroke="#4a9fd4" stroke-width="2.2" stroke-linecap="round"/><line x1="110" y1="-30.8" x2="110.5" y2="-4.8" stroke="#4a9fd4" stroke-width="2.2" stroke-linecap="round"/><line x1="110.5" y1="-58.8" x2="66.3" y2="-40" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="66.3" y1="-40" x2="29.5" y2="-24.4" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="29.5" y1="-24.4" x2="-5.5" y2="-9.5" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="-5.5" y1="-9.5" x2="0" y2="0" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><circle cx="122.5" cy="-63.8" r="7.5" fill="none" stroke="#77777d" stroke-width="2.2"/><circle cx="110.5" cy="-58.8" r="2.4" fill="#ededed"/><circle cx="110" cy="-30.8" r="2.4" fill="#ededed"/><circle cx="110.5" cy="-4.8" r="2.4" fill="#ededed"/><circle cx="66.3" cy="-40" r="2.4" fill="#ededed"/><circle cx="29.5" cy="-24.4" r="2.4" fill="#ededed"/><circle cx="-5.5" cy="-9.5" r="2.4" fill="#ededed"/></g>
-          <g transform="translate(420,0)"><line x1="-35.6" y1="-88.7" x2="-33.6" y2="-60.7" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="-33.6" y1="-60.7" x2="-30" y2="-35" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="-35.6" y1="-88.7" x2="-37.3" y2="-40.7" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="-37.3" y1="-40.7" x2="2.7" y2="-37.9" stroke="#4a9fd4" stroke-width="2.2" stroke-linecap="round"/><line x1="2.7" y1="-37.9" x2="0" y2="0" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="0" y1="0" x2="11" y2="0.8" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><circle cx="-35.1" cy="-101.7" r="7.5" fill="none" stroke="#77777d" stroke-width="2.2"/><circle cx="-35.6" cy="-88.7" r="2.4" fill="#ededed"/><circle cx="-33.6" cy="-60.7" r="2.4" fill="#ededed"/><circle cx="-30" cy="-35" r="2.4" fill="#ededed"/><circle cx="-37.3" cy="-40.7" r="2.4" fill="#ededed"/><circle cx="2.7" cy="-37.9" r="2.4" fill="#ededed"/><circle cx="0" cy="0" r="2.4" fill="#ededed"/></g>
-          <g transform="translate(640,0)"><line x1="116.2" y1="-34.6" x2="116.2" y2="-6.6" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="116.2" y1="-6.6" x2="142.2" y2="-6.6" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="116.2" y1="-34.6" x2="69.2" y2="-24.6" stroke="#4a9fd4" stroke-width="2.2" stroke-linecap="round"/><line x1="69.2" y1="-24.6" x2="30.1" y2="-16.3" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="30.1" y1="-16.3" x2="-7.1" y2="-8.4" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><line x1="-7.1" y1="-8.4" x2="0" y2="0" stroke="#77777d" stroke-width="2.2" stroke-linecap="round"/><circle cx="128.9" cy="-37.3" r="7.5" fill="none" stroke="#77777d" stroke-width="2.2"/><circle cx="116.2" cy="-34.6" r="2.4" fill="#ededed"/><circle cx="116.2" cy="-6.6" r="2.4" fill="#ededed"/><circle cx="142.2" cy="-6.6" r="2.4" fill="#ededed"/><circle cx="69.2" cy="-24.6" r="2.4" fill="#ededed"/><circle cx="30.1" cy="-16.3" r="2.4" fill="#ededed"/><circle cx="-7.1" cy="-8.4" r="2.4" fill="#ededed"/></g>
-        </svg></div>
-        <div class="txt"><h3>Library</h3><p>67 exercises with animated diagrams, cues, doses and the muscles they work. The ones the camera can track open straight in RepBot or HoldBot.</p><p class="meta"><span>67 exercises</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></p></div>
+      <a class="tool" href="/dashboard/mobility">
+        <img src="/images/tool-mobility.webp" alt="A figure reaching overhead with its tracked body points showing" width="960" height="780" loading="lazy" decoding="async">
+        <h3>Mobility Scan</h3>
+        <p>Six quick tests score each joint area and show which side is tighter, then what to stretch first.</p>
+        <p class="tool-meta"><span>6 tests</span><span class="tool-go">Open Mobility Scan<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></p>
       </a>
     </div>
+    <p class="tools-more">Every set ends with a coach debrief, and your <a href="/dashboard/">dashboard</a> tracks progress across weeks. Learning a move first? The <a href="/dashboard/library">library</a> has 67 exercises with animated diagrams.</p>
   </div>
 </section>
 
@@ -175,7 +177,7 @@
         <g font-family="Geist, sans-serif" font-size="13" fill="#ededed">
           <rect x="30.5" y="110.5" width="96" height="64" rx="12" fill="#212123" stroke="rgba(237,237,237,.1)"/><text x="78" y="138" text-anchor="middle">Camera</text><text x="78" y="157" text-anchor="middle" fill="#85858b" font-size="11">video</text>
           <rect x="156.5" y="110.5" width="180" height="64" rx="12" fill="#212123" stroke="rgba(237,237,237,.1)"/><text x="246" y="138" text-anchor="middle">Pose model</text><text x="246" y="157" text-anchor="middle" fill="#85858b" font-size="11">33 points per frame</text>
-          <rect x="396.5" y="110.5" width="110" height="64" rx="12" fill="#212123" stroke="rgba(74,159,212,.5)"/><text x="451" y="138" text-anchor="middle">Account</text><text x="451" y="157" text-anchor="middle" fill="#85858b" font-size="11" font-family="Geist Mono, monospace">12 reps · 94</text>
+          <rect x="396.5" y="110.5" width="110" height="64" rx="12" fill="#212123" stroke="rgba(74,159,212,.5)"/><text x="451" y="138" text-anchor="middle">Account</text><text x="451" y="157" text-anchor="middle" fill="#85858b" font-size="11" font-family="Archivo, Geist, sans-serif" font-stretch="76%" font-weight="600">12 reps · 94</text>
         </g>
         <path d="M127 142h28" stroke="#85858b" stroke-width="1.5" pathLength="1" class="draw" style="--d:.3s"/>
         <path d="M337 142h58" stroke="#4a9fd4" stroke-width="1.5" pathLength="1" class="draw" style="--d:.7s"/>
@@ -189,19 +191,8 @@
 
 <section class="section">
   <div class="wrap">
-    <div class="numbers reveal" data-play="count">
-      <div><strong class="mono" data-count="30">30</strong><span>exercises RepBot counts</span></div>
-      <div><strong class="mono" data-count="9">9</strong><span>holds HoldBot times</span></div>
-      <div><strong class="mono" data-count="6">6</strong><span>mobility tests</span></div>
-      <div><strong class="mono">0</strong><span>seconds of video uploaded</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
     <div class="section-head reveal"><h2 class="h2">From people who tried it</h2></div>
-    <div class="clips"><figure class="clip reveal" style="--d:0.0s" data-play="clip"><div class="clip-media"><video muted loop playsinline preload="none" width="640" height="682" poster="/media/testimonials/pushup.jpg" aria-label="Push-ups, filmed from the side"><source src="/media/testimonials/pushup.mp4" type="video/mp4"></video><button class="clip-toggle" type="button" aria-label="Pause video" hidden><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button></div><figcaption><b>Push-ups, filmed from the side</b><span>Each rep counts once the elbows reach depth and lock out again</span></figcaption></figure><figure class="clip reveal" style="--d:0.08s" data-play="clip"><div class="clip-media"><video muted loop playsinline preload="none" width="576" height="616" poster="/media/testimonials/curl.jpg" aria-label="Bicep curls, filmed from the front"><source src="/media/testimonials/curl.mp4" type="video/mp4"></video><button class="clip-toggle" type="button" aria-label="Pause video" hidden><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button></div><figcaption><b>Bicep curls, filmed from the front</b><span>Left and right arm are tracked and counted on their own</span></figcaption></figure></div><p class="clips-note">Recorded by people trying an earlier version of RepBot. Video plays here only; nothing in the app records you.</p>
+    <div class="clips"><figure class="clip reveal" style="--d:0.0s" data-play="clip"><div class="clip-media"><video muted loop playsinline preload="none" width="960" height="1024" data-poster="/media/testimonials/pushup.webp" aria-label="Push-ups, filmed from the side"><source src="/media/testimonials/pushup.mp4" type="video/mp4"></video><button class="clip-toggle" type="button" aria-label="Pause video" hidden><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button></div><figcaption><b>Push-ups, filmed from the side</b><span>Each rep counts once the elbows reach depth and lock out again</span></figcaption></figure><figure class="clip reveal" style="--d:0.08s" data-play="clip"><div class="clip-media"><video muted loop playsinline preload="none" width="864" height="924" data-poster="/media/testimonials/curl.webp" aria-label="Bicep curls, filmed from the front"><source src="/media/testimonials/curl.mp4" type="video/mp4"></video><button class="clip-toggle" type="button" aria-label="Pause video" hidden><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></button></div><figcaption><b>Bicep curls, filmed from the front</b><span>Left and right arm are tracked and counted on their own</span></figcaption></figure></div><p class="clips-note">Recorded by people trying an earlier version of RepBot. Video plays here only; nothing in the app records you.</p>
     <div style="margin-top:16px"><div class="quotes"><figure class="quote reveal" style="--d:0.0s"><blockquote>“This tool is great. I usually don't try that many form checkers but I have to say this one is cool. I tried a tool that counts my reps before and it was inaccurate, but <mark>this one is pretty accurate</mark>. I mean, this is the perfect tool to help beginners check their form.”</blockquote><figcaption><span class="avatar" aria-hidden="true">JM</span>Jonas M, RapidRoutines user</figcaption></figure><figure class="quote reveal" style="--d:0.08s"><blockquote>“A cool tool. The best part is <mark>the detection for each of my arms</mark>. Also, the design is effortless and straightforward. Adding more exercises would definitely be even cooler.”</blockquote><figcaption><span class="avatar" aria-hidden="true">AT</span>Aidric T, RapidRoutines user</figcaption></figure></div></div>
     <p style="margin-top:24px"><a class="link-arrow" href="/testimonials">Read more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
   </div>
@@ -255,6 +246,7 @@
     </div>
   </div>
 </footer>
-<script src="/js/site.js?v=95b06d0032" defer></script>
+<script src="/js/site.js?v=9cbb03d33c" defer></script>
+<script type="module" src="/js/site3d/site3d.js?v=0e6107f044"></script>
 </body>
 </html>

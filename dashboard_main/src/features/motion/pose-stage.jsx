@@ -1,13 +1,15 @@
 import { useRef } from "react";
 import PropTypes from "prop-types";
 import { Camera, CameraOff, FlipHorizontal2, Loader2, PlayCircle, RefreshCw, SwitchCamera, Upload } from "lucide-react";
+import { PoseFigure } from "@/components/pose-figure";
+import { POSES } from "@/features/library/poses";
 import { cn } from "@/utils/cn";
 
 /**
  * Camera stage shared by RepBot, HoldBot and Mobility Scan. Shows the video with the skeleton
  * overlay, start options when idle, and a small toolbar while running. `hud` renders on top.
  */
-export function PoseStage({ session, onDemo, hud, setupHint, className }) {
+export function PoseStage({ session, onDemo, hud, setupHint, figure, className }) {
     const fileRef = useRef(null);
     const { videoRef, canvasRef, status, error, source, fps, delegate, model, mirrored, setMirrored } = session;
     const running = status === "running";
@@ -34,11 +36,20 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
                 {running && hud}
 
                 {status === "idle" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-[#0c0c0d] p-6 text-center animate-fade-in">
-                        <StageFigure />
-                        <div className="max-w-md">
-                            <p className="text-base text-fg">{setupHint || "Step back until your whole body is in frame"}</p>
-                        </div>
+                    <div className="absolute inset-0 animate-fade-in bg-[#0b0b0c]">
+                        <PoseFigure
+                            key={figure}
+                            id={POSES[figure] ? figure : "squat"}
+                            className="absolute inset-0 h-full w-full animate-lights-on"
+                            zoom={0.62}
+                            floorAt={0.66}
+                            label="The exercise, performed by the figure"
+                        />
+                    </div>
+                )}
+                {status === "idle" && (
+                    <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-6 pb-6 pt-16 text-center">
+                        <p className="max-w-md text-[15px] text-fg">{setupHint || "Step back until your whole body is in frame"}</p>
                         <div className="flex flex-wrap items-center justify-center gap-2">
                             <button type="button" onClick={() => session.startCamera()} className="btn-primary">
                                 <Camera className="h-4 w-4" /> Start camera
@@ -48,7 +59,7 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
                             </button>
                             {onDemo && (
                                 <button type="button" onClick={onDemo} className="btn-glass">
-                                    <PlayCircle className="h-4 w-4" /> Demo
+                                    <PlayCircle className="h-4 w-4" /> Watch a demo
                                 </button>
                             )}
                         </div>
@@ -93,7 +104,7 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
 
             {running && (
                 <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
-                    <span className="rounded-md bg-black/55 px-2 py-1 font-mono text-[11px] tabular-nums text-white/80 backdrop-blur">
+                    <span className="rounded-md bg-black/55 px-2 py-1 num text-[11px] tabular-nums text-white/80 backdrop-blur">
                         {source === "demo" ? "Demo" : `${fps} fps${model ? ` · ${model === "accurate" ? "full model" : "lite model"}` : ""}${delegate ? ` · ${delegate}` : ""}`}
                     </span>
                     {source !== "demo" && (
@@ -115,26 +126,11 @@ export function PoseStage({ session, onDemo, hud, setupHint, className }) {
     );
 }
 
-/** Idle-state figure: the hairline skeleton the camera will draw over you. */
-function StageFigure() {
-    const J = { h: [60, 14], n: [60, 30], ls: [44, 34], rs: [76, 34], le: [36, 56], re: [84, 56], lw: [34, 76], rw: [86, 76], lh: [50, 76], rh: [70, 76], lk: [48, 104], rk: [72, 104], la: [46, 130], ra: [74, 130] };
-    const B = [["ls", "rs"], ["ls", "le"], ["le", "lw"], ["rs", "re"], ["re", "rw"], ["ls", "lh"], ["rs", "rh"], ["lh", "rh"], ["lh", "lk"], ["lk", "la"], ["rh", "rk"], ["rk", "ra"], ["n", "h"]];
-    return (
-        <svg viewBox="0 0 120 140" className="h-28 w-24" aria-hidden="true">
-            {B.map(([a, b]) => (
-                <line key={a + b} x1={J[a][0]} y1={J[a][1]} x2={J[b][0]} y2={J[b][1]} stroke="#4a9fd4" strokeWidth="1.5" strokeLinecap="round" opacity=".8" />
-            ))}
-            {Object.entries(J).map(([k, [x, y]]) => (
-                <circle key={k} cx={x} cy={y} r={k === "h" ? 5 : 2.2} fill={k === "h" ? "none" : "#ededed"} stroke={k === "h" ? "#4a9fd4" : "none"} strokeWidth="1.5" />
-            ))}
-        </svg>
-    );
-}
-
 PoseStage.propTypes = {
     session: PropTypes.object.isRequired,
     onDemo: PropTypes.func,
     hud: PropTypes.node,
     setupHint: PropTypes.string,
+    figure: PropTypes.string,
     className: PropTypes.string,
 };
