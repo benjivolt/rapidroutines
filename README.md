@@ -55,6 +55,7 @@ To run against a real database, copy `dashboard_main/backend/.env.example` to `.
 npm test             # motion engine (270+ tests) and API tests (in-memory MongoDB, no keys needed)
 npm run lint         # dashboard ESLint
 npm run bench        # regenerate docs/benchmarks/motion-engine.md
+npm run build:site   # rebuild the homepage's 3D scene into js/site3d/ and re-stamp asset links
 ```
 
 CI runs all of these on every pull request.
@@ -69,8 +70,10 @@ dashboard_main/src/     dashboard (React 18, Vite, Tailwind)
   features/motion/        camera/video/demo session, MediaPipe loader, skeleton drawing, voice
   features/coach/         coach panel, "ask about this set" client, history helpers
   routes/repbot|holdbot|mobility/   the camera tools
+  features/dashboard/     dashboard layout (order, widths, hidden widgets)
+  site/                   the homepage's 3D scene (three.js), built by vite.site.config.js
 dashboard_main/backend/ Express API and site server, tests in test/
-*.html css/ js/ images/ marketing pages (static export of the original WordPress site)
+*.html css/ js/ images/ marketing pages; js/site3d/ is built from dashboard_main/src/site/
 docs/                   architecture, how to add an exercise, benchmarks, comparison
 ```
 
