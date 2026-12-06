@@ -15,6 +15,9 @@ import { useExercises } from "@/contexts/exercise-context";
 import { useMobilityScans } from "@/features/workouts/use-mobility-scans";
 import { buildInsights } from "@/features/workouts/insights";
 import { loadLastSession } from "@/features/workouts/log";
+import { CountUp } from "@/components/ui/count-up";
+import { PoseFigure } from "@/components/pose-figure";
+import { POSES } from "@/features/library/poses";
 import { cn } from "@/utils/cn";
 
 const SOURCES = [
@@ -44,24 +47,25 @@ function Panel({ title, meta, children, className }) {
 
 Panel.propTypes = { title: PropTypes.node.isRequired, meta: PropTypes.node, children: PropTypes.node, className: PropTypes.string };
 
-function Stat({ label, value, unit, change }) {
+function Stat({ label, value, unit, change, delay = 0 }) {
     return (
-        <div className="min-w-0 bg-surface px-5 py-4">
+        <div className="min-w-0 bg-surface px-5 pb-4 pt-4 [background-image:linear-gradient(180deg,rgb(255_255_255/0.025),transparent_70%)]">
             <p className="text-xs text-fg-3">{label}</p>
-            <p className="mt-2 font-mono text-[28px] tabular-nums leading-none text-fg">
-                {value ?? "–"}
-                {unit && value != null && <span className="ml-1.5 font-sans text-sm text-fg-3">{unit}</span>}
+            <p className="mt-3 flex items-baseline text-fg">
+                <span className="numeral text-[44px]">{value == null ? "–" : <CountUp value={value} delay={delay} />}</span>
+                {unit && value != null && <span className="ml-1.5 text-sm text-fg-3">{unit}</span>}
             </p>
-            <p className="mt-2 truncate text-xs text-fg-3">{change}</p>
+            <p className="mt-2.5 truncate text-xs text-fg-3">{change}</p>
         </div>
     );
 }
 
 Stat.propTypes = {
     label: PropTypes.string.isRequired,
-    value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    value: PropTypes.number,
     unit: PropTypes.string,
     change: PropTypes.node,
+    delay: PropTypes.number,
 };
 
 function Change({ value, unit = "", against }) {
@@ -125,6 +129,7 @@ function NextUp() {
         const pick = [
             rep?.debrief && {
                 kind: "rep",
+                id: rep.summary?.exerciseType,
                 at: rep.savedAt,
                 name: rep.summary?.name,
                 d: rep.debrief,
@@ -132,6 +137,7 @@ function NextUp() {
             },
             hold?.debrief && {
                 kind: "hold",
+                id: hold.result?.exerciseType,
                 at: hold.savedAt,
                 name: hold.result?.name,
                 d: hold.debrief,
@@ -145,6 +151,7 @@ function NextUp() {
     if (!last) {
         return (
             <div className="flex h-full flex-col justify-between gap-4">
+                <PoseFigure id="squat" className="-mx-5 -mt-1 aspect-[16/9] w-[calc(100%+2.5rem)] max-w-none" label="A squat, performed by the figure" />
                 <p className="text-sm leading-relaxed text-fg-2">
                     Finish a set in RepBot or a hold in HoldBot. The coach reads the reps, says where your form broke and sets the next target here.
                 </p>
@@ -167,6 +174,9 @@ function NextUp() {
     }
     return (
         <div className="flex h-full flex-col gap-4">
+            {POSES[last.id] && (
+                <PoseFigure id={last.id} className="-mx-5 -mt-1 aspect-[16/9] w-[calc(100%+2.5rem)] max-w-none" label={`${last.name}, performed by the figure`} />
+            )}
             <div>
                 <p className="text-xs text-fg-3">
                     {last.name}
@@ -260,7 +270,8 @@ const DashboardPage = () => {
                 />
                 <Stat
                     label="Volume, last 7 days"
-                    value={k.volumeWeek.toLocaleString()}
+                    value={k.volumeWeek}
+                    delay={60}
                     unit="pts"
                     change={
                         <Change
@@ -273,6 +284,7 @@ const DashboardPage = () => {
                 <Stat
                     label="Form score"
                     value={k.avgScore}
+                    delay={120}
                     unit={k.avgScore != null ? "/100" : undefined}
                     change={
                         <Change
@@ -285,6 +297,7 @@ const DashboardPage = () => {
                     label="Time under hold"
                     value={k.holdSeconds >= 120 ? Math.round(k.holdSeconds / 60) : k.holdSeconds}
                     unit={k.holdSeconds >= 120 ? "min" : "s"}
+                    delay={180}
                     change={`${k.totalReps.toLocaleString()} reps in total`}
                 />
             </section>
@@ -316,7 +329,7 @@ const DashboardPage = () => {
                             format={(v) => `${v}%`}
                         />
                     ) : (
-                        <EmptyChart className="h-[300px]">No sessions yet</EmptyChart>
+                        <EmptyChart className="h-[300px]">Your first set fills this in</EmptyChart>
                     )}
                 </Panel>
             </div>
@@ -373,7 +386,7 @@ const DashboardPage = () => {
                             lead
                         />
                     ) : (
-                        <EmptyChart>No sessions yet</EmptyChart>
+                        <EmptyChart>The moves you train most land here</EmptyChart>
                     )}
                 </Panel>
                 <Panel
@@ -390,7 +403,7 @@ const DashboardPage = () => {
                             {prevScan && <p className="mt-1 text-center text-xs text-fg-3">Dashed line: previous scan, {prevScan.overall}/100</p>}
                         </>
                     ) : (
-                        <EmptyChart className="h-56">No mobility scan yet</EmptyChart>
+                        <EmptyChart className="h-56">Run a Mobility Scan to map your range, left against right</EmptyChart>
                     )}
                 </Panel>
             </div>
@@ -418,13 +431,13 @@ const DashboardPage = () => {
                                         key={`${e.t}-${i}`}
                                         className="border-b border-line transition-colors last:border-0 hover:bg-raised/60"
                                     >
-                                        <td className="whitespace-nowrap px-5 py-2.5 font-mono text-xs tabular-nums text-fg-3">{fmtDay(e.t)}</td>
+                                        <td className="whitespace-nowrap px-5 py-2.5 num text-xs tabular-nums text-fg-3">{fmtDay(e.t)}</td>
                                         <td className="px-5 py-2.5 text-fg">{e.name}</td>
                                         <td className="px-5 py-2.5 text-fg-2">{SOURCE_LABEL[e.source]}</td>
-                                        <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
+                                        <td className="whitespace-nowrap px-5 py-2.5 text-right num text-fg-2">
                                             {e.reps ? `${e.reps} reps` : e.seconds ? fmtTime(e.seconds) : "–"}
                                         </td>
-                                        <td className="whitespace-nowrap px-5 py-2.5 text-right font-mono tabular-nums text-fg-2">
+                                        <td className="whitespace-nowrap px-5 py-2.5 text-right num text-fg-2">
                                             {e.heldTo != null && e.reps ? (
                                                 e.heldTo >= e.reps ? (
                                                     "every rep"
@@ -435,7 +448,7 @@ const DashboardPage = () => {
                                                 <span className="text-fg-3">–</span>
                                             )}
                                         </td>
-                                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg">
+                                        <td className="px-5 py-2.5 text-right num text-fg">
                                             {e.score ?? <span className="text-fg-3">–</span>}
                                         </td>
                                     </tr>

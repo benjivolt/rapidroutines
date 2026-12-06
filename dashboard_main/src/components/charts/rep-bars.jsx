@@ -14,8 +14,8 @@ export function RepBars({ reps, highlight }) {
                         className={`${color(r.score)} w-full rounded-t-[4px] opacity-80 transition-opacity group-hover:opacity-100`}
                         style={{ height: `${Math.max(6, r.score)}%`, animation: `rise-in .4s ${Math.min(i, 10) * 0.03}s cubic-bezier(0.22,1,0.36,1) both` }}
                     />
-                    <span className="mt-1 text-center font-mono text-[10px] tabular-nums text-fg-3">{r.side ? `${r.side[0].toUpperCase()}${r.n}` : r.n}</span>
-                    <div className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line-strong bg-raised px-2 py-1 font-mono text-[11px] text-fg group-hover:block">
+                    <span className="mt-1 text-center num text-[10px] tabular-nums text-fg-3">{r.side ? `${r.side[0].toUpperCase()}${r.n}` : r.n}</span>
+                    <div className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line-strong bg-raised px-2 py-1 num text-[11px] text-fg group-hover:block">
                         {r.score} · {r.down}s down · {r.up}s up{r.speed != null ? ` · ${r.speed}/s` : ""}
                     </div>
                 </div>

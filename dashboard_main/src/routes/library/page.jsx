@@ -76,7 +76,7 @@ function Detail({ ex, onClose, onOpen, saved, onSave }) {
                 <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line text-sm">
                     <div className="bg-raised/40 px-4 py-3">
                         <dt className="text-xs text-fg-3">Dose</dt>
-                        <dd className="mt-1 font-mono tabular-nums text-fg">{ex.dose}</dd>
+                        <dd className="mt-1 num text-fg">{ex.dose}</dd>
                     </div>
                     <div className="bg-raised/40 px-4 py-3">
                         <dt className="text-xs text-fg-3">Works</dt>
