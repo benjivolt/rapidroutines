@@ -57,68 +57,27 @@
   }
 
 
-  var ease = function (t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  /* Video posters load as a clip nears the screen, not with the page */
+  var posters = document.querySelectorAll("video[data-poster]");
+  var setPoster = function (v) {
+    v.poster = v.getAttribute("data-poster");
+    v.removeAttribute("data-poster");
   };
-  var mix = function (a, b, t) {
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  };
-
-  /* Count up numbers: <strong data-count="30">0</strong> */
-  players.count = function (root) {
-    root.querySelectorAll("[data-count]").forEach(function (n) {
-      var end = Number(n.getAttribute("data-count"));
-      var start = performance.now();
-      var dur = 1200;
-      (function tick(now) {
-        var t = Math.min(1, (now - start) / dur);
-        n.textContent = Math.round(end * ease(t));
-        if (t < 1) requestAnimationFrame(tick);
-      })(start);
+  if ("IntersectionObserver" in window) {
+    var po = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          setPoster(e.target);
+          po.unobserve(e.target);
+        });
+      },
+      { rootMargin: "800px 0px" }
+    );
+    posters.forEach(function (v) {
+      po.observe(v);
     });
-  };
-
-  /* Hold timer ring counting to its target */
-  players.hold = function (root) {
-    var ring = root.querySelector("[data-ring]");
-    var label = root.querySelector("[data-time]");
-    var target = 45;
-    if (reduce) {
-      label.textContent = "0:45";
-      ring.style.strokeDashoffset = "0";
-      return;
-    }
-    var start = performance.now();
-    (function frame(now) {
-      var s = ((now - start) / 1000) * 6 % (target + 8);
-      var held = Math.min(target, s);
-      ring.style.strokeDashoffset = String(1 - held / target);
-      label.textContent = "0:" + String(Math.floor(held)).padStart(2, "0");
-      ring.style.stroke = held >= target ? "#4cc38a" : "#4a9fd4";
-      requestAnimationFrame(frame);
-    })(start);
-  };
-
-  /* Chat lines appear in turn */
-  players.chat = function (root) {
-    root.querySelectorAll("[data-step]").forEach(function (m, i) {
-      m.style.transition = "opacity .5s cubic-bezier(0.22,1,0.36,1), transform .5s cubic-bezier(0.22,1,0.36,1)";
-      m.style.transitionDelay = i * 0.45 + "s";
-      requestAnimationFrame(function () {
-        m.style.opacity = "1";
-        m.style.transform = "none";
-      });
-    });
-  };
-
-  /* Week strip checks fill in */
-  players.week = function (root) {
-    root.querySelectorAll("[data-done]").forEach(function (d, i) {
-      setTimeout(function () {
-        d.classList.add("done");
-      }, 300 + i * 350);
-    });
-  };
+  } else posters.forEach(setPoster);
 
   /* Testimonial clips: muted loops that play only while on screen, with a pause button.
      With reduced motion they wait for a press instead of starting by themselves. */

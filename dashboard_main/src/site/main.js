@@ -34,6 +34,8 @@ function mountHero(root, createStage) {
         interactive: true,
         frameMoves: true,
         shift: 0.2,
+        lift: 0.03,
+        narrowShift: 0.16,
         onState(s) {
             if (s.reps !== shown && reps) {
                 shown = s.reps;
@@ -53,7 +55,7 @@ function mountHero(root, createStage) {
         },
     });
     stage.setView({ angle: 1 });
-    root.classList.add("live");
+    stage.ready.then(() => root.classList.add("live"));
 
     for (const chip of chips) {
         chip.addEventListener("click", () => {
@@ -79,9 +81,12 @@ function mountHero(root, createStage) {
 const SCAN_VIEWS = [
     { xray: 0, angle: 0, az: 0.7, el: 0.18, dist: 5.4, target: [0, 0.84, 0] },
     { xray: 1, angle: 0, az: 0.18, el: 0.1, dist: 4.9, target: [0, 0.86, 0] },
-    { xray: 0.55, angle: 1, az: 1.1, el: 0.06, dist: 4.3, target: [0.05, 0.66, 0] },
+    { xray: 0.55, angle: 1, az: 1.1, el: 0.06, dist: 5.2, target: [0.05, 0.78, 0] },
     { xray: 0, angle: 0, az: -0.4, el: 0.26, dist: 6.2, target: [0, 0.9, 0] },
 ];
+// On a phone the trace panel covers the lower part of the stage, so step 3 pulls back and keeps the knee above it.
+const NARROW_VIEWS = { 2: { xray: 0.55, angle: 1, az: 1.1, el: 0.1, dist: 7, target: [0.05, 0.35, 0] } };
+const scanView = (i, canvas) => (canvas.clientWidth < 600 && NARROW_VIEWS[i]) || SCAN_VIEWS[i];
 
 function mountScan(root, createStage) {
     const canvas = root.querySelector("canvas");
@@ -89,6 +94,7 @@ function mountScan(root, createStage) {
     const tag = root.querySelector("[data-angle-tag]");
     const trace = root.querySelector("[data-trace]");
     const reps = root.querySelector("[data-scan-reps]");
+    const caption = root.querySelector(".scan-caption");
     const history = [];
     let active = -1;
 
@@ -129,34 +135,64 @@ function mountScan(root, createStage) {
     };
     const MAX = 150;
 
-    const stage = createStage(canvas, {
-        move: "squat",
-        onState(s) {
-            if (reps) reps.textContent = String(s.reps ?? 0);
-        },
-        onFrame(f) {
-            if (tag) {
-                tag.style.opacity = String(f.show);
-                tag.style.transform = `translate(${Math.round(f.x + 16)}px, ${Math.round(f.y - 12)}px)`;
-                if (f.angle != null) tag.textContent = `${f.angle}°`;
-            }
-            if (f.angle != null) {
-                history.push(f.angle);
-                if (history.length > MAX) history.shift();
-                if (active === 2) drawTrace();
-            }
-        },
-    });
+    let stage = null;
+    const mount = () =>
+        createStage(canvas, {
+            move: "squat",
+            onState(s) {
+                if (reps) reps.textContent = String(s.reps ?? 0);
+            },
+            onFrame(f) {
+                if (tag) {
+                    tag.style.opacity = String(f.show);
+                    tag.style.transform = `translate(${Math.round(f.x + 16)}px, ${Math.round(f.y - 12)}px)`;
+                    if (f.angle != null) tag.textContent = `${f.angle}°`;
+                }
+                if (f.angle != null) {
+                    history.push(f.angle);
+                    if (history.length > MAX) history.shift();
+                    if (active === 2) drawTrace();
+                }
+            },
+        });
 
     const setStep = (i) => {
         if (i === active) return;
         active = i;
         root.dataset.active = String(i);
         steps.forEach((s, k) => s.classList.toggle("on", k === i));
-        stage.setView(SCAN_VIEWS[i]);
+        stage?.setView(scanView(i, canvas));
+        // Phones show the active step's words under the pinned stage.
+        if (caption && caption.offsetParent) {
+            const src = steps[i];
+            caption.querySelector(".step-n").textContent = String(i + 1);
+            caption.querySelector("h3").textContent = src.querySelector("h3").textContent;
+            caption.querySelector("p").textContent = src.querySelector("p").textContent;
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                caption.animate(
+                    [
+                        { opacity: 0, transform: "translateY(8px)" },
+                        { opacity: 1, transform: "none" },
+                    ],
+                    { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+                );
+            }
+        }
     };
     setStep(0);
-    stage.jump();
+
+    // The stage is built only when the section is about a screen away, so the page loads with one.
+    const near = new IntersectionObserver(
+        ([e]) => {
+            if (!e.isIntersecting || stage) return;
+            near.disconnect();
+            stage = mount();
+            stage.setView(scanView(Math.max(0, active), canvas));
+            stage.jump();
+        },
+        { rootMargin: "100% 0px" },
+    );
+    near.observe(root);
 
     const io = new IntersectionObserver(
         (entries) => {
