@@ -27,6 +27,7 @@ import {
     MeshBasicMaterial,
     MeshPhysicalMaterial,
     MeshStandardMaterial,
+    PCFShadowMap,
     PCFSoftShadowMap,
     PerspectiveCamera,
     PlaneGeometry,
@@ -49,6 +50,14 @@ import { Pose } from "@motion/pose.js";
 import { getExercise } from "@motion/exercises.js";
 
 const BG = 0x141415;
+
+/**
+ * Phones, tablets and small laptops get a lighter stage: a lower resolution cap, a smaller
+ * shadow map with plain filtering and a smaller environment map. The figure looks the same.
+ */
+const LOW_POWER =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4);
 const ACCENT = 0x4a9fd4;
 
 /**
@@ -223,23 +232,26 @@ function buildMove(id) {
  * @param {string} [o.move] starting exercise id from MOVES
  * @param {boolean} [o.interactive] drag to turn the figure
  * @param {number} [o.shift] fraction of the width to move the figure right, on wide screens
+ * @param {number} [o.lift] fraction of the height to move the figure down, on narrow screens
+ * @param {number} [o.narrowShift] fraction of the width to move the figure right, on narrow screens
  * @param {(state: object) => void} [o.onState] rep count, progress and the measured angle
  * @param {(state: object) => void} [o.onFrame] screen position of the measured joint, per frame
  */
 export function createStage(canvas, o = {}) {
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "default" });
     renderer.setClearColor(BG, 0);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = LOW_POWER ? PCFShadowMap : PCFSoftShadowMap;
 
     const scene = new Scene();
     scene.fog = new Fog(BG, 6.5, 13);
     const pmrem = new PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: LOW_POWER ? 128 : 256 }).texture;
+    pmrem.dispose();
     scene.environment = envTex;
     scene.environmentIntensity = 0.22;
 
@@ -250,7 +262,7 @@ export function createStage(canvas, o = {}) {
     const key = new DirectionalLight(0xfff1e2, 2.6);
     key.position.set(-2.4, 4.6, 3.2);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(LOW_POWER ? 1024 : 2048, LOW_POWER ? 1024 : 2048);
     key.shadow.camera.left = -1.6;
     key.shadow.camera.right = 1.6;
     key.shadow.camera.top = 2.2;
@@ -524,7 +536,7 @@ export function createStage(canvas, o = {}) {
 
     let W = 0;
     let H = 0;
-    let dprCap = 2;
+    let dprCap = LOW_POWER ? 1.5 : 2;
     let slow = 0;
     let fast = 0;
     /** Drop resolution, then soft shadows, when frames run long; never raise it back mid-visit. */
@@ -562,8 +574,9 @@ export function createStage(canvas, o = {}) {
         camera.position.set(t.x + Math.sin(az) * Math.cos(view.el) * view.dist, t.y + Math.sin(view.el) * view.dist, t.z + Math.cos(az) * Math.cos(view.el) * view.dist);
         camera.lookAt(t);
         // Move the image sideways without changing perspective, so text can sit beside the figure.
-        const s = W >= 900 ? view.shift : 0;
-        if (s) camera.setViewOffset(W, H, -W * s, 0, W, H);
+        const s = W >= 900 ? view.shift : (o.narrowShift ?? 0);
+        const lift = W < 900 ? (o.lift ?? 0) : 0;
+        if (s || lift) camera.setViewOffset(W, H, -W * s, -H * lift, W, H);
         else camera.clearViewOffset();
     }
 
@@ -624,6 +637,11 @@ export function createStage(canvas, o = {}) {
     }
 
     function frame(now) {
+        // High refresh screens draw every other frame: the motion is 30 fps data, so 60 is plenty.
+        if (lastNow != null && now - lastNow < 10) {
+            raf = requestAnimationFrame(frame);
+            return;
+        }
         const raw = lastNow == null ? 16 : now - lastNow;
         // Keep real time on slow devices, but don't leap after a stall or a background tab.
         const dt = Math.min(250, raw);
@@ -662,8 +680,20 @@ export function createStage(canvas, o = {}) {
         if (visible) raf = requestAnimationFrame(frame);
     }
 
+    // Compile shaders off the main thread where the browser can, before the first frame.
+    let ready = false;
+    const whenReady = Promise.resolve(renderer.compileAsync ? renderer.compileAsync(scene, camera) : null)
+        .catch(() => {})
+        .then(() => {
+            ready = true;
+            resize();
+            placeCamera();
+            renderer.render(scene, camera);
+            if (visible) start();
+        });
+
     function start() {
-        if (raf) return;
+        if (raf || !ready) return;
         lastNow = null;
         raf = requestAnimationFrame(frame);
     }
@@ -685,7 +715,7 @@ export function createStage(canvas, o = {}) {
     };
     document.addEventListener("visibilitychange", onVis);
     const ro = new ResizeObserver(() => {
-        if (!raf) {
+        if (!raf && ready) {
             resize();
             placeCamera();
             renderer.render(scene, camera);
@@ -700,6 +730,8 @@ export function createStage(canvas, o = {}) {
     } else pose(data.frames[0].world);
 
     return {
+        /** Resolves once shaders are compiled and the first frame is drawn. */
+        ready: whenReady,
         setMove(id) {
             if (!MOVES[id] || id === data.id) return;
             data = buildMove(id);
@@ -766,7 +798,6 @@ export function createStage(canvas, o = {}) {
                 });
             });
             envTex.dispose();
-            pmrem.dispose();
             renderer.dispose();
         },
     };
