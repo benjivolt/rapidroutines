@@ -8,7 +8,7 @@ export function Stat({ label, value, unit, hint, icon, tone, className }) {
         <div className={cn("min-w-0 rounded-xl border border-line bg-surface p-4", className)}>
             <div className="min-w-0">
                 <p className="text-xs text-fg-3">{label}</p>
-                <p className="mt-1.5 truncate font-mono text-xl leading-none tabular-nums text-fg">
+                <p className="mt-1.5 truncate num text-xl leading-none tabular-nums text-fg">
                     {value ?? "–"}
                     {unit && value != null && <span className="ml-1 font-sans text-sm text-fg-3">{unit}</span>}
                 </p>

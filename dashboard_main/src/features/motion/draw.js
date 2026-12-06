@@ -1,7 +1,4 @@
-import { BONES, LM } from "@motion/landmarks.js";
-
-const BRAND = "#5aaee3";
-const FAULT = "#ef5b60";
+import { drawAngle, drawBody, drawStage, fromLandmarks } from "./body";
 
 /** Largest rect with the source aspect ratio that fits inside the canvas (object-fit: contain). */
 export function containRect(cw, ch, aspect) {
@@ -27,79 +24,47 @@ export function fitCanvas(canvas) {
     return dpr;
 }
 
-const REGION_OF = (region) => {
-    if (region === "hips") return ["torso", "leftLeg", "rightLeg"];
-    return [region];
-};
-
 /**
- * Draw the skeleton. Bones in a region with an active fault turn red; joints scale with
- * landmark visibility so uncertain points look uncertain.
+ * The live overlay: a translucent body over the video. Regions with an active fault turn
+ * red; parts fade with landmark visibility so uncertain points look uncertain.
  */
-export function drawSkeleton(ctx, landmarks, rect, { faults = [], showFace = false, dim = false } = {}) {
+export function drawSkeleton(ctx, landmarks, rect, { faults = [], dim = false } = {}) {
     if (!landmarks?.length) return;
-    const bad = new Set(faults.flatMap(REGION_OF));
-    const P = (i) => landmarks[i];
-    const X = (p) => rect.x + p.x * rect.w;
-    const Y = (p) => rect.y + p.y * rect.h;
-    const scale = Math.max(1, rect.w / 640);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    for (const [a, b, group] of BONES) {
-        const p = P(LM[a]);
-        const q = P(LM[b]);
-        if (!p || !q) continue;
-        const vis = Math.min(p.visibility ?? 1, q.visibility ?? 1);
-        if (vis < 0.3) continue;
-        ctx.globalAlpha = (dim ? 0.45 : 1) * Math.min(1, 0.35 + vis);
-        // A thin dark under-stroke keeps the line readable on bright video without a glow.
-        ctx.strokeStyle = "rgba(0,0,0,.45)";
-        ctx.lineWidth = (bad.has(group) ? 6 : 5) * scale;
-        ctx.beginPath();
-        ctx.moveTo(X(p), Y(p));
-        ctx.lineTo(X(q), Y(q));
-        ctx.stroke();
-        ctx.strokeStyle = bad.has(group) ? FAULT : BRAND;
-        ctx.lineWidth = (bad.has(group) ? 3.5 : 2.5) * scale;
-        ctx.stroke();
-    }
-    const joints = showFace ? landmarks.map((_, i) => i) : [0, ...Array.from({ length: 22 }, (_, i) => i + 11)];
-    for (const i of joints) {
-        const p = P(i);
-        if (!p || (p.visibility ?? 1) < 0.3) continue;
-        ctx.globalAlpha = dim ? 0.5 : 1;
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "rgba(0,0,0,.5)";
-        ctx.lineWidth = 1.5 * scale;
-        ctx.beginPath();
-        ctx.arc(X(p), Y(p), (i === 0 ? 3.5 : 3) * scale, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
+    drawBody(ctx, fromLandmarks(landmarks, rect), { style: "ghost", faults, alpha: dim ? 0.5 : 1, scale: Math.max(1, rect.w / 640) });
 }
 
-/** Background for demo mode: a subtle floor grid so the synthetic athlete is grounded. */
-export function drawDemoBackdrop(ctx, w, h) {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#0c0c0d");
-    g.addColorStop(1, "#151516");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(237,237,237,.045)";
-    ctx.lineWidth = 1;
-    const step = Math.max(24, Math.round(w / 24));
-    for (let x = 0; x < w; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
+// Nose, ears, shoulders to feet: the points the figure is built from.
+const BODY = [0, 7, 8, ...Array.from({ length: 22 }, (_, i) => i + 11)];
+
+/** Bounding box of a whole demo clip, so the stage can frame the athlete and keep the floor still. */
+export function frameBox(frames) {
+    const box = { x0: 1, y0: 1, x1: 0, y1: 0 };
+    for (const f of frames) {
+        for (const i of BODY) {
+            const p = f.image?.[i];
+            if (!p) continue;
+            box.x0 = Math.min(box.x0, p.x);
+            box.x1 = Math.max(box.x1, p.x);
+            box.y0 = Math.min(box.y0, p.y);
+            box.y1 = Math.max(box.y1, p.y);
+        }
     }
-    for (let y = 0; y < h; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-    }
+    return box;
+}
+
+/**
+ * One demo frame: the lit stage and the solid figure, scaled so the clip's whole range of
+ * motion fills `fill` of the stage height and the feet stay on the floor line.
+ */
+export function drawDemoFrame(ctx, landmarks, box, { faults = [], fill = 0.7, floor = 0.84, width = 0.8, angle = null } = {}) {
+    const W = ctx.canvas.width;
+    const H = ctx.canvas.height;
+    const floorY = H * floor;
+    const s = Math.min((W * width) / Math.max(1e-3, box.x1 - box.x0), (H * fill) / Math.max(1e-3, box.y1 - box.y0));
+    const rect = { w: s, h: s, x: W / 2 - s * ((box.x0 + box.x1) / 2), y: floorY - s * box.y1 };
+    drawStage(ctx, W, H, { floorY });
+    const rig = fromLandmarks(landmarks, rect);
+    drawBody(ctx, rig, { style: "solid", faults, floorY });
+    if (angle && rig) drawAngle(ctx, rig[angle[1]], rig[angle[0]], rig[angle[2]], { scale: Math.max(1, W / 800), radius: 30 });
+    return rect;
 }

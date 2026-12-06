@@ -198,6 +198,7 @@ const RepBotPage = () => {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-5">
             <PageHeader
                 title="RepBot"
+                description="Counts every rep and marks the one where your form slipped"
                 actions={
                     <>
                         {voiceSupported() && (
@@ -218,7 +219,7 @@ const RepBotPage = () => {
 
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <div ref={stageRef} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
-                    <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={exercise.setup} />
+                    <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={exercise.setup} figure={exercise.id} />
 
                     <div className="panel flex flex-wrap items-center gap-2 p-2">
                         <button type="button" onClick={() => finishSet("manual")} className="btn-primary" disabled={!live.reps && !live.partials}>
@@ -238,7 +239,7 @@ const RepBotPage = () => {
                         </button>
                         <label className="ml-auto flex items-center gap-2 text-sm text-fg-3">
                             Target
-                            <select className="field h-9 w-20 py-0 font-mono" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+                            <select className="field h-9 w-20 py-0 num" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
                                 <option value={0}>None</option>
                                 {(TARGETS.includes(target) || !target ? TARGETS : [...TARGETS, target].sort((a, b) => a - b)).map((n) => (
                                     <option key={n} value={n}>
@@ -249,7 +250,7 @@ const RepBotPage = () => {
                         </label>
                         <label className="flex items-center gap-2 pr-1 text-sm text-fg-3">
                             Rest
-                            <select className="field h-9 w-20 py-0 font-mono" value={restSec} onChange={(e) => setRestSec(Number(e.target.value))}>
+                            <select className="field h-9 w-20 py-0 num" value={restSec} onChange={(e) => setRestSec(Number(e.target.value))}>
                                 {REST_OPTIONS.map((n) => (
                                     <option key={n} value={n}>
                                         {n ? `${n} s` : "Off"}
@@ -282,7 +283,7 @@ const RepBotPage = () => {
 
                     {restLeft > 0 && (
                         <div className="panel flex items-center gap-4 p-4 animate-rise-in" role="status">
-                            <p className="w-14 font-mono text-3xl tabular-nums text-accent">{restLeft}</p>
+                            <p className="w-16 numeral text-[40px] text-accent">{restLeft}</p>
                             <div className="flex-1">
                                 <p className="text-fg">Rest</p>
                                 <p className="text-sm text-fg-3">Next set starts when you move</p>
@@ -297,8 +298,8 @@ const RepBotPage = () => {
                         <ol className="flex flex-wrap gap-x-6 gap-y-1 px-1 text-sm text-fg-3" aria-label="Sets this session">
                             {sets.map((s, i) => (
                                 <li key={i}>
-                                    Set {i + 1} <span className="ml-1 font-mono tabular-nums text-fg">{s.reps}</span> reps
-                                    {s.score != null && <span className="ml-1 font-mono tabular-nums text-fg-2">· {s.score}</span>}
+                                    Set {i + 1} <span className="ml-1 num text-fg">{s.reps}</span> reps
+                                    {s.score != null && <span className="ml-1 num text-fg-2">· {s.score}</span>}
                                     {s.heldTo && <span className="ml-1 text-fg-3">· form to {s.heldTo}</span>}
                                 </li>
                             ))}
@@ -382,18 +383,18 @@ function RepHud({ exercise, live, cue, target, focus }) {
                 </div>
             )}
 
-            <div className="absolute bottom-3 left-3 flex items-end gap-3 sm:bottom-4 sm:left-4">
-                <div className="rounded-xl bg-black/60 px-4 py-3 text-white backdrop-blur">
-                    <p className="text-[11px] text-white/60">Reps</p>
-                    <p className="mt-1 font-mono text-5xl leading-none tabular-nums">
-                        <span key={live.reps} className="inline-block animate-pop">
-                            {live.reps}
-                        </span>
-                        {target ? <span className="text-2xl text-white/45">/{target}</span> : null}
-                    </p>
+            <div className="absolute bottom-3 left-3 flex items-center gap-4 rounded-2xl bg-black/55 py-3 pl-3 pr-5 text-white ring-1 ring-white/10 backdrop-blur-md sm:bottom-4 sm:left-4">
+                <RepRing progress={Math.min(1, live.progress || 0)} full={pct >= 1}>
+                    <span key={live.reps} className="numeral inline-block animate-roll-in text-[44px]">
+                        {live.reps}
+                    </span>
+                </RepRing>
+                <div>
+                    <p className="text-xs text-white/60">{target ? `of ${target} reps` : "Reps"}</p>
+                    <p className="mt-1 text-sm text-white">{pct >= 1 ? "Full range" : live.reps ? "Counting" : "Waiting for rep 1"}</p>
                     {live.sides && (
-                        <p className="mt-1.5 font-mono text-xs tabular-nums text-white/60">
-                            L {live.sides.left} · R {live.sides.right}
+                        <p className="mt-1 num text-xs text-white/60">
+                            Left {live.sides.left}, right {live.sides.right}
                         </p>
                     )}
                 </div>
@@ -409,6 +410,34 @@ function RepHud({ exercise, live, cue, target, focus }) {
         </div>
     );
 }
+
+/** The rep count inside a ring that fills as the current rep reaches full range. */
+function RepRing({ progress, full, children }) {
+    const r = 34;
+    const c = 2 * Math.PI * r;
+    return (
+        <div className="relative grid size-[84px] shrink-0 place-items-center">
+            <svg viewBox="0 0 84 84" className="absolute inset-0 -rotate-90" aria-hidden="true">
+                <circle cx="42" cy="42" r={r} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="4" />
+                <circle
+                    cx="42"
+                    cy="42"
+                    r={r}
+                    fill="none"
+                    stroke={full ? "#4cc38a" : "#4a9fd4"}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeDasharray={c}
+                    strokeDashoffset={c * (1 - progress)}
+                    className="transition-[stroke-dashoffset,stroke] duration-100"
+                />
+            </svg>
+            <div className="relative overflow-hidden">{children}</div>
+        </div>
+    );
+}
+
+RepRing.propTypes = { progress: PropTypes.number.isRequired, full: PropTypes.bool, children: PropTypes.node };
 
 RepHud.propTypes = {
     exercise: PropTypes.object.isRequired,
@@ -436,7 +465,7 @@ function ExercisePicker({ value, onChange }) {
             <div className="border-b border-line p-4">
                 <div className="flex items-baseline justify-between">
                     <p className="text-sm text-fg">Exercises</p>
-                    <span className="font-mono text-xs text-fg-3">{list.length}</span>
+                    <span className="num text-xs text-fg-3">{list.length}</span>
                 </div>
                 <label className="relative mt-3 block">
                     <span className="sr-only">Search exercises</span>

@@ -44,14 +44,14 @@ export function AreaChart({ points, height = 300, unit = "", color = SERIES[0], 
                 {ticks.map((t) => (
                     <g key={t}>
                         <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke={INK.grid} />
-                        <text x={PAD.left - 10} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-fg-3 font-mono text-[11px] tabular-nums">
+                        <text x={PAD.left - 10} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-fg-3 num text-[11px] tabular-nums">
                             {compact(t)}
                         </text>
                     </g>
                 ))}
                 {points.map((p, i) =>
                     i % every === (n - 1) % every ? (
-                        <text key={p.label} x={x(i)} y={height - 8} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"} className="fill-fg-3 font-mono text-[11px]">
+                        <text key={p.label} x={x(i)} y={height - 8} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"} className="fill-fg-3 num text-[11px]">
                             {p.current ? "This week" : p.label}
                         </text>
                     ) : null,
@@ -78,7 +78,7 @@ export function AreaChart({ points, height = 300, unit = "", color = SERIES[0], 
             {h && (
                 <Tip x={x(hover)} y={y(h.value)} align={hover < n / 4 ? "left" : hover > (3 * n) / 4 ? "right" : "center"}>
                     <p className="text-fg-3">{h.current ? "This week" : `Week of ${h.label}`}</p>
-                    <p className="mt-0.5 font-mono text-sm tabular-nums text-fg">
+                    <p className="mt-0.5 num text-sm tabular-nums text-fg">
                         {h.value.toLocaleString()} <span className="text-fg-3">{unit}</span>
                     </p>
                     {h.parts?.some((p) => p.value) && (
@@ -88,7 +88,7 @@ export function AreaChart({ points, height = 300, unit = "", color = SERIES[0], 
                                 .map((p) => (
                                     <li key={p.label} className="flex justify-between gap-4">
                                         <span className="text-fg-2">{p.label}</span>
-                                        <span className="font-mono tabular-nums text-fg">{p.value.toLocaleString()}</span>
+                                        <span className="num text-fg">{p.value.toLocaleString()}</span>
                                     </li>
                                 ))}
                         </ul>

@@ -1,114 +1,123 @@
 import { useEffect, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
-import { POSES, bonesOf, frameAt, jointsOf, layout, prepare } from "@/features/library/poses";
+import { POSES, frameAt, layout, prepare } from "@/features/library/poses";
+import { drawBody, drawStage, fromDiagram } from "@/features/motion/body";
+import { fitCanvas } from "@/features/motion/draw";
+import { cn } from "@/utils/cn";
 
-const COLOR = { work: "#4a9fd4", rest: "#77777d", prop: "rgba(237,237,237,0.16)", joint: "#ededed" };
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** Equipment in the diagram: bars read as metal, benches and walls as matte blocks. */
+function drawProps(ctx, props, map, s) {
+    for (const p of props) {
+        if (p.type === "rect") {
+            const a = map([p.x, p.y]);
+            const g = ctx.createLinearGradient(0, a[1], 0, a[1] + p.h * s);
+            g.addColorStop(0, "#3a3d42");
+            g.addColorStop(0.08, "#2a2c30");
+            g.addColorStop(1, "#1c1d20");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.roundRect(a[0], a[1], p.w * s, p.h * s, 3 * s);
+            ctx.fill();
+        } else {
+            const a = map([p.x1, p.y1]);
+            const b = map([p.x2, p.y2]);
+            const vertical = Math.abs(a[0] - b[0]) < 1;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = vertical ? "#2b2d31" : "#8d949b";
+            ctx.lineWidth = (vertical ? 2.2 : 2.6) * s;
+            ctx.beginPath();
+            ctx.moveTo(a[0], a[1]);
+            ctx.lineTo(b[0], b[1]);
+            ctx.stroke();
+            if (!vertical) {
+                // A thin highlight on top of the bar.
+                ctx.strokeStyle = "rgba(255,255,255,0.35)";
+                ctx.lineWidth = 0.8 * s;
+                ctx.beginPath();
+                ctx.moveTo(a[0], a[1] - 0.6 * s);
+                ctx.lineTo(b[0], b[1] - 0.6 * s);
+                ctx.stroke();
+            }
+        }
+    }
+}
+
 /**
- * An exercise drawn as the camera sees it: a hairline skeleton, with the working
- * segments in the accent. Animates while on screen; still for reduced motion.
+ * An exercise performed by the figure on a small lit stage. Animates while on screen; for
+ * reduced motion, or `still`, it holds the hardest point of the move.
  */
-export function PoseFigure({ id, className, still = false, label }) {
+export function PoseFigure({ id, className, still = false, label, zoom = 1, floorAt = null }) {
     const move = POSES[id];
     const prep = useMemo(() => (move ? prepare(move) : null), [move]);
     const box = useMemo(() => (prep ? layout(prep) : null), [prep]);
-    const svgRef = useRef(null);
-    const lineRefs = useRef([]);
-    const dotRefs = useRef([]);
-    const headRef = useRef(null);
-
-    const work = useMemo(() => new Set(move?.work || []), [move]);
-    const animated = prep && prep.keys.length > 1 && !still;
-    const period = move?.dur || (prep ? Math.max(2, prep.keys.length) * 1300 : 0);
-    // A still figure shows the end point of the move.
-    const initial = useMemo(() => (prep ? frameAt(prep, prep.keys.length === 2 ? 0.5 : 0) : null), [prep]);
+    const canvasRef = useRef(null);
 
     useEffect(() => {
-        if (!animated) return undefined;
-        const svg = svgRef.current;
-        if (!svg || reduced()) return undefined;
+        const canvas = canvasRef.current;
+        if (!canvas || !prep || !box) return undefined;
+        const ctx = canvas.getContext("2d");
+        const animated = prep.keys.length > 1 && !still && !reduced();
+        const period = move.dur || Math.max(2, prep.keys.length) * 1300;
+        const hold = prep.keys.length === 2 ? 0.5 : 0;
+
+        const paint = (p) => {
+            fitCanvas(canvas);
+            const W = canvas.width;
+            const H = canvas.height;
+            // Same scale for every figure, standing on the same floor, so the grid reads as a set.
+            const spanX = box.maxX - box.minX + 36;
+            const spanY = box.maxY - box.minY + 52;
+            const k = Math.max(1, spanX / 224, spanY / 168);
+            const s = Math.min(W / (224 * k), H / (168 * k)) * zoom;
+            const floorY = box.floor != null ? (floorAt != null ? H * floorAt : H - 22 * k * s) : null;
+            const cx = (box.minX + box.maxX) / 2;
+            const oy = box.floor != null ? box.floor : (box.minY + box.maxY) / 2;
+            const ty = box.floor != null ? floorY : floorAt != null ? H * floorAt * 0.6 : H / 2;
+            const map = (q) => [W / 2 + (q[0] - cx) * s, ty + (q[1] - oy) * s];
+            const j = frameAt(prep, p);
+            const mapped = Object.fromEntries(Object.entries(j).map(([name, q]) => [name, map(q)]));
+            drawStage(ctx, W, H, { floorY: floorY ?? H * 0.92, glow: 0.8 });
+            drawProps(ctx, box.props, map, s);
+            drawBody(ctx, fromDiagram(mapped, prep.view), { style: "solid", floorY });
+        };
+
+        if (!animated) {
+            paint(hold);
+            const ro = new ResizeObserver(() => paint(hold));
+            ro.observe(canvas);
+            return () => ro.disconnect();
+        }
+
         let raf = 0;
         let visible = false;
         const start = performance.now() - Math.random() * period;
-        const draw = (now) => {
-            const j = frameAt(prep, ((now - start) % period) / period);
-            bonesOf(j, prep.view).forEach((b, i) => {
-                const el = lineRefs.current[i];
-                if (!el) return;
-                el.setAttribute("x1", b[1][0].toFixed(1));
-                el.setAttribute("y1", b[1][1].toFixed(1));
-                el.setAttribute("x2", b[2][0].toFixed(1));
-                el.setAttribute("y2", b[2][1].toFixed(1));
-            });
-            jointsOf(j, prep.view).forEach((p, i) => {
-                const el = dotRefs.current[i];
-                if (!el) return;
-                el.setAttribute("cx", p[0].toFixed(1));
-                el.setAttribute("cy", p[1].toFixed(1));
-            });
-            headRef.current?.setAttribute("cx", j.head[0].toFixed(1));
-            headRef.current?.setAttribute("cy", j.head[1].toFixed(1));
-            if (visible) raf = requestAnimationFrame(draw);
+        const tick = (now) => {
+            paint(((now - start) % period) / period);
+            if (visible) raf = requestAnimationFrame(tick);
         };
         const io = new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
             cancelAnimationFrame(raf);
-            if (visible) raf = requestAnimationFrame(draw);
+            if (visible) raf = requestAnimationFrame(tick);
         });
-        io.observe(svg);
+        io.observe(canvas);
         return () => {
             io.disconnect();
             cancelAnimationFrame(raf);
         };
-    }, [animated, prep, period]);
+    }, [prep, box, move, still, zoom, floorAt]);
 
-    if (!prep || !initial) return null;
-    // Every figure is drawn at the same scale on a 224 × 168 stage, standing on the
-    // same floor line, so the grid reads as one set. Oversized moves scale down to fit.
-    const spanX = box.maxX - box.minX;
-    const spanY = box.maxY - box.minY;
-    const k = Math.max(1, (spanX + 36) / 224, (spanY + 52) / 168);
-    const w = 224 * k;
-    const h = 168 * k;
-    const x = (box.minX + box.maxX) / 2 - w / 2;
-    const y = box.floor != null ? box.floor + 18 * k - h : (box.minY + box.maxY) / 2 - h / 2;
-    const bones = bonesOf(initial, prep.view);
-    const joints = jointsOf(initial, prep.view);
-
-    return (
-        <svg ref={svgRef} viewBox={`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`} className={className} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
-            {box.floor != null && <line x1={x} x2={x + w} y1={box.floor} y2={box.floor} stroke={COLOR.prop} strokeWidth={k} />}
-            {box.props.map((p, i) =>
-                p.type === "rect" ? (
-                    <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} rx="2" fill="rgba(237,237,237,0.04)" stroke={COLOR.prop} strokeWidth="1" />
-                ) : (
-                    <line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={COLOR.prop} strokeWidth="2" strokeLinecap="round" />
-                ),
-            )}
-            <g strokeLinecap="round" fill="none">
-                {bones.map((b, i) => (
-                    <line
-                        key={i}
-                        ref={(el) => (lineRefs.current[i] = el)}
-                        x1={b[1][0]}
-                        y1={b[1][1]}
-                        x2={b[2][0]}
-                        y2={b[2][1]}
-                        stroke={work.has(b[0]) ? COLOR.work : COLOR.rest}
-                        strokeOpacity={b[3] ? 0.4 : 1}
-                        strokeWidth={(b[0] === "torso" ? 2.4 : 2) * k}
-                    />
-                ))}
-                <circle ref={headRef} cx={initial.head[0]} cy={initial.head[1]} r="7.5" stroke={COLOR.rest} strokeWidth={2 * k} />
-            </g>
-            <g fill={COLOR.joint}>
-                {joints.map((p, i) => (
-                    <circle key={i} ref={(el) => (dotRefs.current[i] = el)} cx={p[0]} cy={p[1]} r={2.4 * k} />
-                ))}
-            </g>
-        </svg>
-    );
+    if (!prep) return null;
+    return <canvas ref={canvasRef} className={cn("block", className)} role="img" aria-label={label} />;
 }
 
-PoseFigure.propTypes = { id: PropTypes.string.isRequired, className: PropTypes.string, still: PropTypes.bool, label: PropTypes.string };
+PoseFigure.propTypes = {
+    id: PropTypes.string.isRequired,
+    className: PropTypes.string,
+    still: PropTypes.bool,
+    label: PropTypes.string,
+    zoom: PropTypes.number,
+    floorAt: PropTypes.number,
+};

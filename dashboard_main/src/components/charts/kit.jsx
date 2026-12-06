@@ -26,7 +26,7 @@ export function LegendItem({ color, label, value, active, onEnter, onLeave }) {
         >
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color }} aria-hidden="true" />
             <span className="flex-1 truncate text-fg-2">{label}</span>
-            {value != null && <span className="font-mono tabular-nums text-fg">{value}</span>}
+            {value != null && <span className="num text-fg">{value}</span>}
         </li>
     );
 }

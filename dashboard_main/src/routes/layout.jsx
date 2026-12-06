@@ -47,7 +47,9 @@ const Layout = ({ children }) => {
                     setCollapsed={setCollapsed}
                 />
                 <main className="h-[calc(100vh-56px)] overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:px-8 lg:py-8">
-                    {children}
+                    <div key={pathname} className="animate-fade-in">
+                        {children}
+                    </div>
                 </main>
             </div>
         </div>

@@ -8,7 +8,7 @@ export default defineConfig({
     server: {
         port: 3000,
         fs: { allow: [".."] },
-        proxy: { "/api": "http://localhost:5000" },
+        proxy: { "/api": process.env.API_TARGET || "http://localhost:5000" },
     },
     resolve: {
         alias: {

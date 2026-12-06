@@ -109,11 +109,11 @@ const MobilityPage = () => {
                 {(test.sides === "each" ? ["left", "right"] : ["both"]).map((s) => (
                     <div key={s} className="min-w-[96px] rounded-xl bg-black/60 px-4 py-3 text-white backdrop-blur">
                         <p className="text-[11px] capitalize text-white/60">{s === "both" ? "Best" : `${s} best`}</p>
-                        <p className="mt-1 font-mono text-3xl tabular-nums leading-none">
+                        <p className="mt-1 numeral text-[44px]">
                             {live?.best?.[s] ?? "–"}
                             <span className="text-base text-white/50">{test.unit}</span>
                         </p>
-                        <p className="mt-1.5 font-mono text-xs tabular-nums text-white/60">now {live?.live?.[s] != null ? Math.round(live.live[s]) : "–"}</p>
+                        <p className="mt-1.5 num text-xs tabular-nums text-white/60">now {live?.live?.[s] != null ? Math.round(live.live[s]) : "–"}</p>
                     </div>
                 ))}
             </div>
@@ -142,7 +142,7 @@ const MobilityPage = () => {
             {!finished ? (
                 <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
                     <div className="flex min-w-0 flex-col gap-4">
-                        <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={test.instructions} />
+                        <PoseStage session={session} onDemo={() => startDemo()} hud={hud} setupHint={test.instructions} figure={test.id} />
                         <div className="panel flex flex-wrap items-center gap-2 p-2">
                             <button type="button" className="btn-secondary" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
                                 <ArrowLeft className="h-4 w-4" /> Back
@@ -168,7 +168,7 @@ const MobilityPage = () => {
                     <aside className="panel p-4">
                         <div className="flex items-baseline justify-between">
                             <p className="text-sm text-fg">Tests</p>
-                            <p className="font-mono text-xs text-fg-3">
+                            <p className="num text-xs text-fg-3">
                                 {Object.keys(results).length}/{MOBILITY_TESTS.length}
                             </p>
                         </div>
@@ -187,7 +187,7 @@ const MobilityPage = () => {
                                         >
                                             <span
                                                 className={cn(
-                                                    "grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[11px]",
+                                                    "grid h-6 w-6 shrink-0 place-items-center rounded-full border num text-[11px]",
                                                     r ? "border-transparent text-positive" : i === step ? "border-fg-2 text-fg" : "border-line-strong text-fg-3",
                                                 )}
                                             >
@@ -197,7 +197,7 @@ const MobilityPage = () => {
                                                 <span className="block text-fg">{t.name}</span>
                                                 <span className="block text-xs text-fg-3">{t.area}</span>
                                             </span>
-                                            {r?.value != null && <span className="font-mono text-xs tabular-nums text-fg-2">{r.value}°</span>}
+                                            {r?.value != null && <span className="num text-xs tabular-nums text-fg-2">{r.value}°</span>}
                                         </button>
                                     </li>
                                 );
@@ -238,7 +238,7 @@ function MobilityReport({ results, previous, savedState }) {
             <section className="panel p-5 lg:col-span-2">
                 <p className="text-xs text-fg-3">Mobility score</p>
                 <div className="mt-2 flex items-baseline gap-2">
-                    <p className="font-mono text-4xl tabular-nums text-fg">{overall ?? "–"}</p>
+                    <p className="numeral text-[56px] text-fg">{overall ?? "–"}</p>
                     <p className="text-sm text-fg-3">/100</p>
                     {trend != null && (
                         <span className="ml-auto text-xs text-fg-3">
@@ -274,7 +274,7 @@ function MobilityReport({ results, previous, savedState }) {
                                     <p className="text-fg">{test.name}</p>
                                     <p className="text-xs text-fg-3">{test.area}</p>
                                 </td>
-                                <td className="px-5 py-3 font-mono tabular-nums text-fg-2">
+                                <td className="px-5 py-3 num text-fg-2">
                                     {r?.value != null ? `${r.value}°` : "Skipped"}
                                     {r?.best && test.sides === "each" && r.value != null && (
                                         <span className="block text-xs text-fg-3">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PoseStabilizer } from "@motion/stabilizer.js";
 import { getPoseLandmarker } from "./pose-landmarker";
-import { containRect, drawDemoBackdrop, drawSkeleton, fitCanvas } from "./draw";
+import { containRect, drawDemoFrame, drawSkeleton, fitCanvas, frameBox } from "./draw";
 
 const CAMERA_ERRORS = {
     NotAllowedError: "Camera access was blocked. Allow the camera in your browser's site settings, then try again.",
@@ -256,6 +256,7 @@ export function usePoseSession({ onFrame, quality = "auto" }) {
             const canvas = canvasRef.current;
             const ctx = canvas.getContext("2d");
             const span = frames.at(-1).t + 33;
+            const box = frameBox(frames);
             const start = performance.now();
             const stab = stabRef.current;
             stab.reset();
@@ -293,8 +294,7 @@ export function usePoseSession({ onFrame, quality = "auto" }) {
                 lastIndex = Math.max(lastIndex, i);
                 if (!shown) return;
                 fitCanvas(canvas);
-                drawDemoBackdrop(ctx, canvas.width, canvas.height);
-                drawSkeleton(ctx, shown, containRect(canvas.width, canvas.height, 4 / 3), { faults: overlay?.faults });
+                drawDemoFrame(ctx, shown, box, { faults: overlay?.faults });
                 tickFps();
             };
             loop();

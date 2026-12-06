@@ -20,7 +20,7 @@ export function FormReplay({ summary, actions, highlight }) {
             <div className="flex flex-wrap items-center gap-6 border-b border-line p-5 sm:p-6">
                 <ProgressRing value={(summary.score ?? 0) / 100} size={96} stroke={6} color={scoreColor(summary.score ?? 0)} label={`Set score ${summary.score ?? 0}`}>
                     <div className="text-center">
-                        <p className="font-mono text-3xl tabular-nums leading-none">{summary.score ?? "–"}</p>
+                        <p className="numeral text-[40px]">{summary.score ?? "–"}</p>
                         <p className="mt-1 text-[11px] text-fg-3">score</p>
                     </div>
                 </ProgressRing>
